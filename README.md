@@ -1,37 +1,69 @@
-# Herrcht — Server / Client
+# Herrcht Client
 
-[ English ] | [ Português ]
+Cliente oficial em **Flutter / Dart** do **Herrcht**, um jogo MMO de estratégia e administração de civilização *open-source* e *autohospedável*.
 
----
+Este cliente foi projetado para ser **multi-instância**: ele não é vinculado a um único servidor central, permitindo que o jogador adicione, gerencie e conecte-se a diferentes instâncias independentes do [`herrcht-server`](https://github.com/herrcht/herrcht-server), cada uma com seu próprio mundo, contas e regras.
 
-## 🇺🇸 English
+## Principais Funcionalidades (Etapa 3 — Fundação & Identidade)
 
-### About the Project
-**Herrcht** is an open-source, self-hosted multiplayer strategy and civilization management game inspired by titles like Ikariam and OGame. 
+- **Gerenciamento Multi-Servidor**: Adição, remoção e verificação em tempo real (`GET /api/v1/status`) de múltiplas instâncias.
+- **Autenticação por Instância**: Cadastro (`POST /api/v1/auth/register`), login (`POST /api/v1/auth/login`) e encerramento de sessão (`POST /api/v1/auth/logout`) isolados por servidor.
+- **Sessão Persistente via Token**: Armazenamento local seguro do `X-Auth-Token` por servidor para reconexão automática.
+- **Perfil do Jogador**: Consulta aos dados gerais da conta autenticada (`GET /api/v1/auth/me`) e tratamento padronizado de erros **RFC 9457** (`application/problem+json`).
 
-* **Architecture:** Decoupled multi-repository setup (Java/Spring Boot backend, Flutter/Dart client)[cite: 1].
-* **Philosophy:** Server-authoritative rules[cite: 1], independent self-hosted instances[cite: 1], and AGPLv3 open-source core with extensible plugin support.
 
-### Contributing & Governance (JIT Approach)
-We adopt a **Just-In-Time (JIT)** community governance model. As the core is currently under initial development, community standards, contribution guidelines, and governance models will be established collaboratively based on actual demand.
+## Requisitos
 
-If you are interested in contributing, co-defining governance standards, or building the project from the ground up:
-* Open an **Issue** or **Discussion** in this repository.
-* Contact the maintainer: `@cosmosurtada`[cite: 1]
+- **Flutter SDK**: 3.24+ (Dart 3.5+)
+- **Servidor compatível**: [`herrcht-server`](https://github.com/herrcht/herrcht-server) em execução (API `/api/v1`)
 
----
+## Como Executar
 
-## 🇧🇷 Português
+1. **Instale as dependências:**
+```bash
+   flutter pub get
+```
 
-### Sobre o Projeto
-**Herrcht** é um jogo multiplayer open-source e autohospedado de estratégia e gerenciamento de civilizações, inspirado em clássicos como Ikariam e OGame[cite: 1].
+2. **Execute no dispositivo desejado:**
 
-* **Arquitetura:** Estrutura multirepositório desacoplada (backend em Java/Spring Boot, cliente em Flutter/Dart)[cite: 1].
-* **Filosofia:** Autoridade máxima do servidor[cite: 1], instâncias autohospedadas independentes[cite: 1] e núcleo open-source sob licença AGPLv3 com suporte a extensores/plugins.
+```bash
+# Linux / Windows / macOS
+flutter run -d linux
 
-### Contribuição & Governança (Abordagem JIT)
-Adotamos uma governança de comunidade **Just-In-Time (JIT)**. Como o núcleo está na fase inicial de desenvolvimento, padrões de comunidade, guias de contribuição e modelos de governança serão definidos colaborativamente conforme a demanda surgir.
+# Web (Chrome)
+flutter run -d chrome
 
-Se você tem interesse em contribuir, ajudar a estruturar as diretrizes da comunidade ou construir o projeto desde a base:
-* Abra uma **Issue** ou **Discussion** neste repositório.
-* Entre em contato com a mantenedora: `@cosmosurtada`[cite: 1]
+# Android / Emulador (use [http://10.0.2.2:8080](http://10.0.2.2:8080) para acessar o localhost da máquina host)
+flutter run -d android
+```
+
+
+3. **Execute os testes:**
+```bash
+flutter test
+
+```
+
+
+## Estrutura de Módulos (`lib/`)
+
+```text
+lib/
+├── main.dart                  # Ponto de entrada e tema da aplicação
+├── models/                    # Modelos de domínio e DTOs da API v1
+│   ├── api_problem.dart       # Parser de erros RFC 9457 (Problem Details)
+│   ├── server_entry.dart      # Configuração persistida de cada servidor
+│   ├── server_status.dart     # Resposta de GET /api/v1/status
+│   └── user_profile.dart      # Resposta de GET /api/v1/auth/me
+├── services/                  # Comunicação HTTP e persistência local
+│   ├── herrcht_api_client.dart
+│   └── server_storage.dart
+└── screens/                   # Interface gráfica (Telas)
+    ├── servers_screen.dart    # Lista e cadastro de servidores
+    ├── auth_screen.dart       # Login e criação de conta na instância
+    └── profile_screen.dart    # Dados gerais do jogador e logout
+
+```
+## Licença
+
+Consulte o arquivo `LICENSE` na raiz do repositório.
