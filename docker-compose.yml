@@ -18,7 +18,7 @@ services:
       retries: 10
 
   server:
-    image: herrchtserver:latest-lab
+    image: ghcr.io/herrcht/herrcht-server:latest
     container_name: herrcht-lab-server
     restart: unless-stopped
     depends_on:
