@@ -1,30 +1,48 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:herrcht_client/main.dart';
+import 'package:herrcht_client/models/server_entry.dart';
+import 'package:herrcht_client/services/server_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Renders disclaimer banner and trust warning in add server dialog',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(const HerrchtApp());
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    expect(find.text('Herrcht — Instâncias'), findsOneWidget);
+    expect(find.textContaining('inteira responsabilidade da equipe administrativa'),
+        findsOneWidget);
+    expect(find.text('Nenhum servidor adicionado.'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Adicionar Servidor'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Adicione somente servidores de terceiros em que você confie'),
+        findsOneWidget);
+    expect(find.text('URL do Servidor'), findsOneWidget);
+  });
+
+  testWidgets('Loads and displays persisted server entries', (tester) async {
+    const saved = ServerEntry(
+      id: '1',
+      baseUrl: 'http://localhost:8080',
+      cachedName: 'Herrcht Lab Server',
+    );
+    SharedPreferences.setMockInitialValues({
+      'herrcht.servers.v1': jsonEncode([saved.toJson()]),
+    });
+
+    await tester.pumpWidget(const HerrchtApp());
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Herrcht Lab Server'), findsOneWidget);
+    expect(find.text('http://localhost:8080'), findsOneWidget);
+
+    await ServerStorage().removeServer('1');
   });
 }

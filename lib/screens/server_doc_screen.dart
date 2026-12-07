@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
+import '../utils/safe_markdown.dart';
+import '../widgets/external_link_dialog.dart';
+
+class ServerDocScreen extends StatelessWidget {
+  final String serverName;
+  final String docTitle;
+  final String rawMarkdown;
+
+  const ServerDocScreen({
+    super.key,
+    required this.serverName,
+    required this.docTitle,
+    required this.rawMarkdown,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final preparedMarkdown = SafeMarkdown.prepareForRendering(rawMarkdown);
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(docTitle, style: const TextStyle(fontSize: 17)),
+            Text(
+              serverName,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+      body: preparedMarkdown.trim().isEmpty
+          ? const Center(
+              child: Text('Nenhum conteúdo disponível para este documento.'),
+            )
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: MarkdownBody(
+                    data: preparedMarkdown,
+                    selectable: true,
+                    styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
+                      blockquoteDecoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        border: Border(
+                          left: BorderSide(
+                            color: theme.colorScheme.primary,
+                            width: 4,
+                          ),
+                        ),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      blockquotePadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                    ),
+                    onTapLink: (text, href, title) {
+                      if (href != null && href.isNotEmpty) {
+                        confirmAndLaunchExternalUrl(
+                          context,
+                          label: text.isNotEmpty ? text : 'Link no documento',
+                          rawUrl: href,
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+}

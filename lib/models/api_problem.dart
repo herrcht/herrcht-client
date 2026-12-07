@@ -1,0 +1,40 @@
+import 'dart:convert';
+
+class ApiProblem implements Exception {
+  final int status;
+  final String title;
+  final String detail;
+  final String? code;
+
+  const ApiProblem({
+    required this.status,
+    required this.title,
+    required this.detail,
+    this.code,
+  });
+
+  factory ApiProblem.fromResponseBody(int statusCode, String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic>) {
+        return ApiProblem(
+          status: (decoded['status'] as num?)?.toInt() ?? statusCode,
+          title: (decoded['title'] as String?) ?? 'HTTP Error $statusCode',
+          detail: (decoded['detail'] as String?) ??
+              'Unexpected error communicating with server.',
+          code: decoded['code'] as String?,
+        );
+      }
+    } catch (_) {
+      // Fallback caso a resposta não seja JSON RFC 9457
+    }
+    return ApiProblem(
+      status: statusCode,
+      title: 'HTTP Error $statusCode',
+      detail: 'Server returned status code $statusCode.',
+    );
+  }
+
+  @override
+  String toString() => detail;
+}

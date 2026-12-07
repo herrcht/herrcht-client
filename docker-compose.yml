@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: herrcht-lab-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-herrcht}
+      POSTGRES_USER: ${POSTGRES_USER:-herrcht}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-herrcht_lab_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - herrcht_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-herrcht} -d ${POSTGRES_DB:-herrcht}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    image: herrchtserver:latest-lab
+    container_name: herrcht-lab-server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      # Banco de Dados (Spring Datasource)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-herrcht}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-herrcht}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-herrcht_lab_pass}
+
+      # Configurações da Instância Herrcht
+      HERRCHT_SERVER_NAME: ${HERRCHT_SERVER_NAME:-Herrcht Lab Server}
+      HERRCHT_SERVER_REGISTRATION_ENABLED: ${HERRCHT_SERVER_REGISTRATION_ENABLED:-true}
+      HERRCHT_SERVER_DOCS_DIR: /app/docs
+      HERRCHT_SESSION_STORE: jdbc
+
+      # Links externos de exemplo
+      HERRCHT_SERVER_LINKS_HOMEPAGE_URL: ${HERRCHT_SERVER_LINKS_HOMEPAGE_URL:-https://example.org/herrcht-realm}
+      HERRCHT_SERVER_LINKS_TERMS_OF_SERVICE_URL: ${HERRCHT_SERVER_LINKS_TERMS_OF_SERVICE_URL:-https://example.org/herrcht-realm/terms}
+      HERRCHT_SERVER_LINKS_CODE_OF_CONDUCT_URL: ${HERRCHT_SERVER_LINKS_CODE_OF_CONDUCT_URL:-https://example.org/herrcht-realm/conduct}
+    volumes:
+      - herrcht_docs:/app/docs
+
+volumes:
+  herrcht_pgdata:
+  herrcht_docs:
