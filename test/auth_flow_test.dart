@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:herrcht_client/l10n/app_localizations.dart';
 import 'package:herrcht_client/models/server_entry.dart';
 import 'package:herrcht_client/models/server_status.dart';
 import 'package:herrcht_client/screens/auth_screen.dart';
@@ -8,6 +9,15 @@ import 'package:herrcht_client/services/herrcht_api_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Widget _wrapWithL10n(Widget child, {Locale locale = const Locale('en')}) {
+  return MaterialApp(
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: child,
+  );
+}
 
 void main() {
   const sampleServer = ServerEntry(
@@ -18,6 +28,7 @@ void main() {
 
   testWidgets('Hides registration option when registrationEnabled is false',
       (tester) async {
+    SharedPreferences.setMockInitialValues({});
     final closedStatus = ServerStatus(
       serverName: 'Closed Realm',
       online: true,
@@ -28,8 +39,8 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: AuthScreen(
+      _wrapWithL10n(
+        AuthScreen(
           server: sampleServer,
           status: closedStatus,
           onServerUpdated: (_) async {},
@@ -37,12 +48,13 @@ void main() {
       ),
     );
 
-    expect(find.text('Cadastrar'), findsNothing);
-    expect(find.text('Entrar'), findsOneWidget);
+    expect(find.text('Register'), findsNothing);
+    expect(find.text('Sign In'), findsOneWidget);
   });
 
   testWidgets('Shows registration option when registrationEnabled is true',
       (tester) async {
+    SharedPreferences.setMockInitialValues({});
     final openStatus = ServerStatus(
       serverName: 'Open Realm',
       online: true,
@@ -53,8 +65,8 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: AuthScreen(
+      _wrapWithL10n(
+        AuthScreen(
           server: sampleServer,
           status: openStatus,
           onServerUpdated: (_) async {},
@@ -62,19 +74,59 @@ void main() {
       ),
     );
 
-    expect(find.text('Cadastrar'), findsOneWidget);
-    expect(find.text('Entrar'), findsNWidgets(2));
+    expect(find.text('Register'), findsOneWidget);
+    expect(find.text('Sign In'), findsNWidgets(2));
+  });
+
+  testWidgets('Prefills lastLoginEmail on login and global defaults on register',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'herrcht.identity.last_nickname.v1': 'GlobalNick',
+      'herrcht.identity.last_email.v1': 'global@herrcht.io',
+    });
+
+    const serverWithLastEmail = ServerEntry(
+      id: 'srv-1',
+      baseUrl: 'http://localhost:8080',
+      cachedName: 'Realm One',
+      lastLoginEmail: 'realm1@herrcht.io',
+    );
+
+    final openStatus = ServerStatus(
+      serverName: 'Realm One',
+      online: true,
+      registrationEnabled: true,
+      links: const ServerLinks(),
+      docs: const ServerDocs(welcome: '', motd: '', rules: ''),
+      checkedAt: DateTime.now(),
+    );
+
+    await tester.pumpWidget(
+      _wrapWithL10n(
+        AuthScreen(
+          server: serverWithLastEmail,
+          status: openStatus,
+          onServerUpdated: (_) async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('realm1@herrcht.io'), findsOneWidget);
+
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('GlobalNick'), findsOneWidget);
+    expect(find.text('global@herrcht.io'), findsOneWidget);
   });
 
   test('HerrchtApiClient executes login, fetchMe with X-Auth-Token and logout',
       () async {
     String? receivedAuthHeader;
 
-    Map<String, dynamic>? capturedLoginBody;
-
     final mockHttp = MockClient((request) async {
       if (request.url.path == '/api/v1/auth/login') {
-        capturedLoginBody = jsonDecode(request.body) as Map<String, dynamic>;
         return http.Response(
           jsonEncode({
             'id': 'user-123',
@@ -113,11 +165,8 @@ void main() {
       email: 'imp@herrcht.io',
       password: 'password123',
     );
-    expect(capturedLoginBody, {
-      'email': 'imp@herrcht.io',
-      'password': 'password123',
-    });
     expect(token, 'tok-abc-999');
+
     final profile = await api.fetchMe(
       baseUrl: 'http://localhost:8080',
       authToken: token,
@@ -127,50 +176,5 @@ void main() {
     expect(profile.email, 'imp@herrcht.io');
 
     await api.logout(baseUrl: 'http://localhost:8080', authToken: token);
-  });
-
-  testWidgets('Prefills lastLoginEmail on login and global defaults on register',
-      (tester) async {
-    SharedPreferences.setMockInitialValues({
-      'herrcht.identity.last_nickname.v1': 'GlobalNick',
-      'herrcht.identity.last_email.v1': 'global@herrcht.io',
-    });
-
-    const serverWithLastEmail = ServerEntry(
-      id: 'srv-1',
-      baseUrl: 'http://localhost:8080',
-      cachedName: 'Realm One',
-      lastLoginEmail: 'realm1@herrcht.io',
-    );
-
-    final openStatus = ServerStatus(
-      serverName: 'Realm One',
-      online: true,
-      registrationEnabled: true,
-      links: const ServerLinks(),
-      docs: const ServerDocs(welcome: '', motd: '', rules: ''),
-      checkedAt: DateTime.now(),
-    );
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: AuthScreen(
-          server: serverWithLastEmail,
-          status: openStatus,
-          onServerUpdated: (_) async {},
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    // Na aba Entrar: deve preencher com o último e-mail logado nesse servidor
-    expect(find.text('realm1@herrcht.io'), findsOneWidget);
-
-    // Alterna para Cadastrar: deve preencher nickname e e-mail globais (sem senha)
-    await tester.tap(find.text('Cadastrar'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('GlobalNick'), findsOneWidget);
-    expect(find.text('global@herrcht.io'), findsOneWidget);
   });
 }

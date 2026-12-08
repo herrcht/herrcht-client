@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
+import '../models/api_problem.dart';
 import '../models/server_entry.dart';
 import '../models/server_status.dart';
 import '../services/herrcht_api_client.dart';
 import '../services/server_storage.dart';
-import 'profile_screen.dart';
+import 'colony_screen.dart';
 
 class AuthScreen extends StatefulWidget {
   final ServerEntry server;
   final ServerStatus status;
-  final HerrchtApiClient? apiClient;
-  final ServerStorage? storage;
   final Future<void> Function(ServerEntry updated) onServerUpdated;
 
   const AuthScreen({
     super.key,
     required this.server,
     required this.status,
-    this.apiClient,
-    this.storage,
     required this.onServerUpdated,
   });
 
@@ -26,49 +24,48 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
-  late final HerrchtApiClient _api;
-  late final ServerStorage _storage;
+  final _api = HerrchtApiClient();
+  final _storage = ServerStorage();
   final _formKey = GlobalKey<FormState>();
+
+  late final TextEditingController _loginEmailCtrl;
+  final _loginPasswordCtrl = TextEditingController();
+
+  final _registerNicknameCtrl = TextEditingController();
+  final _registerEmailCtrl = TextEditingController();
+  final _registerPasswordCtrl = TextEditingController();
 
   bool _isRegisterMode = false;
   bool _submitting = false;
-  bool _obscurePassword = true;
   String? _errorMessage;
-
-  late final TextEditingController _loginEmailCtrl;
-  final _registerNicknameCtrl = TextEditingController();
-  final _registerEmailCtrl = TextEditingController();
-  final _passwordCtrl = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _api = widget.apiClient ?? HerrchtApiClient();
-    _storage = widget.storage ?? ServerStorage();
-    _loginEmailCtrl =
-        TextEditingController(text: widget.server.lastLoginEmail ?? '');
-    _loadGlobalRegistrationDefaults();
+    _loginEmailCtrl = TextEditingController(
+      text: widget.server.lastLoginEmail ?? '',
+    );
+    _loadGlobalRegisterDefaults();
   }
 
-  Future<void> _loadGlobalRegistrationDefaults() async {
+  Future<void> _loadGlobalRegisterDefaults() async {
     final defaults = await _storage.loadGlobalIdentityDefaults();
     if (!mounted) return;
-    setState(() {
-      if (_registerNicknameCtrl.text.isEmpty && defaults.nickname.isNotEmpty) {
-        _registerNicknameCtrl.text = defaults.nickname;
-      }
-      if (_registerEmailCtrl.text.isEmpty && defaults.email.isNotEmpty) {
-        _registerEmailCtrl.text = defaults.email;
-      }
-    });
+    if (_registerNicknameCtrl.text.isEmpty && defaults.nickname.isNotEmpty) {
+      _registerNicknameCtrl.text = defaults.nickname;
+    }
+    if (_registerEmailCtrl.text.isEmpty && defaults.email.isNotEmpty) {
+      _registerEmailCtrl.text = defaults.email;
+    }
   }
 
   @override
   void dispose() {
     _loginEmailCtrl.dispose();
+    _loginPasswordCtrl.dispose();
     _registerNicknameCtrl.dispose();
     _registerEmailCtrl.dispose();
-    _passwordCtrl.dispose();
+    _registerPasswordCtrl.dispose();
     super.dispose();
   }
 
@@ -81,52 +78,71 @@ class _AuthScreenState extends State<AuthScreen> {
     });
 
     try {
-      final activeEmail = _isRegisterMode
-          ? _registerEmailCtrl.text.trim()
-          : _loginEmailCtrl.text.trim();
-
       if (_isRegisterMode && widget.status.registrationEnabled) {
         final nickname = _registerNicknameCtrl.text.trim();
+        final email = _registerEmailCtrl.text.trim();
+        final password = _registerPasswordCtrl.text;
+
         await _api.register(
           baseUrl: widget.server.baseUrl,
           nickname: nickname,
-          email: activeEmail,
-          password: _passwordCtrl.text,
+          email: email,
+          password: password,
         );
+
         await _storage.saveGlobalIdentityDefaults(
           nickname: nickname,
-          email: activeEmail,
+          email: email,
         );
-      }
 
-      final token = await _api.login(
-        baseUrl: widget.server.baseUrl,
-        email: activeEmail,
-        password: _passwordCtrl.text,
-      );
-      await _finishAuthentication(token, activeEmail);
+        final token = await _api.login(
+          baseUrl: widget.server.baseUrl,
+          email: email,
+          password: password,
+        );
+
+        await _finishAuthentication(token, usedEmail: email);
+      } else {
+        final email = _loginEmailCtrl.text.trim();
+        final token = await _api.login(
+          baseUrl: widget.server.baseUrl,
+          email: email,
+          password: _loginPasswordCtrl.text,
+        );
+
+        await _finishAuthentication(token, usedEmail: email);
+      }
+    } on ApiProblem catch (e) {
+      if (mounted) {
+        setState(() => _errorMessage = e.detail);
+      }
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _errorMessage = e.toString();
-        _submitting = false;
-      });
+      if (mounted) {
+        setState(() => _errorMessage = e.toString());
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
     }
   }
 
   Future<void> _finishAuthentication(
-      String authToken, String loggedEmail) async {
+    String token, {
+    required String usedEmail,
+  }) async {
     final updated = widget.server.copyWith(
-      authToken: authToken,
-      lastLoginEmail: loggedEmail,
+      cachedName: widget.status.serverName,
+      authToken: token,
+      lastLoginEmail: usedEmail,
     );
     await widget.onServerUpdated(updated);
-    if (!mounted) return;
 
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => ProfileScreen(
+        builder: (_) => ColonyScreen(
           server: updated,
           apiClient: _api,
           onServerUpdated: widget.onServerUpdated,
@@ -137,44 +153,44 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final registrationEnabled = widget.status.registrationEnabled;
-    if (!registrationEnabled && _isRegisterMode) {
+    final l10n = AppLocalizations.of(context);
+    final registrationAllowed = widget.status.registrationEnabled;
+    if (!registrationAllowed && _isRegisterMode) {
       _isRegisterMode = false;
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(widget.status.serverName, style: const TextStyle(fontSize: 17)),
-            Text(widget.server.baseUrl,
-                style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
+        title: Text(widget.status.serverName),
       ),
       body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (registrationEnabled) ...[
+                  Text(
+                    widget.server.baseUrl,
+                    style: Theme.of(context).textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  if (registrationAllowed)
                     SegmentedButton<bool>(
-                      segments: const [
-                        ButtonSegment(
+                      segments: [
+                        ButtonSegment<bool>(
                           value: false,
-                          icon: Icon(Icons.login),
-                          label: Text('Entrar'),
+                          label: Text(l10n.signInTabLabel),
+                          icon: const Icon(Icons.login),
                         ),
-                        ButtonSegment(
+                        ButtonSegment<bool>(
                           value: true,
-                          icon: Icon(Icons.person_add_outlined),
-                          label: Text('Cadastrar'),
+                          label: Text(l10n.registerTabLabel),
+                          icon: const Icon(Icons.person_add_outlined),
                         ),
                       ],
                       selected: {_isRegisterMode},
@@ -187,37 +203,20 @@ class _AuthScreenState extends State<AuthScreen> {
                               });
                             },
                     ),
-                    const SizedBox(height: 20),
-                  ],
-                  if (_errorMessage != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        _errorMessage!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onErrorContainer,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
+                  const SizedBox(height: 20),
                   if (_isRegisterMode) ...[
                     TextFormField(
                       controller: _registerNicknameCtrl,
-                      enabled: !_submitting,
-                      decoration: const InputDecoration(
-                        labelText: 'Nickname',
-                        prefixIcon: Icon(Icons.badge_outlined),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.nicknameLabel,
+                        border: const OutlineInputBorder(),
+                        prefixIcon: const Icon(Icons.badge_outlined),
                       ),
-                      validator: (v) {
-                        final len = v?.trim().length ?? 0;
-                        if (len < 3 || len > 50) {
-                          return 'O nickname deve ter entre 3 e 50 caracteres.';
+                      textInputAction: TextInputAction.next,
+                      validator: (value) {
+                        final v = value?.trim() ?? '';
+                        if (v.length < 3 || v.length > 50) {
+                          return l10n.nicknameLengthError;
                         }
                         return null;
                       },
@@ -225,16 +224,36 @@ class _AuthScreenState extends State<AuthScreen> {
                     const SizedBox(height: 14),
                     TextFormField(
                       controller: _registerEmailCtrl,
-                      enabled: !_submitting,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'E-mail',
-                        prefixIcon: Icon(Icons.email_outlined),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.emailLabel,
+                        border: const OutlineInputBorder(),
+                        prefixIcon: const Icon(Icons.email_outlined),
                       ),
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty || !v.contains('@')) {
-                          return 'Informe um endereço de e-mail válido.';
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      validator: (value) {
+                        final v = value?.trim() ?? '';
+                        if (v.isEmpty || !v.contains('@')) {
+                          return l10n.invalidEmailError;
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _registerPasswordCtrl,
+                      decoration: InputDecoration(
+                        labelText: l10n.passwordLabel,
+                        border: const OutlineInputBorder(),
+                        prefixIcon: const Icon(Icons.password_outlined),
+                      ),
+                      obscureText: true,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _submit(),
+                      validator: (value) {
+                        final v = value ?? '';
+                        if (v.length < 6 || v.length > 100) {
+                          return l10n.passwordLengthError;
                         }
                         return null;
                       },
@@ -242,62 +261,78 @@ class _AuthScreenState extends State<AuthScreen> {
                   ] else ...[
                     TextFormField(
                       controller: _loginEmailCtrl,
-                      enabled: !_submitting,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'E-mail',
-                        prefixIcon: Icon(Icons.email_outlined),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.emailLabel,
+                        border: const OutlineInputBorder(),
+                        prefixIcon: const Icon(Icons.email_outlined),
                       ),
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty || !v.contains('@')) {
-                          return 'Informe um endereço de e-mail válido.';
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      validator: (value) {
+                        final v = value?.trim() ?? '';
+                        if (v.isEmpty || !v.contains('@')) {
+                          return l10n.invalidEmailError;
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _loginPasswordCtrl,
+                      decoration: InputDecoration(
+                        labelText: l10n.passwordLabel,
+                        border: const OutlineInputBorder(),
+                        prefixIcon: const Icon(Icons.password_outlined),
+                      ),
+                      obscureText: true,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _submit(),
+                      validator: (value) {
+                        final v = value ?? '';
+                        if (v.length < 6 || v.length > 100) {
+                          return l10n.passwordLengthError;
                         }
                         return null;
                       },
                     ),
                   ],
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _passwordCtrl,
-                    enabled: !_submitting,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      labelText: 'Senha',
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      border: const OutlineInputBorder(),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
+                  if (_errorMessage != null) ...[
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: Colors.redAccent.withValues(alpha: 0.6),
                         ),
-                        onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword),
+                      ),
+                      child: Text(
+                        _errorMessage!,
+                        style: const TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
-                    validator: (v) {
-                      final len = v?.length ?? 0;
-                      if (len < 6 || len > 100) {
-                        return 'A senha deve ter entre 6 e 100 caracteres.';
-                      }
-                      return null;
-                    },
-                    onFieldSubmitted: (_) => _submitting ? null : _submit(),
-                  ),
-                  const SizedBox(height: 22),
-                  FilledButton.icon(
+                  ],
+                  const SizedBox(height: 20),
+                  FilledButton(
                     onPressed: _submitting ? null : _submit,
-                    icon: _submitting
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: _submitting
                         ? const SizedBox(
-                            width: 18,
-                            height: 18,
+                            height: 20,
+                            width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Icon(_isRegisterMode
-                            ? Icons.person_add
-                            : Icons.login),
-                    label: Text(_isRegisterMode ? 'Criar Conta' : 'Entrar'),
+                        : Text(
+                            _isRegisterMode
+                                ? l10n.createAccountButton
+                                : l10n.signInTabLabel,
+                          ),
                   ),
                 ],
               ),
