@@ -1,9 +1,7 @@
-name: Build, Deploy Pages & Release Multiplatform
+name: Release & Deploy (Tag on Main)
 
 on:
   push:
-    branches:
-      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -14,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -23,6 +21,17 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag commit is on main branch
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          git fetch origin main --depth=50
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tags de release (v*) só podem ser criadas a partir de commits mesclados na branch main."
+            exit 1
+          fi
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -47,7 +56,6 @@ jobs:
         run: flutter build web --release --base-href "/herrcht-client/"
 
       - name: Upload GitHub Pages artifact
-        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
@@ -66,8 +74,7 @@ jobs:
           name: release-web
           path: dist/herrcht-client-web.zip
 
-  deploy:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+  deploy-pages:
     needs: build-and-test
     runs-on: ubuntu-latest
     environment:
