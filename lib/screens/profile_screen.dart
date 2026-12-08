@@ -4,6 +4,7 @@ import '../models/api_problem.dart';
 import '../models/server_entry.dart';
 import '../models/user_profile.dart';
 import '../services/herrcht_api_client.dart';
+import '../widgets/player_avatar.dart';
 
 class ProfileScreen extends StatefulWidget {
   final ServerEntry server;
@@ -177,12 +178,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             children: [
                               Row(
                                 children: [
-                                  CircleAvatar(
+                                  PlayerAvatar(
+                                    email: _profile!.email,
+                                    nickname: _profile!.nickname,
                                     radius: 26,
-                                    child: Text(
-                                      _profile!.nickname[0].toUpperCase(),
-                                      style: const TextStyle(fontSize: 22),
-                                    ),
                                   ),
                                   const SizedBox(width: 16),
                                   Expanded(
