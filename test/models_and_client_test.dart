@@ -25,7 +25,7 @@ void main() {
   group('HerrchtApiClient HTTP calls', () {
     test('fetchServerStatus parses status, links, docs and measures ping', () async {
       final mockHttp = MockClient((request) async {
-        if (request.url.path == '/api/v1/status') {
+        if (request.url.path == '/api/status') {
           return http.Response(
             jsonEncode({
               'serverName': 'Alpha Realm',
@@ -46,7 +46,7 @@ void main() {
             headers: {'content-type': 'application/json'},
           );
         }
-        if (request.url.path == '/api/v1/ping') {
+        if (request.url.path == '/api/ping') {
           return http.Response(
             jsonEncode({
               'clientTimestamp': 1733500000000,

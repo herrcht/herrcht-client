@@ -152,7 +152,7 @@ void main() {
     bool upgradedCalled = false;
 
     final mockHttp = MockClient((request) async {
-      if (request.url.path == '/api/v1/planets/capital') {
+      if (request.url.path == '/api/planets/capital') {
         return http.Response(
           jsonEncode(_samplePlanetPayload()),
           200,
@@ -160,7 +160,7 @@ void main() {
         );
       }
       if (request.url.path ==
-          '/api/v1/planets/planet-1/buildings/WAREHOUSE/upgrade') {
+          '/api/planets/planet-1/buildings/WAREHOUSE/upgrade') {
         upgradedCalled = true;
         return http.Response(
           jsonEncode(

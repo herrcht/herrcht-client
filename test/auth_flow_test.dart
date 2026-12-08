@@ -126,7 +126,7 @@ void main() {
     String? receivedAuthHeader;
 
     final mockHttp = MockClient((request) async {
-      if (request.url.path == '/api/v1/auth/login') {
+      if (request.url.path == '/api/auth/login') {
         return http.Response(
           jsonEncode({
             'id': 'user-123',
@@ -140,7 +140,7 @@ void main() {
           },
         );
       }
-      if (request.url.path == '/api/v1/auth/me') {
+      if (request.url.path == '/api/auth/me') {
         receivedAuthHeader = request.headers['X-Auth-Token'];
         return http.Response(
           jsonEncode({
@@ -153,7 +153,7 @@ void main() {
           headers: {'content-type': 'application/json'},
         );
       }
-      if (request.url.path == '/api/v1/auth/logout') {
+      if (request.url.path == '/api/auth/logout') {
         return http.Response('', 204);
       }
       return http.Response('Not Found', 404);
