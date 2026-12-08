@@ -637,6 +637,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create Account'**
   String get createAccountButton;
+
+  /// No description provided for @enterColonyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Capital Colony'**
+  String get enterColonyButton;
+
+  /// No description provided for @colonyCapitalBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital'**
+  String get colonyCapitalBadge;
+
+  /// No description provided for @colonyCreditsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get colonyCreditsLabel;
+
+  /// No description provided for @colonyPopulationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Population'**
+  String get colonyPopulationLabel;
+
+  /// No description provided for @colonyMoraleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Morale'**
+  String get colonyMoraleLabel;
+
+  /// No description provided for @colonyEnergyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get colonyEnergyLabel;
+
+  /// No description provided for @colonyPerHourSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate}/h'**
+  String colonyPerHourSuffix(String rate);
+
+  /// No description provided for @colonyBuildingQueueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Construction'**
+  String get colonyBuildingQueueTitle;
+
+  /// No description provided for @colonyUpgradingToLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrading {building} to Level {level}'**
+  String colonyUpgradingToLevel(String building, int level);
+
+  /// No description provided for @colonyBuildingsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Structures & Infrastructure'**
+  String get colonyBuildingsSectionTitle;
+
+  /// No description provided for @colonyLevelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String colonyLevelLabel(int level);
+
+  /// No description provided for @colonyUpgradeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Lv. {level}'**
+  String colonyUpgradeAction(int level);
+
+  /// No description provided for @colonyQueueBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue Busy'**
+  String get colonyQueueBusy;
+
+  /// No description provided for @colonyInsufficientFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient Resources'**
+  String get colonyInsufficientFunds;
+
+  /// No description provided for @resourceFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get resourceFood;
+
+  /// No description provided for @resourceWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get resourceWater;
+
+  /// No description provided for @resourceConstructionMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials'**
+  String get resourceConstructionMaterials;
+
+  /// No description provided for @resourceMinerals.
+  ///
+  /// In en, this message translates to:
+  /// **'Minerals'**
+  String get resourceMinerals;
+
+  /// No description provided for @buildingAdministrativeCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrative Center'**
+  String get buildingAdministrativeCenter;
+
+  /// No description provided for @buildingAdministrativeCenterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Governs colony administration and reduces corruption.'**
+  String get buildingAdministrativeCenterDesc;
+
+  /// No description provided for @buildingHousing.
+  ///
+  /// In en, this message translates to:
+  /// **'Housing'**
+  String get buildingHousing;
+
+  /// No description provided for @buildingHousingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Expands maximum population capacity.'**
+  String get buildingHousingDesc;
+
+  /// No description provided for @buildingPowerPlant.
+  ///
+  /// In en, this message translates to:
+  /// **'Power Plant'**
+  String get buildingPowerPlant;
+
+  /// No description provided for @buildingPowerPlantDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Generates electrical power for all colony facilities.'**
+  String get buildingPowerPlantDesc;
+
+  /// No description provided for @buildingWaterTreatmentPlant.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Treatment Plant'**
+  String get buildingWaterTreatmentPlant;
+
+  /// No description provided for @buildingWaterTreatmentPlantDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracts and purifies clean water for citizens and farms.'**
+  String get buildingWaterTreatmentPlantDesc;
+
+  /// No description provided for @buildingHydroponicFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Hydroponic Farm'**
+  String get buildingHydroponicFarm;
+
+  /// No description provided for @buildingHydroponicFarmDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Produces food rations to sustain population growth.'**
+  String get buildingHydroponicFarmDesc;
+
+  /// No description provided for @buildingMiningComplex.
+  ///
+  /// In en, this message translates to:
+  /// **'Mining Complex'**
+  String get buildingMiningComplex;
+
+  /// No description provided for @buildingMiningComplexDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracts raw minerals from planetary crust deposits.'**
+  String get buildingMiningComplexDesc;
+
+  /// No description provided for @buildingMaterialFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Material Factory'**
+  String get buildingMaterialFactory;
+
+  /// No description provided for @buildingMaterialFactoryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Refines construction materials for structural upgrades.'**
+  String get buildingMaterialFactoryDesc;
+
+  /// No description provided for @buildingWarehouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse'**
+  String get buildingWarehouse;
+
+  /// No description provided for @buildingWarehouseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Increases maximum storage capacity for all local resources.'**
+  String get buildingWarehouseDesc;
+
+  /// No description provided for @buildingMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Market'**
+  String get buildingMarket;
+
+  /// No description provided for @buildingMarketDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Boosts commercial activity and credit generation.'**
+  String get buildingMarketDesc;
+
+  /// No description provided for @buildingIndustry.
+  ///
+  /// In en, this message translates to:
+  /// **'Industry'**
+  String get buildingIndustry;
+
+  /// No description provided for @buildingIndustryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Provides high-output industrial jobs and economic growth.'**
+  String get buildingIndustryDesc;
+
+  /// No description provided for @sessionExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Expired'**
+  String get sessionExpiredTitle;
+
+  /// No description provided for @sessionExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session on {serverName} has expired or is no longer valid. Please sign in again to continue.'**
+  String sessionExpiredBody(String serverName);
+
+  /// No description provided for @serverInfoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Server Info & Rules'**
+  String get serverInfoTooltip;
+
+  /// No description provided for @playerProfileTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Player Profile'**
+  String get playerProfileTooltip;
+
+  /// No description provided for @buildingDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{buildingName} — Progression'**
+  String buildingDetailsTitle(String buildingName);
+
+  /// No description provided for @buildingNext20LevelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 20 Levels Projection'**
+  String get buildingNext20LevelsTitle;
+
+  /// No description provided for @buildingColLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lvl'**
+  String get buildingColLevel;
+
+  /// No description provided for @buildingColImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect / Output'**
+  String get buildingColImpact;
+
+  /// No description provided for @buildingColEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get buildingColEnergy;
+
+  /// No description provided for @buildingColCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade Cost'**
+  String get buildingColCost;
+
+  /// No description provided for @buildingColTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Build Time'**
+  String get buildingColTime;
+
+  /// No description provided for @buildingImpactStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} Storage'**
+  String buildingImpactStorage(String amount);
+
+  /// No description provided for @buildingImpactHousing.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} Housing'**
+  String buildingImpactHousing(String amount);
+
+  /// No description provided for @buildingImpactJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'+{slots} Jobs ({rate}/h)'**
+  String buildingImpactJobs(String slots, String rate);
+
+  /// No description provided for @buildingImpactEnergyProd.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} Energy'**
+  String buildingImpactEnergyProd(int amount);
+
+  /// No description provided for @buildingTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap card for details & next 20 levels'**
+  String get buildingTapHint;
 }
 
 class _AppLocalizationsDelegate

@@ -310,4 +310,195 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createAccountButton => 'Create Account';
+
+  @override
+  String get enterColonyButton => 'Enter Capital Colony';
+
+  @override
+  String get colonyCapitalBadge => 'Capital';
+
+  @override
+  String get colonyCreditsLabel => 'Credits';
+
+  @override
+  String get colonyPopulationLabel => 'Population';
+
+  @override
+  String get colonyMoraleLabel => 'Morale';
+
+  @override
+  String get colonyEnergyLabel => 'Energy';
+
+  @override
+  String colonyPerHourSuffix(String rate) {
+    return '$rate/h';
+  }
+
+  @override
+  String get colonyBuildingQueueTitle => 'Active Construction';
+
+  @override
+  String colonyUpgradingToLevel(String building, int level) {
+    return 'Upgrading $building to Level $level';
+  }
+
+  @override
+  String get colonyBuildingsSectionTitle => 'Structures & Infrastructure';
+
+  @override
+  String colonyLevelLabel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String colonyUpgradeAction(int level) {
+    return 'Upgrade to Lv. $level';
+  }
+
+  @override
+  String get colonyQueueBusy => 'Queue Busy';
+
+  @override
+  String get colonyInsufficientFunds => 'Insufficient Resources';
+
+  @override
+  String get resourceFood => 'Food';
+
+  @override
+  String get resourceWater => 'Water';
+
+  @override
+  String get resourceConstructionMaterials => 'Materials';
+
+  @override
+  String get resourceMinerals => 'Minerals';
+
+  @override
+  String get buildingAdministrativeCenter => 'Administrative Center';
+
+  @override
+  String get buildingAdministrativeCenterDesc =>
+      'Governs colony administration and reduces corruption.';
+
+  @override
+  String get buildingHousing => 'Housing';
+
+  @override
+  String get buildingHousingDesc => 'Expands maximum population capacity.';
+
+  @override
+  String get buildingPowerPlant => 'Power Plant';
+
+  @override
+  String get buildingPowerPlantDesc =>
+      'Generates electrical power for all colony facilities.';
+
+  @override
+  String get buildingWaterTreatmentPlant => 'Water Treatment Plant';
+
+  @override
+  String get buildingWaterTreatmentPlantDesc =>
+      'Extracts and purifies clean water for citizens and farms.';
+
+  @override
+  String get buildingHydroponicFarm => 'Hydroponic Farm';
+
+  @override
+  String get buildingHydroponicFarmDesc =>
+      'Produces food rations to sustain population growth.';
+
+  @override
+  String get buildingMiningComplex => 'Mining Complex';
+
+  @override
+  String get buildingMiningComplexDesc =>
+      'Extracts raw minerals from planetary crust deposits.';
+
+  @override
+  String get buildingMaterialFactory => 'Material Factory';
+
+  @override
+  String get buildingMaterialFactoryDesc =>
+      'Refines construction materials for structural upgrades.';
+
+  @override
+  String get buildingWarehouse => 'Warehouse';
+
+  @override
+  String get buildingWarehouseDesc =>
+      'Increases maximum storage capacity for all local resources.';
+
+  @override
+  String get buildingMarket => 'Market';
+
+  @override
+  String get buildingMarketDesc =>
+      'Boosts commercial activity and credit generation.';
+
+  @override
+  String get buildingIndustry => 'Industry';
+
+  @override
+  String get buildingIndustryDesc =>
+      'Provides high-output industrial jobs and economic growth.';
+
+  @override
+  String get sessionExpiredTitle => 'Session Expired';
+
+  @override
+  String sessionExpiredBody(String serverName) {
+    return 'Your session on $serverName has expired or is no longer valid. Please sign in again to continue.';
+  }
+
+  @override
+  String get serverInfoTooltip => 'Server Info & Rules';
+
+  @override
+  String get playerProfileTooltip => 'Player Profile';
+
+  @override
+  String buildingDetailsTitle(String buildingName) {
+    return '$buildingName — Progression';
+  }
+
+  @override
+  String get buildingNext20LevelsTitle => 'Next 20 Levels Projection';
+
+  @override
+  String get buildingColLevel => 'Lvl';
+
+  @override
+  String get buildingColImpact => 'Effect / Output';
+
+  @override
+  String get buildingColEnergy => 'Energy';
+
+  @override
+  String get buildingColCost => 'Upgrade Cost';
+
+  @override
+  String get buildingColTime => 'Build Time';
+
+  @override
+  String buildingImpactStorage(String amount) {
+    return '+$amount Storage';
+  }
+
+  @override
+  String buildingImpactHousing(String amount) {
+    return '+$amount Housing';
+  }
+
+  @override
+  String buildingImpactJobs(String slots, String rate) {
+    return '+$slots Jobs ($rate/h)';
+  }
+
+  @override
+  String buildingImpactEnergyProd(int amount) {
+    return '+$amount Energy';
+  }
+
+  @override
+  String get buildingTapHint => 'Tap card for details & next 20 levels';
 }

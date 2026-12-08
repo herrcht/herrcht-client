@@ -155,5 +155,111 @@
   "invalidEmailError": "Please enter a valid email address.",
   "passwordLabel": "Password",
   "passwordLengthError": "Password must be between 6 and 100 characters.",
-  "createAccountButton": "Create Account"
+  "createAccountButton": "Create Account",
+  "enterColonyButton": "Enter Capital Colony",
+  "colonyCapitalBadge": "Capital",
+  "colonyCreditsLabel": "Credits",
+  "colonyPopulationLabel": "Population",
+  "colonyMoraleLabel": "Morale",
+  "colonyEnergyLabel": "Energy",
+  "colonyPerHourSuffix": "{rate}/h",
+  "@colonyPerHourSuffix": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+  "colonyBuildingQueueTitle": "Active Construction",
+  "colonyUpgradingToLevel": "Upgrading {building} to Level {level}",
+  "@colonyUpgradingToLevel": {
+    "placeholders": {
+      "building": { "type": "String" },
+      "level": { "type": "int" }
+    }
+  },
+  "colonyBuildingsSectionTitle": "Structures & Infrastructure",
+  "colonyLevelLabel": "Level {level}",
+  "@colonyLevelLabel": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "colonyUpgradeAction": "Upgrade to Lv. {level}",
+  "@colonyUpgradeAction": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "colonyQueueBusy": "Queue Busy",
+  "colonyInsufficientFunds": "Insufficient Resources",
+  "resourceFood": "Food",
+  "resourceWater": "Water",
+  "resourceConstructionMaterials": "Materials",
+  "resourceMinerals": "Minerals",
+  "buildingAdministrativeCenter": "Administrative Center",
+  "buildingAdministrativeCenterDesc": "Governs colony administration and reduces corruption.",
+  "buildingHousing": "Housing",
+  "buildingHousingDesc": "Expands maximum population capacity.",
+  "buildingPowerPlant": "Power Plant",
+  "buildingPowerPlantDesc": "Generates electrical power for all colony facilities.",
+  "buildingWaterTreatmentPlant": "Water Treatment Plant",
+  "buildingWaterTreatmentPlantDesc": "Extracts and purifies clean water for citizens and farms.",
+  "buildingHydroponicFarm": "Hydroponic Farm",
+  "buildingHydroponicFarmDesc": "Produces food rations to sustain population growth.",
+  "buildingMiningComplex": "Mining Complex",
+  "buildingMiningComplexDesc": "Extracts raw minerals from planetary crust deposits.",
+  "buildingMaterialFactory": "Material Factory",
+  "buildingMaterialFactoryDesc": "Refines construction materials for structural upgrades.",
+  "buildingWarehouse": "Warehouse",
+  "buildingWarehouseDesc": "Increases maximum storage capacity for all local resources.",
+  "buildingMarket": "Market",
+  "buildingMarketDesc": "Boosts commercial activity and credit generation.",
+  "buildingIndustry": "Industry",
+  "buildingIndustryDesc": "Provides high-output industrial jobs and economic growth.",
+  "sessionExpiredTitle": "Session Expired",
+  "sessionExpiredBody": "Your session on {serverName} has expired or is no longer valid. Please sign in again to continue.",
+  "@sessionExpiredBody": {
+    "placeholders": {
+      "serverName": { "type": "String" }
+    }
+  },
+  "serverInfoTooltip": "Server Info & Rules",
+  "playerProfileTooltip": "Player Profile",
+  "buildingDetailsTitle": "{buildingName} — Progression",
+  "@buildingDetailsTitle": {
+    "placeholders": {
+      "buildingName": { "type": "String" }
+    }
+  },
+  "buildingNext20LevelsTitle": "Next 20 Levels Projection",
+  "buildingColLevel": "Lvl",
+  "buildingColImpact": "Effect / Output",
+  "buildingColEnergy": "Energy",
+  "buildingColCost": "Upgrade Cost",
+  "buildingColTime": "Build Time",
+  "buildingImpactStorage": "+{amount} Storage",
+  "@buildingImpactStorage": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "buildingImpactHousing": "+{amount} Housing",
+  "@buildingImpactHousing": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "buildingImpactJobs": "+{slots} Jobs ({rate}/h)",
+  "@buildingImpactJobs": {
+    "placeholders": {
+      "slots": { "type": "String" },
+      "rate": { "type": "String" }
+    }
+  },
+  "buildingImpactEnergyProd": "+{amount} Energy",
+  "@buildingImpactEnergyProd": {
+    "placeholders": {
+      "amount": { "type": "int" }
+    }
+  },
+  "buildingTapHint": "Tap card for details & next 20 levels"
 }

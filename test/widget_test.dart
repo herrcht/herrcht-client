@@ -50,7 +50,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Herrcht Lab Server'), findsOneWidget);
-    expect(find.text('http://localhost:8080'), findsOneWidget);
+    expect(find.textContaining('http://localhost:8080'), findsOneWidget);
 
     await ServerStorage().removeServer('1');
   });

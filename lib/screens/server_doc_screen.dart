@@ -48,8 +48,31 @@ class ServerDocScreen extends StatelessWidget {
                     data: preparedMarkdown,
                     selectable: true,
                     styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
+                      p: theme.textTheme.bodyMedium?.copyWith(
+                        color: Colors.white,
+                        height: 1.5,
+                      ),
+                      h1: theme.textTheme.headlineSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      h2: theme.textTheme.titleLarge?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      h3: theme.textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      listBullet: theme.textTheme.bodyMedium?.copyWith(
+                        color: Colors.white,
+                      ),
+                      blockquote: theme.textTheme.bodyMedium?.copyWith(
+                        color: Colors.white70,
+                        fontStyle: FontStyle.italic,
+                      ),
                       blockquoteDecoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest,
+                        color: const Color(0xFF1F2430),
                         border: Border(
                           left: BorderSide(
                             color: theme.colorScheme.primary,
@@ -61,6 +84,15 @@ class ServerDocScreen extends StatelessWidget {
                       blockquotePadding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 10,
+                      ),
+                      code: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.amberAccent,
+                        backgroundColor: const Color(0xFF1F2430),
+                        fontFamily: 'monospace',
+                      ),
+                      codeblockDecoration: BoxDecoration(
+                        color: const Color(0xFF1F2430),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                     ),
                     onTapLink: (text, href, title) {
