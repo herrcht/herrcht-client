@@ -16,11 +16,17 @@ import 'auth_screen.dart';
 import 'colony_screen.dart';
 import 'server_doc_screen.dart';
 import 'settings_screen.dart';
+import '../services/update_check_service.dart';
 
 class ServersScreen extends StatefulWidget {
   final LocaleController? localeController;
+  final UpdateCheckService? updateCheckService;
 
-  const ServersScreen({super.key, this.localeController});
+  const ServersScreen({
+    super.key,
+    this.localeController,
+    this.updateCheckService,
+  });
 
   @override
   State<ServersScreen> createState() => _ServersScreenState();
@@ -47,9 +53,18 @@ class _ServersScreenState extends State<ServersScreen> {
   bool _autoRefreshEnabled = true;
   Timer? _pollingTimer;
 
+  late final UpdateCheckService _updateChecker;
+
   @override
   void initState() {
     super.initState();
+    _updateChecker = widget.updateCheckService ?? UpdateCheckService();
+    _updateChecker.start(
+      onNativeUpdateAvailable: (remote, currentVersion) {
+        if (!mounted) return;
+        _showNativeUpdateModal(remote, currentVersion);
+      },
+    );
     _loadAll();
     _startPolling();
   }
@@ -68,8 +83,44 @@ class _ServersScreenState extends State<ServersScreen> {
 
   @override
   void dispose() {
+    _updateChecker.dispose();
     _pollingTimer?.cancel();
     super.dispose();
+  }
+
+  void _showNativeUpdateModal(
+    RemoteVersionInfo remote,
+    String currentVersion,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        icon: const Icon(Icons.system_update_alt, color: Colors.indigoAccent),
+        title: Text(l10n.updateAvailableTitle),
+        content: Text(
+          l10n.updateAvailableBody(remote.version, currentVersion),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(l10n.updateIgnoreButton),
+          ),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.pop(dialogCtx);
+              confirmAndLaunchExternalUrl(
+                context,
+                label: 'GitHub Releases',
+                rawUrl: UpdateCheckService.releasesUrl,
+              );
+            },
+            icon: const Icon(Icons.open_in_new, size: 18),
+            label: Text(l10n.updateDownloadButton),
+          ),
+        ],
+      ),
+    );
   }
 
   String _safeNormalizeUrl(String raw) {

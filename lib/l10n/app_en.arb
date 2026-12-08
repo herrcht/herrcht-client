@@ -261,5 +261,15 @@
       "amount": { "type": "int" }
     }
   },
-  "buildingTapHint": "Tap card for details & next 20 levels"
+  "buildingTapHint": "Tap card for details & next 20 levels",
+  "updateAvailableTitle": "Update Available",
+  "updateAvailableBody": "A new version of Herrcht Client ({remoteVersion}) is available. You are currently running {currentVersion}.",
+  "@updateAvailableBody": {
+    "placeholders": {
+      "remoteVersion": { "type": "String" },
+      "currentVersion": { "type": "String" }
+    }
+  },
+  "updateIgnoreButton": "Later",
+  "updateDownloadButton": "Download Update"
 }

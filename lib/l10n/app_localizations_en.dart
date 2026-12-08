@@ -501,4 +501,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buildingTapHint => 'Tap card for details & next 20 levels';
+
+  @override
+  String get updateAvailableTitle => 'Update Available';
+
+  @override
+  String updateAvailableBody(String remoteVersion, String currentVersion) {
+    return 'A new version of Herrcht Client ($remoteVersion) is available. You are currently running $currentVersion.';
+  }
+
+  @override
+  String get updateIgnoreButton => 'Later';
+
+  @override
+  String get updateDownloadButton => 'Download Update';
 }

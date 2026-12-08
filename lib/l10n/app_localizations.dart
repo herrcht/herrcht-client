@@ -961,6 +961,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap card for details & next 20 levels'**
   String get buildingTapHint;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Available'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of Herrcht Client ({remoteVersion}) is available. You are currently running {currentVersion}.'**
+  String updateAvailableBody(String remoteVersion, String currentVersion);
+
+  /// No description provided for @updateIgnoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateIgnoreButton;
+
+  /// No description provided for @updateDownloadButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Update'**
+  String get updateDownloadButton;
 }
 
 class _AppLocalizationsDelegate

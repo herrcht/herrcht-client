@@ -143,5 +143,9 @@
   "buildingImpactHousing": "+{amount} Moradia",
   "buildingImpactJobs": "+{slots} Vagas ({rate}/h)",
   "buildingImpactEnergyProd": "+{amount} Energia",
-  "buildingTapHint": "Toque no card para detalhes e próximos 20 níveis"
+  "buildingTapHint": "Toque no card para detalhes e próximos 20 níveis",
+  "updateAvailableTitle": "Atualização Disponível",
+  "updateAvailableBody": "Uma nova versão do Herrcht Client ({remoteVersion}) está disponível. Você está usando atualmente a versão {currentVersion}.",
+  "updateIgnoreButton": "Ignorar",
+  "updateDownloadButton": "Baixar Atualização"
 }
