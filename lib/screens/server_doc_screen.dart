@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import '../l10n/app_localizations.dart';
 import '../utils/safe_markdown.dart';
 import '../widgets/external_link_dialog.dart';
 
@@ -17,6 +18,7 @@ class ServerDocScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final preparedMarkdown = SafeMarkdown.prepareForRendering(rawMarkdown);
     final theme = Theme.of(context);
 
@@ -34,8 +36,8 @@ class ServerDocScreen extends StatelessWidget {
         ),
       ),
       body: preparedMarkdown.trim().isEmpty
-          ? const Center(
-              child: Text('Nenhum conteúdo disponível para este documento.'),
+          ? Center(
+              child: Text(l10n.emptyDocumentMessage),
             )
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -65,7 +67,9 @@ class ServerDocScreen extends StatelessWidget {
                       if (href != null && href.isNotEmpty) {
                         confirmAndLaunchExternalUrl(
                           context,
-                          label: text.isNotEmpty ? text : 'Link no documento',
+                          label: text.isNotEmpty
+                              ? text
+                              : l10n.documentLinkFallbackLabel,
                           rawUrl: href,
                         );
                       }

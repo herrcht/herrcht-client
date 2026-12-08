@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/api_problem.dart';
 import '../models/server_entry.dart';
 import '../models/user_profile.dart';
@@ -26,15 +27,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _error;
   bool _loading = true;
   bool _loggingOut = false;
+  bool _initialized = false;
 
   @override
   void initState() {
     super.initState();
     _api = widget.apiClient ?? HerrchtApiClient();
-    _loadProfile();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initialized = true;
+      _loadProfile();
+    }
   }
 
   Future<void> _loadProfile() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _loading = true;
       _error = null;
@@ -43,10 +54,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final token = widget.server.authToken;
       if (token == null || token.isEmpty) {
-        throw const ApiProblem(
+        throw ApiProblem(
           status: 401,
           title: 'Unauthenticated',
-          detail: 'Nenhuma sessão ativa encontrada para este servidor.',
+          detail: l10n.noActiveSessionError,
         );
       }
 
@@ -107,17 +118,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.server.cachedName ?? 'Perfil do Jogador'),
+        title: Text(
+          widget.server.cachedName ?? l10n.playerProfileDefaultTitle,
+        ),
         actions: [
           IconButton(
-            tooltip: 'Atualizar dados',
+            tooltip: l10n.refreshDataTooltip,
             icon: const Icon(Icons.refresh),
             onPressed: _loading || _loggingOut ? null : _loadProfile,
           ),
           IconButton(
-            tooltip: 'Sair (Logout)',
+            tooltip: l10n.logoutTooltip,
             icon: const Icon(Icons.logout),
             onPressed: _loggingOut ? null : _logout,
           ),
@@ -147,7 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               const SizedBox(height: 16),
                               FilledButton(
                                 onPressed: () => Navigator.pop(context),
-                                child: const Text('Voltar para Instâncias'),
+                                child: Text(l10n.backToInstancesButton),
                               ),
                             ],
                           ),
@@ -193,12 +208,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ],
                               ),
                               const Divider(height: 32),
-                              _ProfileField(label: 'ID da Conta', value: _profile!.id),
                               _ProfileField(
-                                  label: 'Instância',
-                                  value: widget.server.baseUrl),
+                                label: l10n.accountIdLabel,
+                                value: _profile!.id,
+                              ),
                               _ProfileField(
-                                label: 'Criado em',
+                                label: l10n.instanceLabel,
+                                value: widget.server.baseUrl,
+                              ),
+                              _ProfileField(
+                                label: l10n.createdAtLabel,
                                 value: _profile!.createdAt
                                     .toLocal()
                                     .toString()
@@ -218,7 +237,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                               strokeWidth: 2),
                                         )
                                       : const Icon(Icons.logout),
-                                  label: const Text('Encerrar Sessão (Logout)'),
+                                  label: Text(l10n.endSessionButton),
                                 ),
                               ),
                             ],

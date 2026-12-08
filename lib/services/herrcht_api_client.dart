@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import '../models/api_problem.dart';
 import '../models/server_status.dart';
 import '../models/user_profile.dart';
+import '../utils/server_url_policy.dart';
 
 class HerrchtApiClient {
   final http.Client _client;
@@ -10,14 +11,7 @@ class HerrchtApiClient {
   HerrchtApiClient([http.Client? client]) : _client = client ?? http.Client();
 
   static String normalizeBaseUrl(String raw) {
-    var trimmed = raw.trim();
-    if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
-      trimmed = 'http://$trimmed';
-    }
-    while (trimmed.endsWith('/')) {
-      trimmed = trimmed.substring(0, trimmed.length - 1);
-    }
-    return trimmed;
+    return ServerUrlPolicy.normalizeAndValidate(raw);
   }
 
   Map<String, String> _headers({String? authToken}) {
@@ -117,7 +111,7 @@ class HerrchtApiClient {
       throw const ApiProblem(
         status: 500,
         title: 'Missing Session Token',
-        detail: 'O servidor autenticou mas não retornou o header X-Auth-Token.',
+        detail: 'The server authenticated the request but did not return the X-Auth-Token header.',
       );
     }
     return token.trim();

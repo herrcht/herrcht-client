@@ -1,0 +1,314 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get languageNativeName => 'Português (Brasil)';
+
+  @override
+  String get appTitle => 'Herrcht';
+
+  @override
+  String get serversScreenTitle => 'Herrcht — Instâncias';
+
+  @override
+  String get settingsTitle => 'Configurações';
+
+  @override
+  String get languageSectionTitle => 'Idioma';
+
+  @override
+  String get languageSectionSubtitle =>
+      'Escolha o idioma da interface ou siga o idioma do sistema (com fallback automático para Inglês se não suportado).';
+
+  @override
+  String get languageSystemDefault => 'Idioma do sistema';
+
+  @override
+  String get languageSystemDefaultSubtitle => 'Fallback automático: Inglês';
+
+  @override
+  String myServersSection(int count) {
+    return 'Meus Servidores ($count)';
+  }
+
+  @override
+  String get addUrlButton => 'Adicionar URL';
+
+  @override
+  String get addServerButton => 'Adicionar Servidor';
+
+  @override
+  String get noSavedServersMessage =>
+      'Você ainda não salvou nenhum servidor pessoal ou favorito.';
+
+  @override
+  String get publicServersSection => 'Descoberta de Servidores Públicos';
+
+  @override
+  String get filterRegionAll => 'Região: Todas';
+
+  @override
+  String filterRegionLabel(String region) {
+    return 'Região: $region';
+  }
+
+  @override
+  String get filterLanguageAll => 'Idioma: Todos';
+
+  @override
+  String filterLanguageLabel(String language) {
+    return 'Idioma: $language';
+  }
+
+  @override
+  String get sortPing => 'Ping';
+
+  @override
+  String get sortAlphabetical => 'A–Z';
+
+  @override
+  String get officialBadge => 'OFICIAL';
+
+  @override
+  String get saveToMyServers => 'Salvar em Meus Servidores';
+
+  @override
+  String get alreadySaved => 'Salvo';
+
+  @override
+  String get connectButton => 'Conectar';
+
+  @override
+  String get cancelButton => 'Cancelar';
+
+  @override
+  String get addButton => 'Adicionar';
+
+  @override
+  String get retryButton => 'Tentar Novamente';
+
+  @override
+  String get pauseAutoRefreshTooltip => 'Pausar verificação automática (15s)';
+
+  @override
+  String get enableAutoRefreshTooltip => 'Ativar verificação automática (15s)';
+
+  @override
+  String get refreshAllTooltip => 'Atualizar tudo';
+
+  @override
+  String get settingsTooltip => 'Configurações';
+
+  @override
+  String get thirdPartyDisclaimer =>
+      'Aviso: Cada servidor é operado de forma independente. A moderação, regras, disponibilidade e segurança dos dados são de inteira responsabilidade da equipe administrativa de cada instância.';
+
+  @override
+  String get onlineStatus => 'Online';
+
+  @override
+  String onlineWithPing(int pingMs) {
+    return 'Online • $pingMs ms';
+  }
+
+  @override
+  String get activeSessionTag => ' • Sessão ativa';
+
+  @override
+  String get offlineStatus => 'Offline / Inacessível';
+
+  @override
+  String get removeFromMyServersTooltip => 'Remover dos Meus Servidores';
+
+  @override
+  String get reloadPublicDirectoryTooltip => 'Recarregar diretório público';
+
+  @override
+  String directoryLoadError(String error) {
+    return 'Não foi possível carregar o diretório público:\n$error';
+  }
+
+  @override
+  String get noPublicServersFiltered =>
+      'Nenhum servidor público encontrado para os filtros selecionados.';
+
+  @override
+  String savedToMyServersSnack(String serverName) {
+    return '\"$serverName\" salvo em Meus Servidores.';
+  }
+
+  @override
+  String connectFailedSnack(String serverName, String error) {
+    return 'Falha ao conectar em $serverName: $error';
+  }
+
+  @override
+  String get addServerDialogTitle => 'Adicionar Servidor Manualmente';
+
+  @override
+  String get addServerTrustWarning =>
+      'Adicione somente servidores em que você confie. Suas credenciais e dados de jogo são armazenados diretamente na instância escolhida.';
+
+  @override
+  String get serverUrlLabel => 'URL do Servidor';
+
+  @override
+  String get serverUrlHint => 'primus-herrcht.fgd-sys.site';
+
+  @override
+  String get invalidUrlError => 'Informe uma URL válida.';
+
+  @override
+  String get invalidUrlFormatError => 'Formato de URL inválido.';
+
+  @override
+  String get duplicateServerError => 'Este servidor já está na lista.';
+
+  @override
+  String connectionFailedError(String error) {
+    return 'Falha ao conectar: $error';
+  }
+
+  @override
+  String get mitmBlockedTitle =>
+      'HTTP Inseguro Bloqueado (Risco Man-in-the-Middle)';
+
+  @override
+  String mitmBlockedMessage(String host) {
+    return 'Conexões HTTP não criptografadas não são permitidas para hosts públicos ($host) pois suas credenciais podem ser interceptadas. Utilize HTTPS ou pesquise sobre ataques Man-in-the-Middle.';
+  }
+
+  @override
+  String get searchOnGoogleButton => 'Buscar no Google';
+
+  @override
+  String get continueSessionButton => 'Continuar Sessão';
+
+  @override
+  String get loginOrRegisterButton => 'Entrar / Cadastrar';
+
+  @override
+  String get docWelcomeTitle => 'Boas-vindas';
+
+  @override
+  String get docWelcomeSubtitle => 'Apresentação e guia inicial do servidor';
+
+  @override
+  String get docMotdTitle => 'Mensagem do Dia (MOTD)';
+
+  @override
+  String get docMotdSubtitle => 'Avisos recentes e novidades da administração';
+
+  @override
+  String get docRulesTitle => 'Regras do Servidor';
+
+  @override
+  String get docRulesSubtitle => 'Normas de conduta e convivência da instância';
+
+  @override
+  String get externalLinksSectionTitle => 'Links Externos da Instância';
+
+  @override
+  String get linkHomepageLabel => 'Página Principal';
+
+  @override
+  String get linkTermsLabel => 'Termos de Serviço';
+
+  @override
+  String get linkConductLabel => 'Código de Conduta';
+
+  @override
+  String get invalidExternalLinkError => 'Link externo inválido ou inseguro.';
+
+  @override
+  String get externalRedirectTitle => 'Redirecionamento Externo';
+
+  @override
+  String externalRedirectBody(String label) {
+    return 'Você está prestes a sair do cliente Herrcht e abrir \"$label\" no navegador externo.';
+  }
+
+  @override
+  String get externalRedirectWarning =>
+      'Este endereço é fornecido e mantido sob responsabilidade exclusiva da administração do servidor de terceiro:';
+
+  @override
+  String get confirmAndOpenButton => 'Confirmar e Abrir';
+
+  @override
+  String openBrowserFailedError(String url) {
+    return 'Não foi possível abrir o navegador para: $url';
+  }
+
+  @override
+  String get emptyDocumentMessage =>
+      'Nenhum conteúdo disponível para este documento.';
+
+  @override
+  String get documentLinkFallbackLabel => 'Link no documento';
+
+  @override
+  String get noActiveSessionError =>
+      'Nenhuma sessão ativa encontrada para este servidor.';
+
+  @override
+  String get playerProfileDefaultTitle => 'Perfil do Jogador';
+
+  @override
+  String get refreshDataTooltip => 'Atualizar dados';
+
+  @override
+  String get logoutTooltip => 'Sair (Logout)';
+
+  @override
+  String get backToInstancesButton => 'Voltar para Instâncias';
+
+  @override
+  String get accountIdLabel => 'ID da Conta';
+
+  @override
+  String get instanceLabel => 'Instância';
+
+  @override
+  String get createdAtLabel => 'Criado em';
+
+  @override
+  String get endSessionButton => 'Encerrar Sessão (Logout)';
+
+  @override
+  String get signInTabLabel => 'Entrar';
+
+  @override
+  String get registerTabLabel => 'Cadastrar';
+
+  @override
+  String get nicknameLabel => 'Nickname';
+
+  @override
+  String get nicknameLengthError =>
+      'O nickname deve ter entre 3 e 50 caracteres.';
+
+  @override
+  String get emailLabel => 'E-mail';
+
+  @override
+  String get invalidEmailError => 'Informe um endereço de e-mail válido.';
+
+  @override
+  String get passwordLabel => 'Senha';
+
+  @override
+  String get passwordLengthError =>
+      'A senha deve ter entre 6 e 100 caracteres.';
+
+  @override
+  String get createAccountButton => 'Criar Conta';
+}

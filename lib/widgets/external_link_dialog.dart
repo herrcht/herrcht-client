@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../l10n/app_localizations.dart';
 
 Future<void> confirmAndLaunchExternalUrl(
   BuildContext context, {
   required String label,
   required String rawUrl,
 }) async {
+  final l10n = AppLocalizations.of(context);
   final uri = Uri.tryParse(rawUrl.trim());
   if (uri == null ||
       (uri.scheme != 'http' && uri.scheme != 'https') ||
       uri.host.isEmpty) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Link externo inválido ou inseguro.')),
+        SnackBar(content: Text(l10n.invalidExternalLinkError)),
       );
     }
     return;
@@ -22,20 +24,18 @@ Future<void> confirmAndLaunchExternalUrl(
     context: context,
     builder: (dialogCtx) => AlertDialog(
       icon: const Icon(Icons.open_in_new, color: Colors.amber),
-      title: const Text('Redirecionamento Externo'),
+      title: Text(l10n.externalRedirectTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Você está prestes a sair do cliente Herrcht e abrir "$label" no navegador externo.',
-            ),
+            Text(l10n.externalRedirectBody(label)),
             const SizedBox(height: 12),
-            const Text(
-              'Este endereço é fornecido e mantido sob responsabilidade exclusiva da administração do servidor de terceiro:',
-              style: TextStyle(fontSize: 12, color: Colors.amber),
+            Text(
+              l10n.externalRedirectWarning,
+              style: const TextStyle(fontSize: 12, color: Colors.amber),
             ),
             const SizedBox(height: 10),
             Container(
@@ -59,12 +59,12 @@ Future<void> confirmAndLaunchExternalUrl(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogCtx, false),
-          child: const Text('Cancelar'),
+          child: Text(l10n.cancelButton),
         ),
         FilledButton.icon(
           onPressed: () => Navigator.pop(dialogCtx, true),
           icon: const Icon(Icons.open_in_browser),
-          label: const Text('Confirmar e Abrir'),
+          label: Text(l10n.confirmAndOpenButton),
         ),
       ],
     ),
@@ -78,7 +78,7 @@ Future<void> confirmAndLaunchExternalUrl(
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Não foi possível abrir o navegador para: $uri'),
+          content: Text(l10n.openBrowserFailedError(uri.toString())),
         ),
       );
     }

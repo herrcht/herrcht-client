@@ -1,0 +1,159 @@
+{
+  "@@locale": "en",
+  "languageNativeName": "English",
+  "appTitle": "Herrcht",
+  "serversScreenTitle": "Herrcht — Instances",
+  "settingsTitle": "Settings",
+  "languageSectionTitle": "Language",
+  "languageSectionSubtitle": "Choose the interface language or follow your system language (automatically falls back to English if unsupported).",
+  "languageSystemDefault": "System language",
+  "languageSystemDefaultSubtitle": "Automatic fallback: English",
+  "myServersSection": "My Servers ({count})",
+  "@myServersSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addUrlButton": "Add URL",
+  "addServerButton": "Add Server",
+  "noSavedServersMessage": "You haven't saved any personal or favorite servers yet.",
+  "publicServersSection": "Public Server Discovery",
+  "filterRegionAll": "Region: All",
+  "filterRegionLabel": "Region: {region}",
+  "@filterRegionLabel": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "filterLanguageAll": "Language: All",
+  "filterLanguageLabel": "Language: {language}",
+  "@filterLanguageLabel": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "sortPing": "Ping",
+  "sortAlphabetical": "A–Z",
+  "officialBadge": "OFFICIAL",
+  "saveToMyServers": "Save to My Servers",
+  "alreadySaved": "Saved",
+  "connectButton": "Connect",
+  "cancelButton": "Cancel",
+  "addButton": "Add",
+  "retryButton": "Try Again",
+  "pauseAutoRefreshTooltip": "Pause auto-refresh (15s)",
+  "enableAutoRefreshTooltip": "Enable auto-refresh (15s)",
+  "refreshAllTooltip": "Refresh all",
+  "settingsTooltip": "Settings",
+  "thirdPartyDisclaimer": "Notice: Each server is operated independently. Moderation, rules, availability, and data security are the sole responsibility of each instance's administrative team.",
+  "onlineStatus": "Online",
+  "onlineWithPing": "Online • {pingMs} ms",
+  "@onlineWithPing": {
+    "placeholders": {
+      "pingMs": { "type": "int" }
+    }
+  },
+  "activeSessionTag": " • Active session",
+  "offlineStatus": "Offline / Unreachable",
+  "removeFromMyServersTooltip": "Remove from My Servers",
+  "reloadPublicDirectoryTooltip": "Reload public directory",
+  "directoryLoadError": "Could not load public directory:\n{error}",
+  "@directoryLoadError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "noPublicServersFiltered": "No public servers found for the selected filters.",
+  "savedToMyServersSnack": "\"{serverName}\" saved to My Servers.",
+  "@savedToMyServersSnack": {
+    "placeholders": {
+      "serverName": { "type": "String" }
+    }
+  },
+  "connectFailedSnack": "Failed to connect to {serverName}: {error}",
+  "@connectFailedSnack": {
+    "placeholders": {
+      "serverName": { "type": "String" },
+      "error": { "type": "String" }
+    }
+  },
+  "addServerDialogTitle": "Add Server Manually",
+  "addServerTrustWarning": "Only add servers you trust. Your account credentials and game data are stored directly on the chosen instance.",
+  "serverUrlLabel": "Server URL",
+  "serverUrlHint": "primus-herrcht.fgd-sys.site",
+  "invalidUrlError": "Please enter a valid URL.",
+  "invalidUrlFormatError": "Invalid URL format.",
+  "duplicateServerError": "This server is already in your list.",
+  "connectionFailedError": "Connection failed: {error}",
+  "@connectionFailedError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "mitmBlockedTitle": "Insecure HTTP Blocked (Man-in-the-Middle Risk)",
+  "mitmBlockedMessage": "Unencrypted HTTP is not allowed for public hosts ({host}) because credentials and session tokens could be intercepted. Use HTTPS or search about Man-in-the-Middle attacks.",
+  "@mitmBlockedMessage": {
+    "placeholders": {
+      "host": { "type": "String" }
+    }
+  },
+  "searchOnGoogleButton": "Search on Google",
+  "continueSessionButton": "Continue Session",
+  "loginOrRegisterButton": "Sign In / Register",
+  "docWelcomeTitle": "Welcome",
+  "docWelcomeSubtitle": "Server overview and getting started guide",
+  "docMotdTitle": "Message of the Day (MOTD)",
+  "docMotdSubtitle": "Recent announcements and news from administration",
+  "docRulesTitle": "Server Rules",
+  "docRulesSubtitle": "Instance conduct guidelines and rules",
+  "externalLinksSectionTitle": "Instance External Links",
+  "linkHomepageLabel": "Homepage",
+  "linkTermsLabel": "Terms of Service",
+  "linkConductLabel": "Code of Conduct",
+  "invalidExternalLinkError": "Invalid or insecure external link.",
+  "externalRedirectTitle": "External Redirect",
+  "externalRedirectBody": "You are about to leave the Herrcht client and open \"{label}\" in an external browser.",
+  "@externalRedirectBody": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "externalRedirectWarning": "This address is provided and maintained solely under the responsibility of the third-party server administration:",
+  "confirmAndOpenButton": "Confirm & Open",
+  "openBrowserFailedError": "Could not open browser for: {url}",
+  "@openBrowserFailedError": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyDocumentMessage": "No content available for this document.",
+  "documentLinkFallbackLabel": "Document link",
+  "noActiveSessionError": "No active session found for this server.",
+  "playerProfileDefaultTitle": "Player Profile",
+  "refreshDataTooltip": "Refresh data",
+  "logoutTooltip": "Sign out (Logout)",
+  "backToInstancesButton": "Back to Instances",
+  "accountIdLabel": "Account ID",
+  "instanceLabel": "Instance",
+  "createdAtLabel": "Created at",
+  "endSessionButton": "Sign Out (Logout)",
+  "signInTabLabel": "Sign In",
+  "registerTabLabel": "Register",
+  "nicknameLabel": "Nickname",
+  "nicknameLengthError": "Nickname must be between 3 and 50 characters.",
+  "emailLabel": "Email",
+  "invalidEmailError": "Please enter a valid email address.",
+  "passwordLabel": "Password",
+  "passwordLengthError": "Password must be between 6 and 100 characters.",
+  "createAccountButton": "Create Account"
+}

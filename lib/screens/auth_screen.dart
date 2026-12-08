@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/server_entry.dart';
 import '../models/server_status.dart';
 import '../services/herrcht_api_client.dart';
@@ -137,6 +138,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final registrationEnabled = widget.status.registrationEnabled;
     if (!registrationEnabled && _isRegisterMode) {
       _isRegisterMode = false;
@@ -165,16 +167,16 @@ class _AuthScreenState extends State<AuthScreen> {
                 children: [
                   if (registrationEnabled) ...[
                     SegmentedButton<bool>(
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: false,
-                          icon: Icon(Icons.login),
-                          label: Text('Entrar'),
+                          icon: const Icon(Icons.login),
+                          label: Text(l10n.signInTabLabel),
                         ),
                         ButtonSegment(
                           value: true,
-                          icon: Icon(Icons.person_add_outlined),
-                          label: Text('Cadastrar'),
+                          icon: const Icon(Icons.person_add_outlined),
+                          label: Text(l10n.registerTabLabel),
                         ),
                       ],
                       selected: {_isRegisterMode},
@@ -209,15 +211,15 @@ class _AuthScreenState extends State<AuthScreen> {
                     TextFormField(
                       controller: _registerNicknameCtrl,
                       enabled: !_submitting,
-                      decoration: const InputDecoration(
-                        labelText: 'Nickname',
-                        prefixIcon: Icon(Icons.badge_outlined),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.nicknameLabel,
+                        prefixIcon: const Icon(Icons.badge_outlined),
+                        border: const OutlineInputBorder(),
                       ),
                       validator: (v) {
                         final len = v?.trim().length ?? 0;
                         if (len < 3 || len > 50) {
-                          return 'O nickname deve ter entre 3 e 50 caracteres.';
+                          return l10n.nicknameLengthError;
                         }
                         return null;
                       },
@@ -227,14 +229,14 @@ class _AuthScreenState extends State<AuthScreen> {
                       controller: _registerEmailCtrl,
                       enabled: !_submitting,
                       keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'E-mail',
-                        prefixIcon: Icon(Icons.email_outlined),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.emailLabel,
+                        prefixIcon: const Icon(Icons.email_outlined),
+                        border: const OutlineInputBorder(),
                       ),
                       validator: (v) {
                         if (v == null || v.trim().isEmpty || !v.contains('@')) {
-                          return 'Informe um endereço de e-mail válido.';
+                          return l10n.invalidEmailError;
                         }
                         return null;
                       },
@@ -244,14 +246,14 @@ class _AuthScreenState extends State<AuthScreen> {
                       controller: _loginEmailCtrl,
                       enabled: !_submitting,
                       keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'E-mail',
-                        prefixIcon: Icon(Icons.email_outlined),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.emailLabel,
+                        prefixIcon: const Icon(Icons.email_outlined),
+                        border: const OutlineInputBorder(),
                       ),
                       validator: (v) {
                         if (v == null || v.trim().isEmpty || !v.contains('@')) {
-                          return 'Informe um endereço de e-mail válido.';
+                          return l10n.invalidEmailError;
                         }
                         return null;
                       },
@@ -263,7 +265,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     enabled: !_submitting,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      labelText: 'Senha',
+                      labelText: l10n.passwordLabel,
                       prefixIcon: const Icon(Icons.lock_outline),
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
@@ -279,7 +281,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     validator: (v) {
                       final len = v?.length ?? 0;
                       if (len < 6 || len > 100) {
-                        return 'A senha deve ter entre 6 e 100 caracteres.';
+                        return l10n.passwordLengthError;
                       }
                       return null;
                     },
@@ -297,7 +299,11 @@ class _AuthScreenState extends State<AuthScreen> {
                         : Icon(_isRegisterMode
                             ? Icons.person_add
                             : Icons.login),
-                    label: Text(_isRegisterMode ? 'Criar Conta' : 'Entrar'),
+                    label: Text(
+                      _isRegisterMode
+                          ? l10n.createAccountButton
+                          : l10n.signInTabLabel,
+                    ),
                   ),
                 ],
               ),
