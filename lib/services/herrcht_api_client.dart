@@ -26,7 +26,7 @@ class HerrchtApiClient {
   Future<int?> measurePing(String baseUrl) async {
     try {
       final nowMs = DateTime.now().millisecondsSinceEpoch;
-      final uri = Uri.parse('$baseUrl/api/v1/ping?clientTimestamp=$nowMs');
+      final uri = Uri.parse('$baseUrl/api/ping?clientTimestamp=$nowMs');
       final stopwatch = Stopwatch()..start();
 
       final response = await _client
@@ -45,7 +45,7 @@ class HerrchtApiClient {
     String baseUrl, {
     bool includePing = true,
   }) async {
-    final uri = Uri.parse('$baseUrl/api/v1/status');
+    final uri = Uri.parse('$baseUrl/api/status');
     final response = await _client
         .get(uri, headers: _headers())
         .timeout(const Duration(seconds: 8));
@@ -60,14 +60,14 @@ class HerrchtApiClient {
     return ServerStatus.fromJson(json, pingMs: pingMs);
   }
 
-  /// Cria uma nova conta na instância via POST /api/v1/auth/register.
+  /// Cria uma nova conta na instância via POST /api/auth/register.
   Future<void> register({
     required String baseUrl,
     required String nickname,
     required String email,
     required String password,
   }) async {
-    final uri = Uri.parse('$baseUrl/api/v1/auth/register');
+    final uri = Uri.parse('$baseUrl/api/auth/register');
     final response = await _client
         .post(
           uri,
@@ -85,13 +85,13 @@ class HerrchtApiClient {
     }
   }
 
-  /// Autentica na instância via POST /api/v1/auth/login e retorna o X-Auth-Token.
+  /// Autentica na instância via POST /api/auth/login e retorna o X-Auth-Token.
   Future<String> login({
     required String baseUrl,
     required String email,
     required String password,
   }) async {
-    final uri = Uri.parse('$baseUrl/api/v1/auth/login');
+    final uri = Uri.parse('$baseUrl/api/auth/login');
     final response = await _client
         .post(
           uri,
@@ -118,12 +118,12 @@ class HerrchtApiClient {
     return token.trim();
   }
 
-  /// Busca os dados gerais da conta autenticada via GET /api/v1/auth/me.
+  /// Busca os dados gerais da conta autenticada via GET /api/auth/me.
   Future<UserProfile> fetchMe({
     required String baseUrl,
     required String authToken,
   }) async {
-    final uri = Uri.parse('$baseUrl/api/v1/auth/me');
+    final uri = Uri.parse('$baseUrl/api/auth/me');
     final response = await _client
         .get(uri, headers: _headers(authToken: authToken))
         .timeout(const Duration(seconds: 8));
@@ -136,24 +136,24 @@ class HerrchtApiClient {
     return UserProfile.fromJson(json);
   }
 
-  /// Revoga a sessão atual via POST /api/v1/auth/logout.
+  /// Revoga a sessão atual via POST /api/auth/logout.
   Future<void> logout({
     required String baseUrl,
     required String authToken,
   }) async {
-    final uri = Uri.parse('$baseUrl/api/v1/auth/logout');
+    final uri = Uri.parse('$baseUrl/api/auth/logout');
     await _client
         .post(uri, headers: _headers(authToken: authToken))
         .timeout(const Duration(seconds: 8));
   }
 
   /// Obtém o estado materializado da capital (ou realiza auto-fundação no 1º acesso)
-  /// via GET /api/v1/planets/capital.
+  /// via GET /api/planets/capital.
   Future<PlanetState> fetchCapitalPlanet({
     required String baseUrl,
     required String authToken,
   }) async {
-    final uri = Uri.parse('$baseUrl/api/v1/planets/capital');
+    final uri = Uri.parse('$baseUrl/api/planets/capital');
     final response = await _client
         .get(uri, headers: _headers(authToken: authToken))
         .timeout(const Duration(seconds: 8));
@@ -166,7 +166,7 @@ class HerrchtApiClient {
     return PlanetState.fromJson(json);
   }
 
-  /// Inicia a melhoria de uma construção via POST /api/v1/planets/{planetId}/buildings/{buildingType}/upgrade.
+  /// Inicia a melhoria de uma construção via POST /api/planets/{planetId}/buildings/{buildingType}/upgrade.
   Future<PlanetState> upgradeBuilding({
     required String baseUrl,
     required String authToken,
@@ -174,7 +174,7 @@ class HerrchtApiClient {
     required BuildingType buildingType,
   }) async {
     final uri = Uri.parse(
-      '$baseUrl/api/v1/planets/$planetId/buildings/${buildingType.apiValue}/upgrade',
+      '$baseUrl/api/planets/$planetId/buildings/${buildingType.apiValue}/upgrade',
     );
     final response = await _client
         .post(uri, headers: _headers(authToken: authToken))
