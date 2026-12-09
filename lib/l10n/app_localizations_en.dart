@@ -515,4 +515,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateDownloadButton => 'Download Update';
+
+  @override
+  String get serverVersionExperimentalBadge => 'Experimental (dev)';
+
+  @override
+  String serverVersionBadge(String version) {
+    return 'v$version';
+  }
+
+  @override
+  String get serverIncompatibleBadge => 'Incompatible';
+
+  @override
+  String get serverIncompatibleTitle => 'Incompatible Server Version';
+
+  @override
+  String serverOutdatedBody(String serverVersion, String minVersion) {
+    return 'This server is running version $serverVersion, which is older than the minimum version supported by this client ($minVersion). Ask the server administrator to update.';
+  }
+
+  @override
+  String clientOutdatedBody(String serverVersion, String maxVersion) {
+    return 'This server is running version $serverVersion, which is newer than the maximum version supported by this client ($maxVersion). Please update your Herrcht client.';
+  }
+
+  @override
+  String serverVersionUnknownBody(String minVersion, String maxVersion) {
+    return 'Could not verify a compatible version for this server (expected $minVersion – $maxVersion).';
+  }
 }

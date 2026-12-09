@@ -147,5 +147,49 @@
   "updateAvailableTitle": "Atualização Disponível",
   "updateAvailableBody": "Uma nova versão do Herrcht Client ({remoteVersion}) está disponível. Você está usando atualmente a versão {currentVersion}.",
   "updateIgnoreButton": "Ignorar",
-  "updateDownloadButton": "Baixar Atualização"
+  "updateDownloadButton": "Baixar Atualização",
+  "serverVersionExperimentalBadge": "Experimental (dev)",
+  "serverVersionBadge": "v{version}",
+  "@serverVersionBadge": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "serverIncompatibleBadge": "Incompatível",
+  "serverIncompatibleTitle": "Versão de Servidor Incompatível",
+  "serverOutdatedBody": "Este servidor está na versão {serverVersion}, que é anterior à versão mínima suportada por este cliente ({minVersion}). Solicite ao administrador do servidor que atualize a instância.",
+  "@serverOutdatedBody": {
+    "placeholders": {
+      "serverVersion": {
+        "type": "String"
+      },
+      "minVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "clientOutdatedBody": "Este servidor está na versão {serverVersion}, que é mais recente que a versão máxima suportada por este cliente ({maxVersion}). Atualize seu cliente Herrcht.",
+  "@clientOutdatedBody": {
+    "placeholders": {
+      "serverVersion": {
+        "type": "String"
+      },
+      "maxVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "serverVersionUnknownBody": "Não foi possível confirmar uma versão compatível para este servidor (esperado: {minVersion} – {maxVersion}).",
+  "@serverVersionUnknownBody": {
+    "placeholders": {
+      "minVersion": {
+        "type": "String"
+      },
+      "maxVersion": {
+        "type": "String"
+      }
+    }
+  }
 }

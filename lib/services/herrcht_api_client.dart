@@ -187,4 +187,26 @@ class HerrchtApiClient {
     final json = jsonDecode(response.body) as Map<String, dynamic>;
     return PlanetState.fromJson(json);
   }
+
+  /// Consulta o endpoint dedicado GET {baseUrl}/api/version.
+  /// Retorna a string da versão (ex.: "0.3.0" ou "dev") ou null se indisponível.
+  Future<String?> fetchServerVersion(String baseUrl) async {
+    try {
+      final uri = Uri.parse('$baseUrl/api/version');
+      final response = await _client
+          .get(uri, headers: _headers())
+          .timeout(const Duration(seconds: 5));
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map<String, dynamic>) {
+          final raw = decoded['version']?.toString().trim();
+          if (raw != null && raw.isNotEmpty) {
+            return raw;
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
 }

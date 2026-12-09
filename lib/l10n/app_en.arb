@@ -271,5 +271,35 @@
     }
   },
   "updateIgnoreButton": "Later",
-  "updateDownloadButton": "Download Update"
+  "updateDownloadButton": "Download Update",
+  "serverVersionExperimentalBadge": "Experimental (dev)",
+  "serverVersionBadge": "v{version}",
+  "@serverVersionBadge": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "serverIncompatibleBadge": "Incompatible",
+  "serverIncompatibleTitle": "Incompatible Server Version",
+  "serverOutdatedBody": "This server is running version {serverVersion}, which is older than the minimum version supported by this client ({minVersion}). Ask the server administrator to update.",
+  "@serverOutdatedBody": {
+    "placeholders": {
+      "serverVersion": { "type": "String" },
+      "minVersion": { "type": "String" }
+    }
+  },
+  "clientOutdatedBody": "This server is running version {serverVersion}, which is newer than the maximum version supported by this client ({maxVersion}). Please update your Herrcht client.",
+  "@clientOutdatedBody": {
+    "placeholders": {
+      "serverVersion": { "type": "String" },
+      "maxVersion": { "type": "String" }
+    }
+  },
+  "serverVersionUnknownBody": "Could not verify a compatible version for this server (expected {minVersion} – {maxVersion}).",
+  "@serverVersionUnknownBody": {
+    "placeholders": {
+      "minVersion": { "type": "String" },
+      "maxVersion": { "type": "String" }
+    }
+  }
 }

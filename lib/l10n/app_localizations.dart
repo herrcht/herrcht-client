@@ -985,6 +985,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download Update'**
   String get updateDownloadButton;
+
+  /// No description provided for @serverVersionExperimentalBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental (dev)'**
+  String get serverVersionExperimentalBadge;
+
+  /// No description provided for @serverVersionBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'v{version}'**
+  String serverVersionBadge(String version);
+
+  /// No description provided for @serverIncompatibleBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Incompatible'**
+  String get serverIncompatibleBadge;
+
+  /// No description provided for @serverIncompatibleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Incompatible Server Version'**
+  String get serverIncompatibleTitle;
+
+  /// No description provided for @serverOutdatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This server is running version {serverVersion}, which is older than the minimum version supported by this client ({minVersion}). Ask the server administrator to update.'**
+  String serverOutdatedBody(String serverVersion, String minVersion);
+
+  /// No description provided for @clientOutdatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This server is running version {serverVersion}, which is newer than the maximum version supported by this client ({maxVersion}). Please update your Herrcht client.'**
+  String clientOutdatedBody(String serverVersion, String maxVersion);
+
+  /// No description provided for @serverVersionUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify a compatible version for this server (expected {minVersion} – {maxVersion}).'**
+  String serverVersionUnknownBody(String minVersion, String maxVersion);
 }
 
 class _AppLocalizationsDelegate
