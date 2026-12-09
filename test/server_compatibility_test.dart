@@ -9,6 +9,7 @@ import 'package:herrcht_client/utils/server_compatibility.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:herrcht_client/services/metaserver_service.dart';
 
 void main() {
   group('ServerCompatibilityPolicy.evaluate', () {
@@ -301,5 +302,92 @@ void main() {
 
       expect(result.status, ServerCompatibilityStatus.unknown);
       expect(result.isAllowed, isFalse);
+    });
+  testWidgets(
+        'disables Connect button in public discovery when server is incompatible',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+
+      final mockHttp = MockClient((request) async {
+        if (request.url.toString() ==
+            MetaserverService.defaultDirectoryUrl) {
+          return http.Response(
+            jsonEncode({
+              'schemaVersion': 1,
+              'count': 1,
+              'servers': [
+                {
+                  'id': 'pub-old',
+                  'name': 'Old Public Realm',
+                  'baseUrl': 'http://localhost:8080',
+                  'region': 'SA',
+                  'languages': ['pt'],
+                  'tags': ['classic'],
+                  'official': false,
+                },
+              ],
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        if (request.url.path.endsWith('/status')) {
+          return http.Response(
+            jsonEncode({
+              'serverName': 'Old Public Realm',
+              'online': true,
+              'registrationEnabled': true,
+              'links': {},
+              'docs': {'welcome': '', 'motd': '', 'rules': ''},
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        if (request.url.path.endsWith('/ping')) {
+          return http.Response(
+            jsonEncode({'clientTimestamp': 12345}),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        if (request.url.path.endsWith('/version')) {
+          return http.Response(
+            jsonEncode({'version': '0.2.0'}),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response('Not Found', 404);
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ServersScreen(
+            apiClient: HerrchtApiClient(mockHttp),
+            metaserverService: MetaserverService(client: mockHttp),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Rola o ListView até o card da descoberta pública ficar visível
+      await tester.scrollUntilVisible(
+        find.text('Old Public Realm'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Old Public Realm'), findsOneWidget);
+      expect(find.text('Incompatible (v0.2.0)'), findsOneWidget);
+
+      final connectButtonFinder = find.widgetWithText(FilledButton, 'Connect');
+      expect(connectButtonFinder, findsOneWidget);
+      final connectButton = tester.widget<FilledButton>(connectButtonFinder);
+      expect(connectButton.onPressed, isNull);
     });
 }

@@ -21,11 +21,13 @@ import 'settings_screen.dart';
 class ServersScreen extends StatefulWidget {
   final LocaleController? localeController;
   final HerrchtApiClient? apiClient;
+  final MetaserverService? metaserverService;
 
   const ServersScreen({
     super.key,
     this.localeController,
     this.apiClient,
+    this.metaserverService,
   });
 
   @override
@@ -35,7 +37,8 @@ class ServersScreen extends StatefulWidget {
 class _ServersScreenState extends State<ServersScreen> {
   final _storage = ServerStorage();
   late final HerrchtApiClient _api = widget.apiClient ?? HerrchtApiClient();
-  final _metaserver = MetaserverService();
+  late final MetaserverService _metaserver =
+      widget.metaserverService ?? MetaserverService();
 
   List<ServerEntry> _myServers = [];
   final Map<String, ServerStatus> _statuses = {};
@@ -1121,7 +1124,9 @@ class _ServersScreenState extends State<ServersScreen> {
     final publicStatus = _publicStatuses[entry.id];
     final compat = _publicCompatibilities[entry.id];
     final description = entry.description ?? '';
-
+    final canConnect = !item.isChecking &&
+        item.isOnline &&
+        (compat == null || compat.isAllowed);
     final statusText = item.isChecking
         ? '...'
         : item.isOnline
@@ -1279,7 +1284,8 @@ class _ServersScreenState extends State<ServersScreen> {
                 ),
                 const SizedBox(width: 8),
                 FilledButton.icon(
-                  onPressed: () => _connectToPublicServer(entry),
+                  onPressed:
+                      canConnect ? () => _connectToPublicServer(entry) : null,
                   icon: const Icon(Icons.login, size: 18),
                   label: Text(l10n.connectButton),
                 ),
