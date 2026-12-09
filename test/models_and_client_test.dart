@@ -130,4 +130,32 @@ void main() {
       expect(loaded, isEmpty);
     });
   });
+
+  test('fetchServerStatus sends language query parameter when provided', () async {
+    Uri? capturedUri;
+    final mockHttp = MockClient((request) async {
+      capturedUri = request.url;
+      return http.Response(
+        jsonEncode({
+          'serverName': 'Primus',
+          'online': true,
+          'registrationEnabled': true,
+          'links': {},
+          'docs': {'welcome': '# Bem-vindo', 'motd': '', 'rules': ''},
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    final api = HerrchtApiClient(mockHttp);
+    final status = await api.fetchServerStatus(
+      'http://localhost:8080',
+      includePing: false,
+      language: 'pt',
+    );
+
+    expect(capturedUri?.queryParameters['language'], 'pt');
+    expect(status.docs.welcome, '# Bem-vindo');
+  });
 }

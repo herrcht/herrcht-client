@@ -35,6 +35,14 @@ class ServersScreen extends StatefulWidget {
 }
 
 class _ServersScreenState extends State<ServersScreen> {
+  String get _activeLanguageCode {
+    final selected = widget.localeController?.selectedLocale;
+    if (selected != null) {
+      return selected.toLanguageTag();
+    }
+    return Localizations.localeOf(context).toLanguageTag();
+  }
+
   final _storage = ServerStorage();
   late final HerrchtApiClient _api = widget.apiClient ?? HerrchtApiClient();
   late final MetaserverService _metaserver =
@@ -131,7 +139,10 @@ class _ServersScreenState extends State<ServersScreen> {
 
     try {
       final normalized = _safeNormalizeUrl(server.baseUrl);
-      final status = await _api.fetchServerStatus(normalized);
+      final status = await _api.fetchServerStatus(
+        normalized,
+        language: _activeLanguageCode,
+      );
       final rawVersion = status.pingMs != null
           ? await _api.fetchServerVersion(normalized)
           : null;
@@ -219,7 +230,10 @@ class _ServersScreenState extends State<ServersScreen> {
   Future<void> _pingDiscoveredServer(DirectoryServerEntry entry) async {
     final normalized = _safeNormalizeUrl(entry.baseUrl);
     try {
-      final status = await _api.fetchServerStatus(normalized);
+      final status = await _api.fetchServerStatus(
+        normalized,
+        language: _activeLanguageCode,
+      );
       final rawVersion = status.pingMs != null
           ? await _api.fetchServerVersion(normalized)
           : null;
@@ -442,7 +456,10 @@ class _ServersScreenState extends State<ServersScreen> {
 
     try {
       final status = _publicStatuses[entry.id] ??
-          await _api.fetchServerStatus(normalized);
+      await _api.fetchServerStatus(
+        normalized,
+        language: _activeLanguageCode,
+      );
       var compat = _publicCompatibilities[entry.id];
       if (compat == null && status.pingMs != null) {
         final rawVersion = await _api.fetchServerVersion(normalized);
@@ -844,8 +861,8 @@ class _ServersScreenState extends State<ServersScreen> {
             IconButton(
               tooltip: l10n.settingsTooltip,
               icon: const Icon(Icons.settings_outlined),
-              onPressed: () {
-                Navigator.push(
+              onPressed: () async {
+                await Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (_) => SettingsScreen(
@@ -853,6 +870,9 @@ class _ServersScreenState extends State<ServersScreen> {
                     ),
                   ),
                 );
+                if (!mounted) return;
+                _refreshAllMyServersStatus();
+                _loadPublicDirectory();
               },
             ),
         ],

@@ -46,7 +46,7 @@ services:
       # CORS
       HERRCHT_CORS_ALLOWED_ORIGINS: ${HERRCHT_CORS_ALLOWED_ORIGINS:-http://localhost:42281,https://herrcht.github.io}
     volumes:
-      - herrcht_docs:/app/docs
+      - ./docs:/app/docs:rw
 
 volumes:
   herrcht_pgdata:

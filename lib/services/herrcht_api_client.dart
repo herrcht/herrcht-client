@@ -44,8 +44,19 @@ class HerrchtApiClient {
   Future<ServerStatus> fetchServerStatus(
     String baseUrl, {
     bool includePing = true,
+    String? language,
   }) async {
-    final uri = Uri.parse('$baseUrl/api/status');
+    final parsed = Uri.parse('$baseUrl/api/status');
+    final cleanLang = language?.trim();
+    final uri = (cleanLang != null && cleanLang.isNotEmpty)
+        ? parsed.replace(
+            queryParameters: {
+              ...parsed.queryParameters,
+              'language': cleanLang,
+            },
+          )
+        : parsed;
+
     final response = await _client
         .get(uri, headers: _headers())
         .timeout(const Duration(seconds: 8));
