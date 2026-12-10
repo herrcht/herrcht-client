@@ -14,7 +14,7 @@ void main() {
     test('fetches servers.json and measures ping latency', () async {
       final mockHttp = MockClient((request) async {
         if (request.url.toString() ==
-            'https://herrcht.github.io/herrcht-metaserver/servers.json') {
+            'https://meta.fgd-sys.site/servers.json') {
           return http.Response(
             jsonEncode({
               'schemaVersion': 1,
