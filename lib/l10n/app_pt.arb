@@ -149,6 +149,16 @@
   "passwordReqSymbol": "#@!",
   "createAccountButton": "Criar Conta",
   "@_SECTION_PROFILE_AND_SESSION": "=== Player Profile & Session Management ===",
+  "editNicknameTooltip": "Editar nickname",
+  "editNicknameDialogTitle": "Alterar Nickname",
+  "nicknameUpdatedSnack": "Nickname alterado para \"{nickname}\".",
+  "@nicknameUpdatedSnack": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
   "playerProfileDefaultTitle": "Perfil do Jogador",
   "playerProfileTooltip": "Perfil do Jogador",
   "noActiveSessionError": "Nenhuma sessão ativa encontrada para este servidor.",

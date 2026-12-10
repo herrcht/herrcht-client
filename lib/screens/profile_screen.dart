@@ -4,6 +4,7 @@ import '../models/api_problem.dart';
 import '../models/server_entry.dart';
 import '../models/user_profile.dart';
 import '../services/herrcht_api_client.dart';
+import '../utils/naming_and_password_validator.dart';
 import '../widgets/player_avatar.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -98,6 +99,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _showEditNicknameDialog() async {
+    final profile = _profile;
+    final token = widget.server.authToken;
+    if (profile == null || token == null || token.isEmpty) return;
+
+    final l10n = AppLocalizations.of(context);
+
+    final updatedProfile = await showDialog<UserProfile>(
+      context: context,
+      builder: (_) => _EditNicknameDialog(
+        currentNickname: profile.nickname,
+        l10n: l10n,
+        onSave: (newNickname) => _api.updateNickname(
+          baseUrl: widget.server.baseUrl,
+          authToken: token,
+          nickname: newNickname,
+        ),
+      ),
+    );
+
+    if (updatedProfile == null || !mounted) return;
+
+    setState(() {
+      _profile = updatedProfile;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.nicknameUpdatedSnack(updatedProfile.nickname)),
+      ),
+    );
+  }
+
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
     final token = widget.server.authToken;
@@ -189,17 +223,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          _profile!.nickname,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleLarge,
+                                        Tooltip(
+                                          message: l10n.editNicknameTooltip,
+                                          child: InkWell(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            onTap: _loggingOut
+                                                ? null
+                                                : _showEditNicknameDialog,
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                vertical: 2,
+                                                horizontal: 4,
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Flexible(
+                                                    child: Text(
+                                                      _profile!.nickname,
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .titleLarge,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  Icon(
+                                                    Icons.edit_outlined,
+                                                    size: 16,
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                        Text(
-                                          _profile!.email,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium,
+                                        const SizedBox(height: 2),
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(left: 4),
+                                          child: Text(
+                                            _profile!.email,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -246,6 +319,166 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _EditNicknameDialog extends StatefulWidget {
+  final String currentNickname;
+  final AppLocalizations l10n;
+  final Future<UserProfile> Function(String newNickname) onSave;
+
+  const _EditNicknameDialog({
+    required this.currentNickname,
+    required this.l10n,
+    required this.onSave,
+  });
+
+  @override
+  State<_EditNicknameDialog> createState() => _EditNicknameDialogState();
+}
+
+class _EditNicknameDialogState extends State<_EditNicknameDialog> {
+  late final TextEditingController _controller;
+  bool _saving = false;
+  String? _submitError;
+  String? _takenNicknameNormalized;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.currentNickname);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _normalize(String raw) => raw.trim().toLowerCase();
+
+  bool get _isNicknameTaken {
+    if (_takenNicknameNormalized == null) return false;
+    return _normalize(_controller.text) == _takenNicknameNormalized;
+  }
+
+  Future<void> _submit() async {
+    final trimmed = _controller.text.trim();
+    if (!InputValidators.isValidNickname(trimmed) ||
+        _isNicknameTaken ||
+        _saving) {
+      return;
+    }
+
+    // Se o nickname não mudou, fecha imediatamente sem chamar a API
+    if (trimmed == widget.currentNickname) {
+      Navigator.of(context).pop();
+      return;
+    }
+
+    setState(() {
+      _saving = true;
+      _submitError = null;
+    });
+
+    try {
+      final updated = await widget.onSave(trimmed);
+      if (!mounted) return;
+      Navigator.of(context).pop(updated);
+    } on ApiProblem catch (e) {
+      if (!mounted) return;
+      if (e.code == 'NICKNAME_ALREADY_IN_USE') {
+        setState(() {
+          _saving = false;
+          _takenNicknameNormalized = _normalize(trimmed);
+        });
+      } else {
+        setState(() {
+          _saving = false;
+          _submitError = e.detail;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _submitError = e.toString();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = widget.l10n;
+    final trimmed = _controller.text.trim();
+    final isFormatValid = InputValidators.isValidNickname(trimmed);
+    final isTaken = _isNicknameTaken;
+    final canSave = isFormatValid && !isTaken && !_saving;
+
+    final String? fieldError = _controller.text.isNotEmpty && !isFormatValid
+        ? l10n.nicknameInvalidError
+        : isTaken
+            ? l10n.nicknameAlreadyInUseError
+            : null;
+
+    return AlertDialog(
+      title: Text(l10n.editNicknameDialogTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _controller,
+              enabled: !_saving,
+              autofocus: true,
+              maxLength: InputValidators.nicknameMaxLength,
+              textInputAction: TextInputAction.done,
+              onChanged: (value) => setState(() {
+                _submitError = null;
+                if (_takenNicknameNormalized != null &&
+                    _normalize(value) != _takenNicknameNormalized) {
+                  _takenNicknameNormalized = null;
+                }
+              }),
+              onSubmitted: (_) => canSave ? _submit() : null,
+              decoration: InputDecoration(
+                labelText: l10n.nicknameLabel,
+                border: const OutlineInputBorder(),
+                errorText: fieldError,
+                errorMaxLines: 3,
+              ),
+            ),
+            if (_submitError != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _submitError!,
+                style: const TextStyle(
+                  color: Colors.redAccent,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          child: Text(l10n.cancelButton),
+        ),
+        FilledButton(
+          onPressed: canSave ? _submit : null,
+          child: _saving
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(l10n.saveButton),
+        ),
+      ],
     );
   }
 }

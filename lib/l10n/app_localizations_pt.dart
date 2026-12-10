@@ -343,6 +343,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get createAccountButton => 'Criar Conta';
 
   @override
+  String get editNicknameTooltip => 'Editar nickname';
+
+  @override
+  String get editNicknameDialogTitle => 'Alterar Nickname';
+
+  @override
+  String nicknameUpdatedSnack(String nickname) {
+    return 'Nickname alterado para \"$nickname\".';
+  }
+
+  @override
   String get playerProfileDefaultTitle => 'Perfil do Jogador';
 
   @override

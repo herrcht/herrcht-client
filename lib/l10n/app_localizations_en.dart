@@ -341,6 +341,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccountButton => 'Create Account';
 
   @override
+  String get editNicknameTooltip => 'Edit nickname';
+
+  @override
+  String get editNicknameDialogTitle => 'Change Nickname';
+
+  @override
+  String nicknameUpdatedSnack(String nickname) {
+    return 'Nickname updated to \"$nickname\".';
+  }
+
+  @override
   String get playerProfileDefaultTitle => 'Player Profile';
 
   @override

@@ -686,6 +686,24 @@ abstract class AppLocalizations {
   /// **'Create Account'**
   String get createAccountButton;
 
+  /// No description provided for @editNicknameTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit nickname'**
+  String get editNicknameTooltip;
+
+  /// No description provided for @editNicknameDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Nickname'**
+  String get editNicknameDialogTitle;
+
+  /// No description provided for @nicknameUpdatedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname updated to \"{nickname}\".'**
+  String nicknameUpdatedSnack(String nickname);
+
   /// No description provided for @playerProfileDefaultTitle.
   ///
   /// In en, this message translates to:
