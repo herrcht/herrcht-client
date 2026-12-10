@@ -200,7 +200,7 @@
   "registerTabLabel": "Register",
   "nicknameLabel": "Nickname",
   "nicknameLengthError": "Nickname must be between 3 and 50 characters.",
-  "nicknameInvalidError": "Use 3–32 characters: letters, numbers, single spaces, -, _ or ' (must start and end with letter/number).",
+  "nicknameInvalidError": "Use 3–50 characters: letters, numbers, single spaces, - or _ (must start and end with letter/number).",
   "nicknameAlreadyInUseError": "This nickname is already in use.",
   "emailLabel": "Email",
   "invalidEmailError": "Please enter a valid email address.",
@@ -243,6 +243,19 @@
   },
 
   "@_SECTION_COLONY_AND_RESOURCES": "=== Colony Overview & Planetary Resources ===",
+  "colonyRenameTooltip": "Rename colony",
+  "colonyRenameDialogTitle": "Rename Colony",
+  "colonyNameLabel": "Colony Name",
+  "colonyNameInvalidError": "Use 3–40 characters: letters, numbers, single spaces, - or ' (must start and end with letter/number).",
+  "saveButton": "Save",
+  "colonyRenamedSnack": "Colony renamed to \"{name}\".",
+  "@colonyRenamedSnack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "enterColonyButton": "Enter Capital Colony",
   "colonyCapitalBadge": "Capital",
   "colonyCreditsLabel": "Credits",

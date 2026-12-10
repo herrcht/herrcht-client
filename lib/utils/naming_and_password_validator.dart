@@ -25,15 +25,24 @@ class PasswordStrengthResult {
 }
 
 class InputValidators {
-  // Espelha NamingRules.java do herrcht-server:
-  // 3..32 chars, inicia e termina com [a-zA-Z0-9], permite espaço simples, '-', '_', '\'' no meio
+  static const int nicknameMinLength = 3;
+  static const int nicknameMaxLength = 50;
+
+  static const int colonyNameMinLength = 3;
+  static const int colonyNameMaxLength = 40;
+
+  /// Nickname: 3..50 chars, starts/ends with Unicode letter or digit,
+  /// allows letters, digits, single spaces, underscores and hyphens.
   static final RegExp _nicknamePattern = RegExp(
-    r"^[A-Za-z0-9](?:[A-Za-z0-9_-]|[' ][A-Za-z0-9_-]){1,30}[A-Za-z0-9]$",
+    r'^(?!.* {2})[\p{L}\p{N}][\p{L}\p{N} _-]{1,48}[\p{L}\p{N}]$',
+    unicode: true,
   );
 
-  // Espelha ColonyNameRules.java do herrcht-server: 2..40 chars
+  /// Colony name: 3..40 chars, starts/ends with Unicode letter or digit,
+  /// allows letters, digits, single spaces, hyphens and apostrophes.
   static final RegExp _colonyNamePattern = RegExp(
-    r"^[A-Za-z0-9](?:[A-Za-z0-9_-]|[' ][A-Za-z0-9_-]){0,38}[A-Za-z0-9]$",
+    r"^(?!.* {2})[\p{L}\p{N}][\p{L}\p{N} '-]{1,38}[\p{L}\p{N}]$",
+    unicode: true,
   );
 
   static final RegExp _emailPattern = RegExp(
@@ -42,13 +51,19 @@ class InputValidators {
 
   static bool isValidNickname(String raw) {
     final trimmed = raw.trim();
-    if (trimmed.length < 3 || trimmed.length > 32) return false;
+    if (trimmed.length < nicknameMinLength ||
+        trimmed.length > nicknameMaxLength) {
+      return false;
+    }
     return _nicknamePattern.hasMatch(trimmed);
   }
 
   static bool isValidColonyName(String raw) {
     final trimmed = raw.trim();
-    if (trimmed.length < 2 || trimmed.length > 40) return false;
+    if (trimmed.length < colonyNameMinLength ||
+        trimmed.length > colonyNameMaxLength) {
+      return false;
+    }
     return _colonyNamePattern.hasMatch(trimmed);
   }
 

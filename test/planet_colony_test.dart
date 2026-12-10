@@ -217,4 +217,137 @@ void main() {
     expect(upgradedCalled, isTrue);
     expect(find.text('Upgrading Warehouse to Level 1'), findsOneWidget);
   });
+
+  testWidgets(
+      'ColonyScreen rename dialog closes without API call when name is unchanged',
+      (tester) async {
+    bool patchCalled = false;
+
+    final mockHttp = MockClient((request) async {
+      if (request.url.path.endsWith('/planets/capital')) {
+        return http.Response(
+          jsonEncode(_samplePlanetPayload()),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (request.method == 'PATCH' &&
+          request.url.path.endsWith('/planets/planet-1')) {
+        patchCalled = true;
+        return http.Response('{}', 200);
+      }
+      return http.Response('Not found', 404);
+    });
+
+    const server = ServerEntry(
+      id: 'srv-1',
+      baseUrl: 'http://localhost:8080',
+      cachedName: 'Test Realm',
+      authToken: 'tok-123',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ColonyScreen(
+          server: server,
+          apiClient: HerrchtApiClient(mockHttp),
+          onServerUpdated: (_) async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rename Colony'), findsOneWidget);
+    
+    // Mantém o mesmo nome e toca em Save -> deve fechar sem chamar PATCH
+    final saveButton = find.widgetWithText(FilledButton, 'Save');
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Rename Colony'), findsNothing);
+    expect(patchCalled, isFalse);
+    
+  });
+
+  testWidgets(
+      'ColonyScreen rename dialog validates name and sends PATCH when valid and changed',
+      (tester) async {
+    String? sentName;
+
+    final mockHttp = MockClient((request) async {
+      if (request.url.path.endsWith('/planets/capital')) {
+        return http.Response(
+          jsonEncode(_samplePlanetPayload()),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (request.method == 'PATCH' &&
+          request.url.path.endsWith('/planets/planet-1')) {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        sentName = body['name'] as String?;
+        final updated = _samplePlanetPayload();
+        (updated['planet'] as Map<String, dynamic>)['name'] = sentName;
+        return http.Response(
+          jsonEncode(updated),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response('Not found', 404);
+    });
+
+    const server = ServerEntry(
+      id: 'srv-1',
+      baseUrl: 'http://localhost:8080',
+      cachedName: 'Test Realm',
+      authToken: 'tok-123',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ColonyScreen(
+          server: server,
+          apiClient: HerrchtApiClient(mockHttp),
+          onServerUpdated: (_) async {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+
+    // Insere nome inválido (1 caractere) -> botão Save deve ficar desabilitado
+    await tester.enterText(find.byType(TextField), 'A');
+    await tester.pump();
+
+    final disabledSave = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Save'),
+    );
+    expect(disabledSave.onPressed, isNull);
+
+    // Insere nome válido e diferente -> botão Save habilita e envia PATCH
+    await tester.enterText(find.byType(TextField), 'Nova Terra');
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(sentName, 'Nova Terra');
+    expect(find.text('Nova Terra'), findsOneWidget);
+  });
 }

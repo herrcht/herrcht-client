@@ -281,7 +281,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nicknameInvalidError =>
-      'Use de 3 a 32 caracteres: letras, números, espaços simples, -, _ ou \' (iniciando e terminando com letra/número).';
+      'Use de 3 a 50 caracteres: letras, números, espaços simples, - ou _ (iniciando e terminando com letra/número).';
 
   @override
   String get nicknameAlreadyInUseError => 'Este nickname já está em uso.';
@@ -379,6 +379,27 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String sessionExpiredBody(String serverName) {
     return 'Sua sessão em $serverName expirou ou não é mais válida. Faça login novamente para continuar.';
+  }
+
+  @override
+  String get colonyRenameTooltip => 'Renomear colônia';
+
+  @override
+  String get colonyRenameDialogTitle => 'Renomear Colônia';
+
+  @override
+  String get colonyNameLabel => 'Nome da Colônia';
+
+  @override
+  String get colonyNameInvalidError =>
+      'Use de 3 a 40 caracteres: letras, números, espaços simples, - ou \' (iniciando e terminando com letra/número).';
+
+  @override
+  String get saveButton => 'Salvar';
+
+  @override
+  String colonyRenamedSnack(String name) {
+    return 'Colônia renomeada para \"$name\".';
   }
 
   @override

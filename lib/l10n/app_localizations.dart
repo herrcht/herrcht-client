@@ -569,7 +569,7 @@ abstract class AppLocalizations {
   /// No description provided for @nicknameInvalidError.
   ///
   /// In en, this message translates to:
-  /// **'Use 3–32 characters: letters, numbers, single spaces, -, _ or \' (must start and end with letter/number).'**
+  /// **'Use 3–50 characters: letters, numbers, single spaces, - or _ (must start and end with letter/number).'**
   String get nicknameInvalidError;
 
   /// No description provided for @nicknameAlreadyInUseError.
@@ -757,6 +757,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session on {serverName} has expired or is no longer valid. Please sign in again to continue.'**
   String sessionExpiredBody(String serverName);
+
+  /// No description provided for @colonyRenameTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename colony'**
+  String get colonyRenameTooltip;
+
+  /// No description provided for @colonyRenameDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename Colony'**
+  String get colonyRenameDialogTitle;
+
+  /// No description provided for @colonyNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colony Name'**
+  String get colonyNameLabel;
+
+  /// No description provided for @colonyNameInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3–40 characters: letters, numbers, single spaces, - or \' (must start and end with letter/number).'**
+  String get colonyNameInvalidError;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// No description provided for @colonyRenamedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Colony renamed to \"{name}\".'**
+  String colonyRenamedSnack(String name);
 
   /// No description provided for @enterColonyButton.
   ///

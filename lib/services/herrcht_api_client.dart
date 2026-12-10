@@ -8,6 +8,7 @@ import '../models/planet_state.dart';
 
 class HerrchtApiClient {
   final http.Client _client;
+  final Duration _timeout = const Duration(seconds: 8);
 
   HerrchtApiClient([http.Client? client]) : _client = client ?? http.Client();
 
@@ -31,7 +32,7 @@ class HerrchtApiClient {
 
       final response = await _client
           .get(uri, headers: _headers())
-          .timeout(const Duration(seconds: 5));
+          .timeout(_timeout);
 
       stopwatch.stop();
       if (response.statusCode == 200) {
@@ -59,7 +60,7 @@ class HerrchtApiClient {
 
     final response = await _client
         .get(uri, headers: _headers())
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
 
     if (response.statusCode != 200) {
       throw ApiProblem.fromResponseBody(response.statusCode, response.body);
@@ -89,7 +90,7 @@ class HerrchtApiClient {
             'password': password,
           }),
         )
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
 
     if (response.statusCode != 201 && response.statusCode != 200) {
       throw ApiProblem.fromResponseBody(response.statusCode, response.body);
@@ -112,7 +113,7 @@ class HerrchtApiClient {
             'password': password,
           }),
         )
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
 
     if (response.statusCode != 200) {
       throw ApiProblem.fromResponseBody(response.statusCode, response.body);
@@ -137,7 +138,7 @@ class HerrchtApiClient {
     final uri = Uri.parse('$baseUrl/api/auth/me');
     final response = await _client
         .get(uri, headers: _headers(authToken: authToken))
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
 
     if (response.statusCode != 200) {
       throw ApiProblem.fromResponseBody(response.statusCode, response.body);
@@ -155,7 +156,7 @@ class HerrchtApiClient {
     final uri = Uri.parse('$baseUrl/api/auth/logout');
     await _client
         .post(uri, headers: _headers(authToken: authToken))
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
   }
 
   /// Obtém o estado materializado da capital (ou realiza auto-fundação no 1º acesso)
@@ -167,7 +168,7 @@ class HerrchtApiClient {
     final uri = Uri.parse('$baseUrl/api/planets/capital');
     final response = await _client
         .get(uri, headers: _headers(authToken: authToken))
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
 
     if (response.statusCode != 200) {
       throw ApiProblem.fromResponseBody(response.statusCode, response.body);
@@ -189,7 +190,7 @@ class HerrchtApiClient {
     );
     final response = await _client
         .post(uri, headers: _headers(authToken: authToken))
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
 
     if (response.statusCode != 200) {
       throw ApiProblem.fromResponseBody(response.statusCode, response.body);
@@ -206,7 +207,7 @@ class HerrchtApiClient {
       final uri = Uri.parse('$baseUrl/api/version');
       final response = await _client
           .get(uri, headers: _headers())
-          .timeout(const Duration(seconds: 5));
+          .timeout(_timeout);
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
@@ -219,5 +220,52 @@ class HerrchtApiClient {
       }
     } catch (_) {}
     return null;
+  }
+
+  /// Renomeia uma colônia/planeta via PATCH /api/planets/{planetId}.
+  Future<PlanetState> renamePlanet({
+    required String baseUrl,
+    required String authToken,
+    required String planetId,
+    required String name,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/planets/$planetId');
+    final response = await _client
+        .patch(
+          uri,
+          headers: _headers(authToken: authToken),
+          body: jsonEncode({'name': name.trim()}),
+        )
+        .timeout(_timeout);
+
+    if (response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
+
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    return PlanetState.fromJson(json);
+  }
+
+  /// Atualiza o nickname do jogador autenticado via PATCH /api/auth/me/nickname.
+  Future<UserProfile> updateNickname({
+    required String baseUrl,
+    required String authToken,
+    required String nickname,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/auth/me/nickname');
+    final response = await _client
+        .patch(
+          uri,
+          headers: _headers(authToken: authToken),
+          body: jsonEncode({'nickname': nickname.trim()}),
+        )
+        .timeout(_timeout);
+
+    if (response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
+
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    return UserProfile.fromJson(json);
   }
 }

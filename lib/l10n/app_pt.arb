@@ -128,7 +128,7 @@
   "registerTabLabel": "Cadastrar",
   "nicknameLabel": "Nickname",
   "nicknameLengthError": "O nickname deve ter entre 3 e 50 caracteres.",
-  "nicknameInvalidError": "Use de 3 a 32 caracteres: letras, números, espaços simples, -, _ ou ' (iniciando e terminando com letra/número).",
+  "nicknameInvalidError": "Use de 3 a 50 caracteres: letras, números, espaços simples, - ou _ (iniciando e terminando com letra/número).",
   "nicknameAlreadyInUseError": "Este nickname já está em uso.",
   "emailLabel": "E-mail",
   "invalidEmailError": "Informe um endereço de e-mail válido.",
@@ -162,6 +162,19 @@
   "sessionExpiredTitle": "Sessão Expirada",
   "sessionExpiredBody": "Sua sessão em {serverName} expirou ou não é mais válida. Faça login novamente para continuar.",
   "@_SECTION_COLONY_AND_RESOURCES": "=== Colony Overview & Planetary Resources ===",
+  "colonyRenameTooltip": "Renomear colônia",
+  "colonyRenameDialogTitle": "Renomear Colônia",
+  "colonyNameLabel": "Nome da Colônia",
+  "colonyNameInvalidError": "Use de 3 a 40 caracteres: letras, números, espaços simples, - ou ' (iniciando e terminando com letra/número).",
+  "saveButton": "Salvar",
+  "colonyRenamedSnack": "Colônia renomeada para \"{name}\".",
+  "@colonyRenamedSnack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "enterColonyButton": "Entrar na Colônia Capital",
   "colonyCapitalBadge": "Capital",
   "colonyCreditsLabel": "Créditos",
