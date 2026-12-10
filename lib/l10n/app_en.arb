@@ -1,13 +1,24 @@
 {
   "@@locale": "en",
   "languageNativeName": "English",
-  "appTitle": "Herrcht",
-  "serversScreenTitle": "Herrcht — Instances",
+
+  "@_SECTION_COMMON": "=== Common Actions & Shared Labels ===",
+  "connectButton": "Connect",
+  "cancelButton": "Cancel",
+  "addButton": "Add",
+  "retryButton": "Try Again",
+  "officialBadge": "OFFICIAL",
+
+  "@_SECTION_SETTINGS": "=== Settings & Language ===",
   "settingsTitle": "Settings",
+  "settingsTooltip": "Settings",
   "languageSectionTitle": "Language",
   "languageSectionSubtitle": "Choose the interface language or follow your system language (automatically falls back to English if unsupported).",
   "languageSystemDefault": "System language",
   "languageSystemDefaultSubtitle": "Automatic fallback: English",
+
+  "@_SECTION_SERVERS": "=== Servers Directory & Instance List ===",
+  "serversScreenTitle": "Herrcht — Instances",
   "myServersSection": "My Servers ({count})",
   "@myServersSection": {
     "placeholders": {
@@ -40,78 +51,124 @@
   },
   "sortPing": "Ping",
   "sortAlphabetical": "A–Z",
-  "officialBadge": "OFFICIAL",
   "saveToMyServers": "Save to My Servers",
   "alreadySaved": "Saved",
-  "connectButton": "Connect",
-  "cancelButton": "Cancel",
-  "addButton": "Add",
-  "retryButton": "Try Again",
   "pauseAutoRefreshTooltip": "Pause auto-refresh (15s)",
   "enableAutoRefreshTooltip": "Enable auto-refresh (15s)",
   "refreshAllTooltip": "Refresh all",
-  "settingsTooltip": "Settings",
   "thirdPartyDisclaimer": "Notice: Each server is operated independently. Moderation, rules, availability, and data security are the sole responsibility of each instance's administrative team.",
   "onlineStatus": "Online",
   "onlineWithPing": "Online • {pingMs} ms",
   "@onlineWithPing": {
     "placeholders": {
-      "pingMs": { "type": "int" }
+      "pingMs": {
+        "type": "int"
+      }
     }
   },
   "activeSessionTag": " • Active session",
   "offlineStatus": "Offline / Unreachable",
+  "serverStartingStatus": "Starting up / Maintenance",
   "removeFromMyServersTooltip": "Remove from My Servers",
   "reloadPublicDirectoryTooltip": "Reload public directory",
   "directoryLoadError": "Could not load public directory:\n{error}",
   "@directoryLoadError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "noPublicServersFiltered": "No public servers found for the selected filters.",
   "savedToMyServersSnack": "\"{serverName}\" saved to My Servers.",
   "@savedToMyServersSnack": {
     "placeholders": {
-      "serverName": { "type": "String" }
+      "serverName": {
+        "type": "String"
+      }
     }
   },
   "connectFailedSnack": "Failed to connect to {serverName}: {error}",
   "@connectFailedSnack": {
     "placeholders": {
-      "serverName": { "type": "String" },
-      "error": { "type": "String" }
+      "serverName": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
     }
   },
+  "serverUnavailableConnectSnack": "{serverName} is currently starting up or under maintenance. Please try again shortly.",
+  "@serverUnavailableConnectSnack": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+
+  "@_SECTION_ADD_SERVER_AND_VERSION": "=== Manual Server Dialog & Version Compatibility ===",
   "addServerDialogTitle": "Add Server Manually",
   "addServerTrustWarning": "Only add servers you trust. Your account credentials and game data are stored directly on the chosen instance.",
   "serverUrlLabel": "Server URL",
   "serverUrlHint": "primus-herrcht.fgd-sys.site",
   "invalidUrlError": "Please enter a valid URL.",
-  "invalidUrlFormatError": "Invalid URL format.",
   "duplicateServerError": "This server is already in your list.",
-  "connectionFailedError": "Connection failed: {error}",
-  "@connectionFailedError": {
+  "serverVersionExperimentalBadge": "Experimental (dev)",
+  "serverVersionBadge": "v{version}",
+  "@serverVersionBadge": {
     "placeholders": {
-      "error": { "type": "String" }
+      "version": {
+        "type": "String"
+      }
     }
   },
-  "mitmBlockedTitle": "Insecure HTTP Blocked (Man-in-the-Middle Risk)",
-  "mitmBlockedMessage": "Unencrypted HTTP is not allowed for public hosts ({host}) because credentials and session tokens could be intercepted. Use HTTPS or search about Man-in-the-Middle attacks.",
-  "@mitmBlockedMessage": {
+  "serverIncompatibleBadge": "Incompatible",
+  "serverIncompatibleTitle": "Incompatible Server Version",
+  "serverOutdatedBody": "This server is running version {serverVersion}, which is older than the minimum version supported by this client ({minVersion}). Ask the server administrator to update.",
+  "@serverOutdatedBody": {
     "placeholders": {
-      "host": { "type": "String" }
+      "serverVersion": {
+        "type": "String"
+      },
+      "minVersion": {
+        "type": "String"
+      }
     }
   },
-  "searchOnGoogleButton": "Search on Google",
-  "continueSessionButton": "Continue Session",
-  "loginOrRegisterButton": "Sign In / Register",
+  "clientOutdatedBody": "This server is running version {serverVersion}, which is newer than the maximum version supported by this client ({maxVersion}). Please update your Herrcht client.",
+  "@clientOutdatedBody": {
+    "placeholders": {
+      "serverVersion": {
+        "type": "String"
+      },
+      "maxVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "serverVersionUnknownBody": "Could not verify a compatible version for this server (expected {minVersion} – {maxVersion}).",
+  "@serverVersionUnknownBody": {
+    "placeholders": {
+      "minVersion": {
+        "type": "String"
+      },
+      "maxVersion": {
+        "type": "String"
+      }
+    }
+  },
+
+  "@_SECTION_SERVER_DOCS_AND_LINKS": "=== Server Info, Markdown Docs & External Links ===",
+  "serverInfoTooltip": "Server Info & Rules",
   "docWelcomeTitle": "Welcome",
   "docWelcomeSubtitle": "Server overview and getting started guide",
   "docMotdTitle": "Message of the Day (MOTD)",
-  "docMotdSubtitle": "Recent announcements and news from administration",
   "docRulesTitle": "Server Rules",
   "docRulesSubtitle": "Instance conduct guidelines and rules",
+  "emptyDocumentMessage": "No content available for this document.",
+  "documentLinkFallbackLabel": "Document link",
   "externalLinksSectionTitle": "Instance External Links",
   "linkHomepageLabel": "Homepage",
   "linkTermsLabel": "Terms of Service",
@@ -136,10 +193,38 @@
       }
     }
   },
-  "emptyDocumentMessage": "No content available for this document.",
-  "documentLinkFallbackLabel": "Document link",
-  "noActiveSessionError": "No active session found for this server.",
+
+  "@_SECTION_AUTH": "=== Authentication, Registration & Password Validation ===",
+  "loginOrRegisterButton": "Sign In / Register",
+  "signInTabLabel": "Sign In",
+  "registerTabLabel": "Register",
+  "nicknameLabel": "Nickname",
+  "nicknameLengthError": "Nickname must be between 3 and 50 characters.",
+  "nicknameInvalidError": "Use 3–32 characters: letters, numbers, single spaces, -, _ or ' (must start and end with letter/number).",
+  "nicknameAlreadyInUseError": "This nickname is already in use.",
+  "emailLabel": "Email",
+  "invalidEmailError": "Please enter a valid email address.",
+  "emailAlreadyInUseError": "This email address is already in use.",
+  "passwordLabel": "Password",
+  "passwordLengthError": "Password must be between 6 and 100 characters.",
+  "confirmPasswordLabel": "Confirm Password",
+  "confirmPasswordRequiredError": "Please confirm your password.",
+  "passwordsDoNotMatchError": "Passwords do not match.",
+  "holdToPeekPasswordTooltip": "Hold to peek password",
+  "passwordStrengthWeak": "Weak",
+  "passwordStrengthFair": "Fair",
+  "passwordStrengthGood": "Good",
+  "passwordStrengthStrong": "Strong",
+  "passwordReqMinLength": "6+ chars",
+  "passwordReqUpperLower": "A-z",
+  "passwordReqNumber": "0-9",
+  "passwordReqSymbol": "#@!",
+  "createAccountButton": "Create Account",
+
+  "@_SECTION_PROFILE_AND_SESSION": "=== Player Profile & Session Management ===",
   "playerProfileDefaultTitle": "Player Profile",
+  "playerProfileTooltip": "Player Profile",
+  "noActiveSessionError": "No active session found for this server.",
   "refreshDataTooltip": "Refresh data",
   "logoutTooltip": "Sign out (Logout)",
   "backToInstancesButton": "Back to Instances",
@@ -147,15 +232,17 @@
   "instanceLabel": "Instance",
   "createdAtLabel": "Created at",
   "endSessionButton": "Sign Out (Logout)",
-  "signInTabLabel": "Sign In",
-  "registerTabLabel": "Register",
-  "nicknameLabel": "Nickname",
-  "nicknameLengthError": "Nickname must be between 3 and 50 characters.",
-  "emailLabel": "Email",
-  "invalidEmailError": "Please enter a valid email address.",
-  "passwordLabel": "Password",
-  "passwordLengthError": "Password must be between 6 and 100 characters.",
-  "createAccountButton": "Create Account",
+  "sessionExpiredTitle": "Session Expired",
+  "sessionExpiredBody": "Your session on {serverName} has expired or is no longer valid. Please sign in again to continue.",
+  "@sessionExpiredBody": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+
+  "@_SECTION_COLONY_AND_RESOURCES": "=== Colony Overview & Planetary Resources ===",
   "enterColonyButton": "Enter Capital Colony",
   "colonyCapitalBadge": "Capital",
   "colonyCreditsLabel": "Credits",
@@ -165,28 +252,37 @@
   "colonyPerHourSuffix": "{rate}/h",
   "@colonyPerHourSuffix": {
     "placeholders": {
-      "rate": { "type": "String" }
+      "rate": {
+        "type": "String"
+      }
     }
   },
-  "colonyBuildingQueueTitle": "Active Construction",
   "colonyUpgradingToLevel": "Upgrading {building} to Level {level}",
   "@colonyUpgradingToLevel": {
     "placeholders": {
-      "building": { "type": "String" },
-      "level": { "type": "int" }
+      "building": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      }
     }
   },
   "colonyBuildingsSectionTitle": "Structures & Infrastructure",
   "colonyLevelLabel": "Level {level}",
   "@colonyLevelLabel": {
     "placeholders": {
-      "level": { "type": "int" }
+      "level": {
+        "type": "int"
+      }
     }
   },
   "colonyUpgradeAction": "Upgrade to Lv. {level}",
   "@colonyUpgradeAction": {
     "placeholders": {
-      "level": { "type": "int" }
+      "level": {
+        "type": "int"
+      }
     }
   },
   "colonyQueueBusy": "Queue Busy",
@@ -195,6 +291,8 @@
   "resourceWater": "Water",
   "resourceConstructionMaterials": "Materials",
   "resourceMinerals": "Minerals",
+
+  "@_SECTION_BUILDINGS": "=== Buildings Catalog & 20-Level Projection ===",
   "buildingAdministrativeCenter": "Administrative Center",
   "buildingAdministrativeCenterDesc": "Governs colony administration and reduces corruption.",
   "buildingHousing": "Housing",
@@ -215,21 +313,6 @@
   "buildingMarketDesc": "Boosts commercial activity and credit generation.",
   "buildingIndustry": "Industry",
   "buildingIndustryDesc": "Provides high-output industrial jobs and economic growth.",
-  "sessionExpiredTitle": "Session Expired",
-  "sessionExpiredBody": "Your session on {serverName} has expired or is no longer valid. Please sign in again to continue.",
-  "@sessionExpiredBody": {
-    "placeholders": {
-      "serverName": { "type": "String" }
-    }
-  },
-  "serverInfoTooltip": "Server Info & Rules",
-  "playerProfileTooltip": "Player Profile",
-  "buildingDetailsTitle": "{buildingName} — Progression",
-  "@buildingDetailsTitle": {
-    "placeholders": {
-      "buildingName": { "type": "String" }
-    }
-  },
   "buildingNext20LevelsTitle": "Next 20 Levels Projection",
   "buildingColLevel": "Lvl",
   "buildingColImpact": "Effect / Output",
@@ -239,67 +322,37 @@
   "buildingImpactStorage": "+{amount} Storage",
   "@buildingImpactStorage": {
     "placeholders": {
-      "amount": { "type": "String" }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "buildingImpactHousing": "+{amount} Housing",
   "@buildingImpactHousing": {
     "placeholders": {
-      "amount": { "type": "String" }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "buildingImpactJobs": "+{slots} Jobs ({rate}/h)",
   "@buildingImpactJobs": {
     "placeholders": {
-      "slots": { "type": "String" },
-      "rate": { "type": "String" }
+      "slots": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
     }
   },
   "buildingImpactEnergyProd": "+{amount} Energy",
   "@buildingImpactEnergyProd": {
     "placeholders": {
-      "amount": { "type": "int" }
+      "amount": {
+        "type": "int"
+      }
     }
   },
-  "buildingTapHint": "Tap card for details & next 20 levels",
-  "updateAvailableTitle": "Update Available",
-  "updateAvailableBody": "A new version of Herrcht Client ({remoteVersion}) is available. You are currently running {currentVersion}.",
-  "@updateAvailableBody": {
-    "placeholders": {
-      "remoteVersion": { "type": "String" },
-      "currentVersion": { "type": "String" }
-    }
-  },
-  "updateIgnoreButton": "Later",
-  "updateDownloadButton": "Download Update",
-  "serverVersionExperimentalBadge": "Experimental (dev)",
-  "serverVersionBadge": "v{version}",
-  "@serverVersionBadge": {
-    "placeholders": {
-      "version": { "type": "String" }
-    }
-  },
-  "serverIncompatibleBadge": "Incompatible",
-  "serverIncompatibleTitle": "Incompatible Server Version",
-  "serverOutdatedBody": "This server is running version {serverVersion}, which is older than the minimum version supported by this client ({minVersion}). Ask the server administrator to update.",
-  "@serverOutdatedBody": {
-    "placeholders": {
-      "serverVersion": { "type": "String" },
-      "minVersion": { "type": "String" }
-    }
-  },
-  "clientOutdatedBody": "This server is running version {serverVersion}, which is newer than the maximum version supported by this client ({maxVersion}). Please update your Herrcht client.",
-  "@clientOutdatedBody": {
-    "placeholders": {
-      "serverVersion": { "type": "String" },
-      "maxVersion": { "type": "String" }
-    }
-  },
-  "serverVersionUnknownBody": "Could not verify a compatible version for this server (expected {minVersion} – {maxVersion}).",
-  "@serverVersionUnknownBody": {
-    "placeholders": {
-      "minVersion": { "type": "String" },
-      "maxVersion": { "type": "String" }
-    }
-  }
+  "buildingTapHint": "Tap card for details & next 20 levels"
 }

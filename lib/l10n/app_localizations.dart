@@ -104,23 +104,47 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageNativeName;
 
-  /// No description provided for @appTitle.
+  /// No description provided for @connectButton.
   ///
   /// In en, this message translates to:
-  /// **'Herrcht'**
-  String get appTitle;
+  /// **'Connect'**
+  String get connectButton;
 
-  /// No description provided for @serversScreenTitle.
+  /// No description provided for @cancelButton.
   ///
   /// In en, this message translates to:
-  /// **'Herrcht — Instances'**
-  String get serversScreenTitle;
+  /// **'Cancel'**
+  String get cancelButton;
+
+  /// No description provided for @addButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addButton;
+
+  /// No description provided for @retryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get retryButton;
+
+  /// No description provided for @officialBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'OFFICIAL'**
+  String get officialBadge;
 
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
   /// **'Settings'**
   String get settingsTitle;
+
+  /// No description provided for @settingsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTooltip;
 
   /// No description provided for @languageSectionTitle.
   ///
@@ -145,6 +169,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatic fallback: English'**
   String get languageSystemDefaultSubtitle;
+
+  /// No description provided for @serversScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Herrcht — Instances'**
+  String get serversScreenTitle;
 
   /// No description provided for @myServersSection.
   ///
@@ -212,12 +242,6 @@ abstract class AppLocalizations {
   /// **'A–Z'**
   String get sortAlphabetical;
 
-  /// No description provided for @officialBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'OFFICIAL'**
-  String get officialBadge;
-
   /// No description provided for @saveToMyServers.
   ///
   /// In en, this message translates to:
@@ -229,30 +253,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved'**
   String get alreadySaved;
-
-  /// No description provided for @connectButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect'**
-  String get connectButton;
-
-  /// No description provided for @cancelButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get cancelButton;
-
-  /// No description provided for @addButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get addButton;
-
-  /// No description provided for @retryButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Try Again'**
-  String get retryButton;
 
   /// No description provided for @pauseAutoRefreshTooltip.
   ///
@@ -271,12 +271,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh all'**
   String get refreshAllTooltip;
-
-  /// No description provided for @settingsTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get settingsTooltip;
 
   /// No description provided for @thirdPartyDisclaimer.
   ///
@@ -307,6 +301,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline / Unreachable'**
   String get offlineStatus;
+
+  /// No description provided for @serverStartingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting up / Maintenance'**
+  String get serverStartingStatus;
 
   /// No description provided for @removeFromMyServersTooltip.
   ///
@@ -344,6 +344,12 @@ abstract class AppLocalizations {
   /// **'Failed to connect to {serverName}: {error}'**
   String connectFailedSnack(String serverName, String error);
 
+  /// No description provided for @serverUnavailableConnectSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'{serverName} is currently starting up or under maintenance. Please try again shortly.'**
+  String serverUnavailableConnectSnack(String serverName);
+
   /// No description provided for @addServerDialogTitle.
   ///
   /// In en, this message translates to:
@@ -374,53 +380,59 @@ abstract class AppLocalizations {
   /// **'Please enter a valid URL.'**
   String get invalidUrlError;
 
-  /// No description provided for @invalidUrlFormatError.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid URL format.'**
-  String get invalidUrlFormatError;
-
   /// No description provided for @duplicateServerError.
   ///
   /// In en, this message translates to:
   /// **'This server is already in your list.'**
   String get duplicateServerError;
 
-  /// No description provided for @connectionFailedError.
+  /// No description provided for @serverVersionExperimentalBadge.
   ///
   /// In en, this message translates to:
-  /// **'Connection failed: {error}'**
-  String connectionFailedError(String error);
+  /// **'Experimental (dev)'**
+  String get serverVersionExperimentalBadge;
 
-  /// No description provided for @mitmBlockedTitle.
+  /// No description provided for @serverVersionBadge.
   ///
   /// In en, this message translates to:
-  /// **'Insecure HTTP Blocked (Man-in-the-Middle Risk)'**
-  String get mitmBlockedTitle;
+  /// **'v{version}'**
+  String serverVersionBadge(String version);
 
-  /// No description provided for @mitmBlockedMessage.
+  /// No description provided for @serverIncompatibleBadge.
   ///
   /// In en, this message translates to:
-  /// **'Unencrypted HTTP is not allowed for public hosts ({host}) because credentials and session tokens could be intercepted. Use HTTPS or search about Man-in-the-Middle attacks.'**
-  String mitmBlockedMessage(String host);
+  /// **'Incompatible'**
+  String get serverIncompatibleBadge;
 
-  /// No description provided for @searchOnGoogleButton.
+  /// No description provided for @serverIncompatibleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Search on Google'**
-  String get searchOnGoogleButton;
+  /// **'Incompatible Server Version'**
+  String get serverIncompatibleTitle;
 
-  /// No description provided for @continueSessionButton.
+  /// No description provided for @serverOutdatedBody.
   ///
   /// In en, this message translates to:
-  /// **'Continue Session'**
-  String get continueSessionButton;
+  /// **'This server is running version {serverVersion}, which is older than the minimum version supported by this client ({minVersion}). Ask the server administrator to update.'**
+  String serverOutdatedBody(String serverVersion, String minVersion);
 
-  /// No description provided for @loginOrRegisterButton.
+  /// No description provided for @clientOutdatedBody.
   ///
   /// In en, this message translates to:
-  /// **'Sign In / Register'**
-  String get loginOrRegisterButton;
+  /// **'This server is running version {serverVersion}, which is newer than the maximum version supported by this client ({maxVersion}). Please update your Herrcht client.'**
+  String clientOutdatedBody(String serverVersion, String maxVersion);
+
+  /// No description provided for @serverVersionUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify a compatible version for this server (expected {minVersion} – {maxVersion}).'**
+  String serverVersionUnknownBody(String minVersion, String maxVersion);
+
+  /// No description provided for @serverInfoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Server Info & Rules'**
+  String get serverInfoTooltip;
 
   /// No description provided for @docWelcomeTitle.
   ///
@@ -440,12 +452,6 @@ abstract class AppLocalizations {
   /// **'Message of the Day (MOTD)'**
   String get docMotdTitle;
 
-  /// No description provided for @docMotdSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent announcements and news from administration'**
-  String get docMotdSubtitle;
-
   /// No description provided for @docRulesTitle.
   ///
   /// In en, this message translates to:
@@ -457,6 +463,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instance conduct guidelines and rules'**
   String get docRulesSubtitle;
+
+  /// No description provided for @emptyDocumentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No content available for this document.'**
+  String get emptyDocumentMessage;
+
+  /// No description provided for @documentLinkFallbackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Document link'**
+  String get documentLinkFallbackLabel;
 
   /// No description provided for @externalLinksSectionTitle.
   ///
@@ -518,29 +536,173 @@ abstract class AppLocalizations {
   /// **'Could not open browser for: {url}'**
   String openBrowserFailedError(String url);
 
-  /// No description provided for @emptyDocumentMessage.
+  /// No description provided for @loginOrRegisterButton.
   ///
   /// In en, this message translates to:
-  /// **'No content available for this document.'**
-  String get emptyDocumentMessage;
+  /// **'Sign In / Register'**
+  String get loginOrRegisterButton;
 
-  /// No description provided for @documentLinkFallbackLabel.
+  /// No description provided for @signInTabLabel.
   ///
   /// In en, this message translates to:
-  /// **'Document link'**
-  String get documentLinkFallbackLabel;
+  /// **'Sign In'**
+  String get signInTabLabel;
 
-  /// No description provided for @noActiveSessionError.
+  /// No description provided for @registerTabLabel.
   ///
   /// In en, this message translates to:
-  /// **'No active session found for this server.'**
-  String get noActiveSessionError;
+  /// **'Register'**
+  String get registerTabLabel;
+
+  /// No description provided for @nicknameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get nicknameLabel;
+
+  /// No description provided for @nicknameLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname must be between 3 and 50 characters.'**
+  String get nicknameLengthError;
+
+  /// No description provided for @nicknameInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3–32 characters: letters, numbers, single spaces, -, _ or \' (must start and end with letter/number).'**
+  String get nicknameInvalidError;
+
+  /// No description provided for @nicknameAlreadyInUseError.
+  ///
+  /// In en, this message translates to:
+  /// **'This nickname is already in use.'**
+  String get nicknameAlreadyInUseError;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @invalidEmailError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get invalidEmailError;
+
+  /// No description provided for @emailAlreadyInUseError.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address is already in use.'**
+  String get emailAlreadyInUseError;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be between 6 and 100 characters.'**
+  String get passwordLengthError;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @confirmPasswordRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your password.'**
+  String get confirmPasswordRequiredError;
+
+  /// No description provided for @passwordsDoNotMatchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get passwordsDoNotMatchError;
+
+  /// No description provided for @holdToPeekPasswordTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to peek password'**
+  String get holdToPeekPasswordTooltip;
+
+  /// No description provided for @passwordStrengthWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get passwordStrengthWeak;
+
+  /// No description provided for @passwordStrengthFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get passwordStrengthFair;
+
+  /// No description provided for @passwordStrengthGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get passwordStrengthGood;
+
+  /// No description provided for @passwordStrengthStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get passwordStrengthStrong;
+
+  /// No description provided for @passwordReqMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'6+ chars'**
+  String get passwordReqMinLength;
+
+  /// No description provided for @passwordReqUpperLower.
+  ///
+  /// In en, this message translates to:
+  /// **'A-z'**
+  String get passwordReqUpperLower;
+
+  /// No description provided for @passwordReqNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'0-9'**
+  String get passwordReqNumber;
+
+  /// No description provided for @passwordReqSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'#@!'**
+  String get passwordReqSymbol;
+
+  /// No description provided for @createAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get createAccountButton;
 
   /// No description provided for @playerProfileDefaultTitle.
   ///
   /// In en, this message translates to:
   /// **'Player Profile'**
   String get playerProfileDefaultTitle;
+
+  /// No description provided for @playerProfileTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Player Profile'**
+  String get playerProfileTooltip;
+
+  /// No description provided for @noActiveSessionError.
+  ///
+  /// In en, this message translates to:
+  /// **'No active session found for this server.'**
+  String get noActiveSessionError;
 
   /// No description provided for @refreshDataTooltip.
   ///
@@ -584,59 +746,17 @@ abstract class AppLocalizations {
   /// **'Sign Out (Logout)'**
   String get endSessionButton;
 
-  /// No description provided for @signInTabLabel.
+  /// No description provided for @sessionExpiredTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign In'**
-  String get signInTabLabel;
+  /// **'Session Expired'**
+  String get sessionExpiredTitle;
 
-  /// No description provided for @registerTabLabel.
+  /// No description provided for @sessionExpiredBody.
   ///
   /// In en, this message translates to:
-  /// **'Register'**
-  String get registerTabLabel;
-
-  /// No description provided for @nicknameLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Nickname'**
-  String get nicknameLabel;
-
-  /// No description provided for @nicknameLengthError.
-  ///
-  /// In en, this message translates to:
-  /// **'Nickname must be between 3 and 50 characters.'**
-  String get nicknameLengthError;
-
-  /// No description provided for @emailLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Email'**
-  String get emailLabel;
-
-  /// No description provided for @invalidEmailError.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid email address.'**
-  String get invalidEmailError;
-
-  /// No description provided for @passwordLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get passwordLabel;
-
-  /// No description provided for @passwordLengthError.
-  ///
-  /// In en, this message translates to:
-  /// **'Password must be between 6 and 100 characters.'**
-  String get passwordLengthError;
-
-  /// No description provided for @createAccountButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Create Account'**
-  String get createAccountButton;
+  /// **'Your session on {serverName} has expired or is no longer valid. Please sign in again to continue.'**
+  String sessionExpiredBody(String serverName);
 
   /// No description provided for @enterColonyButton.
   ///
@@ -679,12 +799,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{rate}/h'**
   String colonyPerHourSuffix(String rate);
-
-  /// No description provided for @colonyBuildingQueueTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Active Construction'**
-  String get colonyBuildingQueueTitle;
 
   /// No description provided for @colonyUpgradingToLevel.
   ///
@@ -866,36 +980,6 @@ abstract class AppLocalizations {
   /// **'Provides high-output industrial jobs and economic growth.'**
   String get buildingIndustryDesc;
 
-  /// No description provided for @sessionExpiredTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Session Expired'**
-  String get sessionExpiredTitle;
-
-  /// No description provided for @sessionExpiredBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your session on {serverName} has expired or is no longer valid. Please sign in again to continue.'**
-  String sessionExpiredBody(String serverName);
-
-  /// No description provided for @serverInfoTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Server Info & Rules'**
-  String get serverInfoTooltip;
-
-  /// No description provided for @playerProfileTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Player Profile'**
-  String get playerProfileTooltip;
-
-  /// No description provided for @buildingDetailsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{buildingName} — Progression'**
-  String buildingDetailsTitle(String buildingName);
-
   /// No description provided for @buildingNext20LevelsTitle.
   ///
   /// In en, this message translates to:
@@ -961,72 +1045,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap card for details & next 20 levels'**
   String get buildingTapHint;
-
-  /// No description provided for @updateAvailableTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Update Available'**
-  String get updateAvailableTitle;
-
-  /// No description provided for @updateAvailableBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A new version of Herrcht Client ({remoteVersion}) is available. You are currently running {currentVersion}.'**
-  String updateAvailableBody(String remoteVersion, String currentVersion);
-
-  /// No description provided for @updateIgnoreButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Later'**
-  String get updateIgnoreButton;
-
-  /// No description provided for @updateDownloadButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Download Update'**
-  String get updateDownloadButton;
-
-  /// No description provided for @serverVersionExperimentalBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Experimental (dev)'**
-  String get serverVersionExperimentalBadge;
-
-  /// No description provided for @serverVersionBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'v{version}'**
-  String serverVersionBadge(String version);
-
-  /// No description provided for @serverIncompatibleBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Incompatible'**
-  String get serverIncompatibleBadge;
-
-  /// No description provided for @serverIncompatibleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Incompatible Server Version'**
-  String get serverIncompatibleTitle;
-
-  /// No description provided for @serverOutdatedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This server is running version {serverVersion}, which is older than the minimum version supported by this client ({minVersion}). Ask the server administrator to update.'**
-  String serverOutdatedBody(String serverVersion, String minVersion);
-
-  /// No description provided for @clientOutdatedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This server is running version {serverVersion}, which is newer than the maximum version supported by this client ({maxVersion}). Please update your Herrcht client.'**
-  String clientOutdatedBody(String serverVersion, String maxVersion);
-
-  /// No description provided for @serverVersionUnknownBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not verify a compatible version for this server (expected {minVersion} – {maxVersion}).'**
-  String serverVersionUnknownBody(String minVersion, String maxVersion);
 }
 
 class _AppLocalizationsDelegate

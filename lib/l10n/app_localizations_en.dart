@@ -13,13 +13,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageNativeName => 'English';
 
   @override
-  String get appTitle => 'Herrcht';
+  String get connectButton => 'Connect';
 
   @override
-  String get serversScreenTitle => 'Herrcht — Instances';
+  String get cancelButton => 'Cancel';
+
+  @override
+  String get addButton => 'Add';
+
+  @override
+  String get retryButton => 'Try Again';
+
+  @override
+  String get officialBadge => 'OFFICIAL';
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsTooltip => 'Settings';
 
   @override
   String get languageSectionTitle => 'Language';
@@ -33,6 +45,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSystemDefaultSubtitle => 'Automatic fallback: English';
+
+  @override
+  String get serversScreenTitle => 'Herrcht — Instances';
 
   @override
   String myServersSection(int count) {
@@ -75,25 +90,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortAlphabetical => 'A–Z';
 
   @override
-  String get officialBadge => 'OFFICIAL';
-
-  @override
   String get saveToMyServers => 'Save to My Servers';
 
   @override
   String get alreadySaved => 'Saved';
-
-  @override
-  String get connectButton => 'Connect';
-
-  @override
-  String get cancelButton => 'Cancel';
-
-  @override
-  String get addButton => 'Add';
-
-  @override
-  String get retryButton => 'Try Again';
 
   @override
   String get pauseAutoRefreshTooltip => 'Pause auto-refresh (15s)';
@@ -103,9 +103,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refreshAllTooltip => 'Refresh all';
-
-  @override
-  String get settingsTooltip => 'Settings';
 
   @override
   String get thirdPartyDisclaimer =>
@@ -124,6 +121,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineStatus => 'Offline / Unreachable';
+
+  @override
+  String get serverStartingStatus => 'Starting up / Maintenance';
 
   @override
   String get removeFromMyServersTooltip => 'Remove from My Servers';
@@ -151,6 +151,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String serverUnavailableConnectSnack(String serverName) {
+    return '$serverName is currently starting up or under maintenance. Please try again shortly.';
+  }
+
+  @override
   String get addServerDialogTitle => 'Add Server Manually';
 
   @override
@@ -167,33 +172,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidUrlError => 'Please enter a valid URL.';
 
   @override
-  String get invalidUrlFormatError => 'Invalid URL format.';
-
-  @override
   String get duplicateServerError => 'This server is already in your list.';
 
   @override
-  String connectionFailedError(String error) {
-    return 'Connection failed: $error';
+  String get serverVersionExperimentalBadge => 'Experimental (dev)';
+
+  @override
+  String serverVersionBadge(String version) {
+    return 'v$version';
   }
 
   @override
-  String get mitmBlockedTitle =>
-      'Insecure HTTP Blocked (Man-in-the-Middle Risk)';
+  String get serverIncompatibleBadge => 'Incompatible';
 
   @override
-  String mitmBlockedMessage(String host) {
-    return 'Unencrypted HTTP is not allowed for public hosts ($host) because credentials and session tokens could be intercepted. Use HTTPS or search about Man-in-the-Middle attacks.';
+  String get serverIncompatibleTitle => 'Incompatible Server Version';
+
+  @override
+  String serverOutdatedBody(String serverVersion, String minVersion) {
+    return 'This server is running version $serverVersion, which is older than the minimum version supported by this client ($minVersion). Ask the server administrator to update.';
   }
 
   @override
-  String get searchOnGoogleButton => 'Search on Google';
+  String clientOutdatedBody(String serverVersion, String maxVersion) {
+    return 'This server is running version $serverVersion, which is newer than the maximum version supported by this client ($maxVersion). Please update your Herrcht client.';
+  }
 
   @override
-  String get continueSessionButton => 'Continue Session';
+  String serverVersionUnknownBody(String minVersion, String maxVersion) {
+    return 'Could not verify a compatible version for this server (expected $minVersion – $maxVersion).';
+  }
 
   @override
-  String get loginOrRegisterButton => 'Sign In / Register';
+  String get serverInfoTooltip => 'Server Info & Rules';
 
   @override
   String get docWelcomeTitle => 'Welcome';
@@ -205,14 +216,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docMotdTitle => 'Message of the Day (MOTD)';
 
   @override
-  String get docMotdSubtitle =>
-      'Recent announcements and news from administration';
-
-  @override
   String get docRulesTitle => 'Server Rules';
 
   @override
   String get docRulesSubtitle => 'Instance conduct guidelines and rules';
+
+  @override
+  String get emptyDocumentMessage => 'No content available for this document.';
+
+  @override
+  String get documentLinkFallbackLabel => 'Document link';
 
   @override
   String get externalLinksSectionTitle => 'Instance External Links';
@@ -250,16 +263,91 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get emptyDocumentMessage => 'No content available for this document.';
+  String get loginOrRegisterButton => 'Sign In / Register';
 
   @override
-  String get documentLinkFallbackLabel => 'Document link';
+  String get signInTabLabel => 'Sign In';
 
   @override
-  String get noActiveSessionError => 'No active session found for this server.';
+  String get registerTabLabel => 'Register';
+
+  @override
+  String get nicknameLabel => 'Nickname';
+
+  @override
+  String get nicknameLengthError =>
+      'Nickname must be between 3 and 50 characters.';
+
+  @override
+  String get nicknameInvalidError =>
+      'Use 3–32 characters: letters, numbers, single spaces, -, _ or \' (must start and end with letter/number).';
+
+  @override
+  String get nicknameAlreadyInUseError => 'This nickname is already in use.';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get invalidEmailError => 'Please enter a valid email address.';
+
+  @override
+  String get emailAlreadyInUseError => 'This email address is already in use.';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordLengthError =>
+      'Password must be between 6 and 100 characters.';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm Password';
+
+  @override
+  String get confirmPasswordRequiredError => 'Please confirm your password.';
+
+  @override
+  String get passwordsDoNotMatchError => 'Passwords do not match.';
+
+  @override
+  String get holdToPeekPasswordTooltip => 'Hold to peek password';
+
+  @override
+  String get passwordStrengthWeak => 'Weak';
+
+  @override
+  String get passwordStrengthFair => 'Fair';
+
+  @override
+  String get passwordStrengthGood => 'Good';
+
+  @override
+  String get passwordStrengthStrong => 'Strong';
+
+  @override
+  String get passwordReqMinLength => '6+ chars';
+
+  @override
+  String get passwordReqUpperLower => 'A-z';
+
+  @override
+  String get passwordReqNumber => '0-9';
+
+  @override
+  String get passwordReqSymbol => '#@!';
+
+  @override
+  String get createAccountButton => 'Create Account';
 
   @override
   String get playerProfileDefaultTitle => 'Player Profile';
+
+  @override
+  String get playerProfileTooltip => 'Player Profile';
+
+  @override
+  String get noActiveSessionError => 'No active session found for this server.';
 
   @override
   String get refreshDataTooltip => 'Refresh data';
@@ -283,33 +371,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endSessionButton => 'Sign Out (Logout)';
 
   @override
-  String get signInTabLabel => 'Sign In';
+  String get sessionExpiredTitle => 'Session Expired';
 
   @override
-  String get registerTabLabel => 'Register';
-
-  @override
-  String get nicknameLabel => 'Nickname';
-
-  @override
-  String get nicknameLengthError =>
-      'Nickname must be between 3 and 50 characters.';
-
-  @override
-  String get emailLabel => 'Email';
-
-  @override
-  String get invalidEmailError => 'Please enter a valid email address.';
-
-  @override
-  String get passwordLabel => 'Password';
-
-  @override
-  String get passwordLengthError =>
-      'Password must be between 6 and 100 characters.';
-
-  @override
-  String get createAccountButton => 'Create Account';
+  String sessionExpiredBody(String serverName) {
+    return 'Your session on $serverName has expired or is no longer valid. Please sign in again to continue.';
+  }
 
   @override
   String get enterColonyButton => 'Enter Capital Colony';
@@ -333,9 +400,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String colonyPerHourSuffix(String rate) {
     return '$rate/h';
   }
-
-  @override
-  String get colonyBuildingQueueTitle => 'Active Construction';
 
   @override
   String colonyUpgradingToLevel(String building, int level) {
@@ -443,25 +507,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Provides high-output industrial jobs and economic growth.';
 
   @override
-  String get sessionExpiredTitle => 'Session Expired';
-
-  @override
-  String sessionExpiredBody(String serverName) {
-    return 'Your session on $serverName has expired or is no longer valid. Please sign in again to continue.';
-  }
-
-  @override
-  String get serverInfoTooltip => 'Server Info & Rules';
-
-  @override
-  String get playerProfileTooltip => 'Player Profile';
-
-  @override
-  String buildingDetailsTitle(String buildingName) {
-    return '$buildingName — Progression';
-  }
-
-  @override
   String get buildingNext20LevelsTitle => 'Next 20 Levels Projection';
 
   @override
@@ -501,47 +546,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buildingTapHint => 'Tap card for details & next 20 levels';
-
-  @override
-  String get updateAvailableTitle => 'Update Available';
-
-  @override
-  String updateAvailableBody(String remoteVersion, String currentVersion) {
-    return 'A new version of Herrcht Client ($remoteVersion) is available. You are currently running $currentVersion.';
-  }
-
-  @override
-  String get updateIgnoreButton => 'Later';
-
-  @override
-  String get updateDownloadButton => 'Download Update';
-
-  @override
-  String get serverVersionExperimentalBadge => 'Experimental (dev)';
-
-  @override
-  String serverVersionBadge(String version) {
-    return 'v$version';
-  }
-
-  @override
-  String get serverIncompatibleBadge => 'Incompatible';
-
-  @override
-  String get serverIncompatibleTitle => 'Incompatible Server Version';
-
-  @override
-  String serverOutdatedBody(String serverVersion, String minVersion) {
-    return 'This server is running version $serverVersion, which is older than the minimum version supported by this client ($minVersion). Ask the server administrator to update.';
-  }
-
-  @override
-  String clientOutdatedBody(String serverVersion, String maxVersion) {
-    return 'This server is running version $serverVersion, which is newer than the maximum version supported by this client ($maxVersion). Please update your Herrcht client.';
-  }
-
-  @override
-  String serverVersionUnknownBody(String minVersion, String maxVersion) {
-    return 'Could not verify a compatible version for this server (expected $minVersion – $maxVersion).';
-  }
 }

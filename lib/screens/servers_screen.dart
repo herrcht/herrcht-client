@@ -17,6 +17,7 @@ import 'auth_screen.dart';
 import 'colony_screen.dart';
 import 'server_doc_screen.dart';
 import 'settings_screen.dart';
+import '../widgets/discovered_server_card.dart';
 
 class ServersScreen extends StatefulWidget {
   final LocaleController? localeController;
@@ -456,10 +457,21 @@ class _ServersScreenState extends State<ServersScreen> {
 
     try {
       final status = _publicStatuses[entry.id] ??
-      await _api.fetchServerStatus(
-        normalized,
-        language: _activeLanguageCode,
-      );
+          await _api.fetchServerStatus(
+            normalized,
+            language: _activeLanguageCode,
+          );
+      if (!mounted) return;
+
+      if (!status.online) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.serverUnavailableConnectSnack(status.serverName)),
+          ),
+        );
+        return;
+      }
+
       var compat = _publicCompatibilities[entry.id];
       if (compat == null && status.pingMs != null) {
         final rawVersion = await _api.fetchServerVersion(normalized);
@@ -664,15 +676,23 @@ class _ServersScreenState extends State<ServersScreen> {
             ),
             const SizedBox(height: 14),
             FilledButton.icon(
-              onPressed: () {
-                Navigator.pop(sheetCtx);
-                _enterServerFlow(server, status, compat);
-              },
-              icon: Icon(server.isAuthenticated ? Icons.public : Icons.login),
+              onPressed: status.online
+                  ? () {
+                      Navigator.pop(sheetCtx);
+                      _enterServerFlow(server, status, compat);
+                    }
+                  : null,
+              icon: Icon(
+                !status.online
+                    ? Icons.hourglass_top_rounded
+                    : (server.isAuthenticated ? Icons.public : Icons.login),
+              ),
               label: Text(
-                server.isAuthenticated
-                    ? l10n.enterColonyButton
-                    : l10n.loginOrRegisterButton,
+                !status.online
+                    ? l10n.serverStartingStatus
+                    : (server.isAuthenticated
+                        ? l10n.enterColonyButton
+                        : l10n.loginOrRegisterButton),
               ),
             ),
             if (preparedMotd.trim().isNotEmpty) ...[
@@ -1071,17 +1091,24 @@ class _ServersScreenState extends State<ServersScreen> {
     );
   }
 
-  Widget _buildMyServerCard(AppLocalizations l10n, ServerEntry server) {
+ Widget _buildMyServerCard(AppLocalizations l10n, ServerEntry server) {
     final status = _statuses[server.id];
-    final compat = _myCompatibilities[server.id];
+    final myCompat = _myCompatibilities[server.id];
     final isChecking = _checkingIds.contains(server.id);
     final isOnline = status?.online ?? false;
+    final isStarting = status != null && !status.online;
 
     final statusLabel = isOnline
         ? (status?.pingMs != null
             ? l10n.onlineWithPing(status!.pingMs!)
             : l10n.onlineStatus)
-        : l10n.offlineStatus;
+        : isStarting
+            ? l10n.serverStartingStatus
+            : l10n.offlineStatus;
+
+    final Color statusColor = isOnline
+        ? Colors.greenAccent
+        : (isStarting ? Colors.amber : Colors.redAccent);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -1094,7 +1121,7 @@ class _ServersScreenState extends State<ServersScreen> {
               )
             : Icon(
                 isOnline ? Icons.dns : Icons.dns_outlined,
-                color: isOnline ? Colors.greenAccent : Colors.redAccent,
+                color: statusColor,
               ),
         title: Text(
           status?.serverName ?? server.cachedName ?? server.baseUrl,
@@ -1103,27 +1130,31 @@ class _ServersScreenState extends State<ServersScreen> {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(server.baseUrl),
+            const SizedBox(height: 2),
             Text(
-              '${server.baseUrl}\n$statusLabel${server.isAuthenticated ? l10n.activeSessionTag : ""}',
+              '$statusLabel${server.isAuthenticated ? l10n.activeSessionTag : ""}',
             ),
-            if (isOnline && compat != null) ...[
-              const SizedBox(height: 6),
-              _buildVersionChip(l10n, compat),
+            if (isOnline && myCompat != null) ...[
+              const SizedBox(height: 4),
+              _buildVersionChip(l10n, myCompat),
             ],
           ],
         ),
         isThreeLine: true,
-        onTap: isOnline && status != null
-            ? () => _enterServerFlow(server, status, compat)
-            : () => _checkMyServerStatus(server),
+        onTap: isOnline
+            ? () => _enterServerFlow(server, status!, myCompat)
+            : isStarting
+                ? () => _showServerDetails(server, status, myCompat)
+                : () => _checkMyServerStatus(server),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (isOnline && status != null)
+            if (isOnline || isStarting)
               IconButton(
                 tooltip: l10n.serverInfoTooltip,
                 icon: const Icon(Icons.info_outline),
-                onPressed: () => _showServerDetails(server, status, compat),
+                onPressed: () => _showServerDetails(server, status!, myCompat),
               ),
             IconButton(
               tooltip: l10n.removeFromMyServersTooltip,
@@ -1136,184 +1167,31 @@ class _ServersScreenState extends State<ServersScreen> {
     );
   }
 
-  Widget _buildDiscoveredServerCard(
-    AppLocalizations l10n,
-    DiscoveredServerItem item,
-  ) {
-    final entry = item.entry;
-    final publicStatus = _publicStatuses[entry.id];
-    final compat = _publicCompatibilities[entry.id];
-    final description = entry.description ?? '';
-    final canConnect = !item.isChecking &&
-        item.isOnline &&
-        (compat == null || compat.isAllowed);
-    final statusText = item.isChecking
-        ? '...'
-        : item.isOnline
-            ? (item.latencyMs != null
-                ? l10n.onlineWithPing(item.latencyMs!)
-                : l10n.onlineStatus)
-            : l10n.offlineStatus;
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                if (item.isChecking)
-                  const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                else
-                  Icon(
-                    Icons.circle,
-                    size: 14,
-                    color: item.isOnline ? Colors.greenAccent : Colors.redAccent,
-                  ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    entry.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-                if (item.isOnline && compat != null) ...[
-                  _buildVersionChip(l10n, compat),
-                  const SizedBox(width: 6),
-                ],
-                if (entry.official) ...[
-                  _StatusChip(
-                    label: l10n.officialBadge,
-                    color: Colors.amber,
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                _StatusChip(
-                  label: entry.region,
-                  color: Colors.deepPurple,
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${entry.baseUrl} • $statusText',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            if (description.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(description, style: const TextStyle(fontSize: 13)),
-            ],
-            if (publicStatus != null &&
-                (publicStatus.links.homepageUrl != null ||
-                    publicStatus.links.termsOfServiceUrl != null ||
-                    publicStatus.links.codeOfConductUrl != null)) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  if (publicStatus.links.homepageUrl != null)
-                    ActionChip(
-                      avatar: const Icon(Icons.public, size: 14),
-                      label: Text(
-                        l10n.linkHomepageLabel,
-                        style: const TextStyle(fontSize: 11),
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => confirmAndLaunchExternalUrl(
-                        context,
-                        label: l10n.linkHomepageLabel,
-                        rawUrl: publicStatus.links.homepageUrl!,
-                      ),
-                    ),
-                  if (publicStatus.links.termsOfServiceUrl != null)
-                    ActionChip(
-                      avatar: const Icon(Icons.description_outlined, size: 14),
-                      label: Text(
-                        l10n.linkTermsLabel,
-                        style: const TextStyle(fontSize: 11),
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => confirmAndLaunchExternalUrl(
-                        context,
-                        label: l10n.linkTermsLabel,
-                        rawUrl: publicStatus.links.termsOfServiceUrl!,
-                      ),
-                    ),
-                  if (publicStatus.links.codeOfConductUrl != null)
-                    ActionChip(
-                      avatar: const Icon(Icons.gavel_outlined, size: 14),
-                      label: Text(
-                        l10n.linkConductLabel,
-                        style: const TextStyle(fontSize: 11),
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => confirmAndLaunchExternalUrl(
-                        context,
-                        label: l10n.linkConductLabel,
-                        rawUrl: publicStatus.links.codeOfConductUrl!,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (publicStatus != null) ...[
-                  IconButton(
-                    tooltip: l10n.serverInfoTooltip,
-                    icon: const Icon(Icons.info_outline),
-                    onPressed: () => _showServerDetails(
-                      ServerEntry(
-                        id: 'public_${entry.id}',
-                        baseUrl: _safeNormalizeUrl(entry.baseUrl),
-                        cachedName: entry.name,
-                      ),
-                      publicStatus,
-                      compat,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                OutlinedButton.icon(
-                  onPressed: item.isSavedManually
-                      ? null
-                      : () => _saveDiscoveredToMyServers(entry),
-                  icon: Icon(
-                    item.isSavedManually
-                        ? Icons.bookmark_added
-                        : Icons.bookmark_add_outlined,
-                    size: 18,
-                  ),
-                  label: Text(
-                    item.isSavedManually
-                        ? l10n.alreadySaved
-                        : l10n.saveToMyServers,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  onPressed:
-                      canConnect ? () => _connectToPublicServer(entry) : null,
-                  icon: const Icon(Icons.login, size: 18),
-                  label: Text(l10n.connectButton),
-                ),
-              ],
-            ),
-          ],
+ Widget _buildDiscoveredServerCard(
+  AppLocalizations l10n,
+  DiscoveredServerItem item,
+) {
+  final entry = item.entry;
+  final publicStatus = _publicStatuses[entry.id];
+  final compat = _publicCompatibilities[entry.id];
+  final normalizedUrl = _safeNormalizeUrl(entry.baseUrl);
+    return DiscoveredServerCard(
+      item: item,
+      publicStatus: publicStatus,
+      compatibility: compat,
+      normalizedUrl: normalizedUrl,
+      versionChip: compat != null ? _buildVersionChip(l10n, compat) : null,
+      onShowDetails: () => _showServerDetails(
+        ServerEntry(
+          id: 'public_${entry.id}',
+          baseUrl: normalizedUrl,
+          cachedName: entry.name,
         ),
+        publicStatus!,
+        compat,
       ),
+      onSaveToMyServers: () => _saveDiscoveredToMyServers(entry),
+      onConnect: () => _connectToPublicServer(entry),
     );
   }
 }
