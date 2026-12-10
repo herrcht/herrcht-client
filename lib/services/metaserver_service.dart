@@ -5,7 +5,7 @@ import '../models/directory_server.dart';
 class MetaserverService {
   static const String defaultDirectoryUrl = String.fromEnvironment(
     'METASERVER_URL',
-    defaultValue: 'https://herrcht.github.io/herrcht-metaserver/servers.json',
+    defaultValue: 'https://meta.fgd-sys.site/servers.json',
   );
 
   final http.Client _client;
