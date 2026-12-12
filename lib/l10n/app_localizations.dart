@@ -2515,6 +2515,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not change the nickname. Please try again.'**
   String get iamRenameFailedError;
+
+  /// No description provided for @nicknameInQuarantineError.
+  ///
+  /// In en, this message translates to:
+  /// **'This nickname is temporarily reserved and cannot be used yet.'**
+  String get nicknameInQuarantineError;
+
+  /// No description provided for @nicknameChangeCooldownUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your nickname again on {date}.'**
+  String nicknameChangeCooldownUntil(String date);
+
+  /// No description provided for @nicknameCooldownGenericError.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your nickname after the 7-day waiting period.'**
+  String get nicknameCooldownGenericError;
+
+  /// No description provided for @nicknameChangeFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change your nickname. Please try again.'**
+  String get nicknameChangeFailedError;
 }
 
 class _AppLocalizationsDelegate

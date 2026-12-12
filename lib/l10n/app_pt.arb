@@ -513,5 +513,16 @@
         "type": "String"
       }
     }
+  },
+  "nicknameInQuarantineError": "Este nickname está temporariamente reservado e ainda não pode ser usado.",
+  "nicknameChangeCooldownUntil": "Você poderá alterar seu nickname novamente em {date}.",
+  "nicknameCooldownGenericError": "Você poderá alterar seu nickname após o intervalo de 7 dias.",
+  "nicknameChangeFailedError": "Não foi possível alterar seu nickname. Tente novamente.",
+  "@nicknameChangeCooldownUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

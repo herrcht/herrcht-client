@@ -514,6 +514,36 @@ class _EditNicknameDialogState extends State<_EditNicknameDialog> {
     return _normalize(_controller.text) == _takenNicknameNormalized;
   }
 
+  String _formatDateTime(DateTime value) {
+    final localDate = value.toLocal();
+    final localizations = MaterialLocalizations.of(context);
+    return '${localizations.formatMediumDate(localDate)} '
+        '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(localDate))}';
+  }
+
+  DateTime? _cooldownUntilFromDetail(String detail) {
+    final match = RegExp(r'\bafter\s+(.+)$').firstMatch(detail);
+    if (match == null) return null;
+    final value = match.group(1)!.trim().replaceFirst(RegExp(r'\.$'), '');
+    return DateTime.tryParse(value);
+  }
+
+  String _localizeError(ApiProblem problem) {
+    switch (problem.code) {
+      case 'NICKNAME_IN_QUARANTINE':
+        return widget.l10n.nicknameInQuarantineError;
+      case 'NICKNAME_CHANGE_COOLDOWN':
+        final until = _cooldownUntilFromDetail(problem.detail);
+        return until == null
+            ? widget.l10n.nicknameCooldownGenericError
+            : widget.l10n.nicknameChangeCooldownUntil(_formatDateTime(until));
+      case 'VALIDATION_ERROR':
+        return widget.l10n.nicknameInvalidError;
+      default:
+        return widget.l10n.nicknameChangeFailedError;
+    }
+  }
+
   Future<void> _submit() async {
     final trimmed = _controller.text.trim();
     if (!InputValidators.isValidNickname(trimmed) ||
@@ -546,14 +576,14 @@ class _EditNicknameDialogState extends State<_EditNicknameDialog> {
       } else {
         setState(() {
           _saving = false;
-          _submitError = e.detail;
+          _submitError = _localizeError(e);
         });
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _submitError = e.toString();
+        _submitError = widget.l10n.nicknameChangeFailedError;
       });
     }
   }

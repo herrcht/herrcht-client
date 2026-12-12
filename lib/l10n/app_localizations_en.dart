@@ -1363,4 +1363,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get iamRenameFailedError =>
       'Could not change the nickname. Please try again.';
+
+  @override
+  String get nicknameInQuarantineError =>
+      'This nickname is temporarily reserved and cannot be used yet.';
+
+  @override
+  String nicknameChangeCooldownUntil(String date) {
+    return 'You can change your nickname again on $date.';
+  }
+
+  @override
+  String get nicknameCooldownGenericError =>
+      'You can change your nickname after the 7-day waiting period.';
+
+  @override
+  String get nicknameChangeFailedError =>
+      'Could not change your nickname. Please try again.';
 }

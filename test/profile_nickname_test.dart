@@ -20,13 +20,70 @@ Map<String, dynamic> _sampleProfilePayload({
   };
 }
 
-Widget _wrapWithL10n(Widget child) {
+Widget _wrapWithL10n(Widget child, {Locale locale = const Locale('en')}) {
   return MaterialApp(
-    locale: const Locale('en'),
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: child,
   );
+}
+
+Future<void> _expectLocalizedNicknameError(
+  WidgetTester tester, {
+  required ServerEntry server,
+  required String code,
+  required String detail,
+  required int status,
+  required String expectedMessage,
+  bool expectFormattedDate = false,
+}) async {
+  final mockHttp = MockClient((request) async {
+    if (request.url.path == '/api/auth/me') {
+      return http.Response(
+        jsonEncode(_sampleProfilePayload()),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    if (request.method == 'PATCH' &&
+        request.url.path == '/api/auth/me/nickname') {
+      return http.Response(
+        jsonEncode({
+          'status': status,
+          'title': 'Nickname change failed',
+          'code': code,
+          'detail': detail,
+        }),
+        status,
+        headers: {'content-type': 'application/problem+json'},
+      );
+    }
+    return http.Response('Not found', 404);
+  });
+
+  await tester.pumpWidget(
+    _wrapWithL10n(
+      ProfileScreen(
+        server: server,
+        apiClient: HerrchtApiClient(mockHttp),
+        onServerUpdated: (_) async {},
+      ),
+      locale: const Locale('pt'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byIcon(Icons.edit_outlined));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextField), 'NewCommander');
+  await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+  await tester.pumpAndSettle();
+
+  expect(find.textContaining(expectedMessage), findsOneWidget);
+  if (expectFormattedDate) {
+    expect(find.textContaining('19 de dez.'), findsOneWidget);
+    expect(find.textContaining('2026-12-19T'), findsNothing);
+  }
 }
 
 void main() {
@@ -175,5 +232,35 @@ void main() {
 
     expect(sentNickname, 'Admiral_Prime');
     expect(find.text('Admiral_Prime'), findsOneWidget);
+  });
+
+  testWidgets('localizes the nickname quarantine error for the current user', (
+    tester,
+  ) async {
+    await _expectLocalizedNicknameError(
+      tester,
+      server: server,
+      code: 'NICKNAME_IN_QUARANTINE',
+      detail: 'This nickname is currently in quarantine and cannot be used yet.',
+      status: 409,
+      expectedMessage:
+          'Este nickname está temporariamente reservado e ainda não pode ser usado.',
+    );
+  });
+
+  testWidgets(
+    'localizes cooldown and formats the server-provided next change date',
+    (tester,
+  ) async {
+    await _expectLocalizedNicknameError(
+      tester,
+      server: server,
+      code: 'NICKNAME_CHANGE_COOLDOWN',
+      detail:
+          'You can change your nickname again after 2026-12-19T10:30:00Z.',
+      status: 429,
+      expectedMessage: 'Você poderá alterar seu nickname novamente em ',
+      expectFormattedDate: true,
+    );
   });
 }
