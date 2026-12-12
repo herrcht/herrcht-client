@@ -2461,6 +2461,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get okButton;
+
+  /// No description provided for @nicknameHistoryChangedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed on: {date}'**
+  String nicknameHistoryChangedAtLabel(String date);
+
+  /// No description provided for @iamNicknameAlreadyInUseError.
+  ///
+  /// In en, this message translates to:
+  /// **'This nickname is already in use.'**
+  String get iamNicknameAlreadyInUseError;
+
+  /// No description provided for @iamNicknameInQuarantineError.
+  ///
+  /// In en, this message translates to:
+  /// **'This nickname is temporarily reserved and cannot be used yet.'**
+  String get iamNicknameInQuarantineError;
+
+  /// No description provided for @iamNicknameCooldownError.
+  ///
+  /// In en, this message translates to:
+  /// **'This nickname cannot be changed yet. Please wait before trying again.'**
+  String get iamNicknameCooldownError;
+
+  /// No description provided for @iamNicknameValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'The nickname is invalid. Check the required format and try again.'**
+  String get iamNicknameValidationError;
+
+  /// No description provided for @iamRenameFeatureDisabledError.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname changes by staff are disabled on this server.'**
+  String get iamRenameFeatureDisabledError;
+
+  /// No description provided for @iamRenamePermissionDeniedError.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to change this nickname.'**
+  String get iamRenamePermissionDeniedError;
+
+  /// No description provided for @iamRenameUserNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'This user could not be found. Refresh the list and try again.'**
+  String get iamRenameUserNotFoundError;
+
+  /// No description provided for @iamRenameFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the nickname. Please try again.'**
+  String get iamRenameFailedError;
 }
 
 class _AppLocalizationsDelegate

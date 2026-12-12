@@ -50,6 +50,13 @@ class _NicknameHistoryDialogState extends State<NicknameHistoryDialog> {
   bool _loading = true;
   String? _error;
 
+  String _formatDateTime(BuildContext context, DateTime date) {
+    final localDate = date.toLocal();
+    final localizations = MaterialLocalizations.of(context);
+    final time = TimeOfDay.fromDateTime(localDate);
+    return '${localizations.formatMediumDate(localDate)} ${localizations.formatTimeOfDay(time)}';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -101,71 +108,80 @@ class _NicknameHistoryDialogState extends State<NicknameHistoryDialog> {
 
     return AlertDialog(
       title: Text(l10n.nicknameHistoryTitle),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460, maxHeight: 420),
+      content: SizedBox(
+        width: 460,
+        height: 320,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               hasCooldown
                   ? l10n.nicknameHistoryNextChangeLabel(
-                      nextChange.toLocal().toString().substring(0, 16),
+                      _formatDateTime(context, nextChange),
                     )
                   : l10n.nicknameHistoryAvailableNowLabel,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const Divider(height: 20),
-            if (_loading)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (_error != null)
-              Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              )
-            else if (_entries.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  l10n.nicknameHistoryEmptyState,
-                  textAlign: TextAlign.center,
-                ),
-              )
-            else
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: _entries.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final entry = _entries[index];
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        '${entry.oldNickname} -> ${entry.newNickname}',
-                      ),
-                      subtitle: Text(
-                        l10n.nicknameHistoryQuarantineUntilLabel(
-                          entry.quarantineUntil.toLocal().toString().substring(
-                            0,
-                            16,
-                          ),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                  ? SingleChildScrollView(
+                      child: Text(
+                        _error!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
                         ),
                       ),
-                      trailing: entry.administrative
-                          ? Chip(
-                              label: Text(
-                                l10n.nicknameHistoryAdministrativeTag,
+                    )
+                  : _entries.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n.nicknameHistoryEmptyState,
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  : ListView.separated(
+                      itemCount: _entries.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final entry = _entries[index];
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            '${entry.oldNickname} → ${entry.newNickname}',
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.nicknameHistoryChangedAtLabel(
+                                  _formatDateTime(context, entry.changedAt),
+                                ),
                               ),
-                            )
-                          : null,
-                    );
-                  },
-                ),
-              ),
+                              Text(
+                                l10n.nicknameHistoryQuarantineUntilLabel(
+                                  _formatDateTime(
+                                    context,
+                                    entry.quarantineUntil,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          isThreeLine: true,
+                          trailing: entry.administrative
+                              ? Chip(
+                                  label: Text(
+                                    l10n.nicknameHistoryAdministrativeTag,
+                                  ),
+                                )
+                              : null,
+                        );
+                      },
+                    ),
+            ),
           ],
         ),
       ),

@@ -497,5 +497,21 @@
   "dmBodyLabel": "Mensagem",
   "staffBroadcastSendAction": "Enviar comunicado",
   "defaultRoleOption": "PLAYER (Padrão)",
-  "okButton": "OK"
+  "okButton": "OK",
+  "nicknameHistoryChangedAtLabel": "Alterado em: {date}",
+  "iamNicknameAlreadyInUseError": "Este nickname já está em uso.",
+  "iamNicknameInQuarantineError": "Este nickname está temporariamente reservado e ainda não pode ser usado.",
+  "iamNicknameCooldownError": "O nickname ainda não pode ser alterado. Aguarde antes de tentar novamente.",
+  "iamNicknameValidationError": "O nickname é inválido. Confira o formato exigido e tente novamente.",
+  "iamRenameFeatureDisabledError": "A alteração de nickname pela equipe está desativada neste servidor.",
+  "iamRenamePermissionDeniedError": "Você não tem permissão para alterar este nickname.",
+  "iamRenameUserNotFoundError": "Não foi possível encontrar este usuário. Atualize a lista e tente novamente.",
+  "iamRenameFailedError": "Não foi possível alterar o nickname. Tente novamente.",
+  "@nicknameHistoryChangedAtLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

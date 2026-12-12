@@ -1338,4 +1338,40 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get okButton => 'OK';
+
+  @override
+  String nicknameHistoryChangedAtLabel(String date) {
+    return 'Alterado em: $date';
+  }
+
+  @override
+  String get iamNicknameAlreadyInUseError => 'Este nickname já está em uso.';
+
+  @override
+  String get iamNicknameInQuarantineError =>
+      'Este nickname está temporariamente reservado e ainda não pode ser usado.';
+
+  @override
+  String get iamNicknameCooldownError =>
+      'O nickname ainda não pode ser alterado. Aguarde antes de tentar novamente.';
+
+  @override
+  String get iamNicknameValidationError =>
+      'O nickname é inválido. Confira o formato exigido e tente novamente.';
+
+  @override
+  String get iamRenameFeatureDisabledError =>
+      'A alteração de nickname pela equipe está desativada neste servidor.';
+
+  @override
+  String get iamRenamePermissionDeniedError =>
+      'Você não tem permissão para alterar este nickname.';
+
+  @override
+  String get iamRenameUserNotFoundError =>
+      'Não foi possível encontrar este usuário. Atualize a lista e tente novamente.';
+
+  @override
+  String get iamRenameFailedError =>
+      'Não foi possível alterar o nickname. Tente novamente.';
 }

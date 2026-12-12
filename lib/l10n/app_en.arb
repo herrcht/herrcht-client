@@ -767,5 +767,21 @@
     }
   },
   "defaultRoleOption": "PLAYER (Default)",
-  "okButton": "OK"
+  "okButton": "OK",
+  "nicknameHistoryChangedAtLabel": "Changed on: {date}",
+  "iamNicknameAlreadyInUseError": "This nickname is already in use.",
+  "iamNicknameInQuarantineError": "This nickname is temporarily reserved and cannot be used yet.",
+  "iamNicknameCooldownError": "This nickname cannot be changed yet. Please wait before trying again.",
+  "iamNicknameValidationError": "The nickname is invalid. Check the required format and try again.",
+  "iamRenameFeatureDisabledError": "Nickname changes by staff are disabled on this server.",
+  "iamRenamePermissionDeniedError": "You do not have permission to change this nickname.",
+  "iamRenameUserNotFoundError": "This user could not be found. Refresh the list and try again.",
+  "iamRenameFailedError": "Could not change the nickname. Please try again.",
+  "@nicknameHistoryChangedAtLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

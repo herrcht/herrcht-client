@@ -461,7 +461,15 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                         } on ApiProblem catch (e) {
                           setDialogState(() {
                             saving = false;
-                            dialogError = e.detail;
+                            dialogError = _localizedNicknameRenameError(
+                              l10n,
+                              e,
+                            );
+                          });
+                        } catch (_) {
+                          setDialogState(() {
+                            saving = false;
+                            dialogError = l10n.iamRenameFailedError;
                           });
                         }
                       }
@@ -480,6 +488,19 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
           .showSnackBar(SnackBar(content: Text(l10n.iamUserRenamedSnack)));
       await _loadUsers(page: _usersPage);
     }
+  }
+
+  String _localizedNicknameRenameError(AppLocalizations l10n, ApiProblem e) {
+    return switch (e.code) {
+      'NICKNAME_ALREADY_IN_USE' => l10n.iamNicknameAlreadyInUseError,
+      'NICKNAME_IN_QUARANTINE' => l10n.iamNicknameInQuarantineError,
+      'NICKNAME_CHANGE_COOLDOWN' => l10n.iamNicknameCooldownError,
+      'VALIDATION_ERROR' => l10n.iamNicknameValidationError,
+      'FEATURE_DISABLED' => l10n.iamRenameFeatureDisabledError,
+      'ACCESS_DENIED' => l10n.iamRenamePermissionDeniedError,
+      'USER_NOT_FOUND' => l10n.iamRenameUserNotFoundError,
+      _ => l10n.iamRenameFailedError,
+    };
   }
 
   Future<void> _showAdminResetPasswordDialog(UserProfile user) async {
