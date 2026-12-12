@@ -5,7 +5,12 @@ import '../models/server_entry.dart';
 import '../models/user_profile.dart';
 import '../services/herrcht_api_client.dart';
 import '../utils/naming_and_password_validator.dart';
+import '../widgets/nickname_history_dialog.dart';
 import '../widgets/player_avatar.dart';
+import 'iam_staff_screen.dart';
+import 'moderation_staff_screen.dart';
+import 'my_sanctions_screen.dart';
+import 'my_sessions_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final ServerEntry server;
@@ -132,6 +137,101 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  void _openNicknameHistory() {
+    final profile = _profile;
+    final token = widget.server.authToken;
+    if (profile == null || token == null || token.isEmpty) return;
+
+    NicknameHistoryDialog.show(
+      context,
+      apiClient: _api,
+      baseUrl: widget.server.baseUrl,
+      authToken: token,
+      nextNicknameChangeAt: profile.nextNicknameChangeAt,
+    );
+  }
+
+  void _openMySanctions() {
+    final profile = _profile;
+    final token = widget.server.authToken;
+    if (profile == null || token == null || token.isEmpty) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MySanctionsScreen(
+          apiClient: _api,
+          baseUrl: widget.server.baseUrl,
+          authToken: token,
+          currentUserId: profile.id,
+        ),
+      ),
+    );
+  }
+
+  void _openMySessions() {
+    final token = widget.server.authToken;
+    if (token == null || token.isEmpty) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MySessionsScreen(
+          apiClient: _api,
+          baseUrl: widget.server.baseUrl,
+          authToken: token,
+          onCurrentSessionRevoked: _logout,
+        ),
+      ),
+    );
+  }
+
+  void _openStaffModeration() {
+    final profile = _profile;
+    final token = widget.server.authToken;
+    if (profile == null ||
+        token == null ||
+        token.isEmpty ||
+        !profile.hasAnyModerationAccess) {
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ModerationStaffScreen(
+          apiClient: _api,
+          baseUrl: widget.server.baseUrl,
+          authToken: token,
+          currentUser: profile,
+        ),
+      ),
+    );
+  }
+
+  void _openIamStaff() {
+    final profile = _profile;
+    final token = widget.server.authToken;
+    if (profile == null ||
+        token == null ||
+        token.isEmpty ||
+        !profile.hasAnyIamStaffAccess) {
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => IamStaffScreen(
+          apiClient: _api,
+          baseUrl: widget.server.baseUrl,
+          authToken: token,
+          currentUser: profile,
+        ),
+      ),
+    );
+  }
+
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
     final token = widget.server.authToken;
@@ -141,9 +241,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           baseUrl: widget.server.baseUrl,
           authToken: token,
         );
-      } catch (_) {
-        // Mesmo que o servidor esteja inacessível, revogamos localmente
-      }
+      } catch (_) {}
     }
 
     await widget.onServerUpdated(widget.server.copyWith(clearAuthToken: true));
@@ -187,8 +285,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.lock_clock_outlined,
-                                  size: 48, color: Colors.amber),
+                              const Icon(
+                                Icons.lock_clock_outlined,
+                                size: 48,
+                                color: Colors.amber,
+                              ),
                               const SizedBox(height: 12),
                               Text(
                                 _error!,
@@ -284,19 +385,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 label: l10n.accountIdLabel,
                                 value: _profile!.id,
                               ),
+                              if (_profile!.role != 'PLAYER')
+                                _ProfileField(
+                                  label: l10n.profileRoleLabel,
+                                  value: _profile!.role,
+                                ),
                               _ProfileField(
                                 label: l10n.instanceLabel,
                                 value: widget.server.baseUrl,
                               ),
                               _ProfileField(
                                 label: l10n.createdAtLabel,
-                                value: _profile!.createdAt
-                                    .toLocal()
-                                    .toString()
-                                    .split('.')
-                                    .first,
+                                value: _profile!.createdAt != null
+                                    ? _profile!.createdAt!
+                                        .toLocal()
+                                        .toString()
+                                        .split('.')
+                                        .first
+                                    : '-',
                               ),
-                              const SizedBox(height: 24),
+                              const Divider(height: 28),
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.history),
+                                title: Text(l10n.profileNicknameHistoryButton),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: _openNicknameHistory,
+                              ),
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.devices_outlined),
+                                title: Text(l10n.profileSessionsButton),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: _openMySessions,
+                              ),
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.gavel_outlined),
+                                title: Text(l10n.profileMySanctionsButton),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: _openMySanctions,
+                              ),
+                              if (_profile!.hasAnyModerationAccess)
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: const Icon(Icons.shield_outlined),
+                                  title: Text(
+                                    l10n.profileStaffModerationButton,
+                                  ),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: _openStaffModeration,
+                                ),
+                              if (_profile!.hasAnyIamStaffAccess)
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: const Icon(
+                                    Icons.admin_panel_settings_outlined,
+                                  ),
+                                  title: Text(l10n.profileIamStaffButton),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: _openIamStaff,
+                                ),
+                              const SizedBox(height: 20),
                               SizedBox(
                                 width: double.infinity,
                                 child: OutlinedButton.icon(
@@ -306,7 +456,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           width: 16,
                                           height: 16,
                                           child: CircularProgressIndicator(
-                                              strokeWidth: 2),
+                                            strokeWidth: 2,
+                                          ),
                                         )
                                       : const Icon(Icons.logout),
                                   label: Text(l10n.endSessionButton),
@@ -371,7 +522,6 @@ class _EditNicknameDialogState extends State<_EditNicknameDialog> {
       return;
     }
 
-    // Se o nickname não mudou, fecha imediatamente sem chamar a API
     if (trimmed == widget.currentNickname) {
       Navigator.of(context).pop();
       return;

@@ -1099,6 +1099,1368 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap card for details & next 20 levels'**
   String get buildingTapHint;
+
+  /// No description provided for @chatScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Communications — Chat'**
+  String get chatScreenTitle;
+
+  /// No description provided for @chatStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get chatStatusConnected;
+
+  /// No description provided for @chatStatusConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get chatStatusConnecting;
+
+  /// No description provided for @chatStatusReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting...'**
+  String get chatStatusReconnecting;
+
+  /// No description provided for @chatStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection error'**
+  String get chatStatusError;
+
+  /// No description provided for @chatStatusDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get chatStatusDisconnected;
+
+  /// No description provided for @chatEmptyChannelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages in this channel yet.\nMessages are ephemeral in real time.'**
+  String get chatEmptyChannelHint;
+
+  /// No description provided for @chatMessageInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your message in the channel...'**
+  String get chatMessageInputHint;
+
+  /// No description provided for @chatSendTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSendTooltip;
+
+  /// No description provided for @chatPlayerActionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Player options'**
+  String get chatPlayerActionsTooltip;
+
+  /// No description provided for @chatActionSendDirectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send direct message'**
+  String get chatActionSendDirectMessage;
+
+  /// No description provided for @chatActionReportPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Report player'**
+  String get chatActionReportPlayer;
+
+  /// No description provided for @chatCloseErrorBannerButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get chatCloseErrorBannerButton;
+
+  /// No description provided for @reportDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report {nickname}'**
+  String reportDialogTitle(String nickname);
+
+  /// No description provided for @reportCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get reportCategoryLabel;
+
+  /// No description provided for @reportCategoryHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment / Abuse'**
+  String get reportCategoryHarassment;
+
+  /// No description provided for @reportCategorySpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam / Flood'**
+  String get reportCategorySpam;
+
+  /// No description provided for @reportCategoryImpersonation.
+  ///
+  /// In en, this message translates to:
+  /// **'Impersonation'**
+  String get reportCategoryImpersonation;
+
+  /// No description provided for @reportCategoryCheating.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheating / Exploit'**
+  String get reportCategoryCheating;
+
+  /// No description provided for @reportCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reason'**
+  String get reportCategoryOther;
+
+  /// No description provided for @reportDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident description'**
+  String get reportDescriptionLabel;
+
+  /// No description provided for @reportDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain what happened for moderation review...'**
+  String get reportDescriptionHint;
+
+  /// No description provided for @reportDescriptionMinLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please describe the incident with at least 10 characters.'**
+  String get reportDescriptionMinLengthError;
+
+  /// No description provided for @reportCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get reportCancelButton;
+
+  /// No description provided for @reportSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get reportSubmitButton;
+
+  /// No description provided for @reportSubmittedSnackBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Report against {nickname} submitted.'**
+  String reportSubmittedSnackBar(String nickname);
+
+  /// No description provided for @inboxScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Communications — Inbox'**
+  String get inboxScreenTitle;
+
+  /// No description provided for @inboxNewDirectMessageTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'New direct message'**
+  String get inboxNewDirectMessageTooltip;
+
+  /// No description provided for @inboxTabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get inboxTabAll;
+
+  /// No description provided for @inboxTabDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get inboxTabDirect;
+
+  /// No description provided for @inboxTabSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get inboxTabSystem;
+
+  /// No description provided for @inboxTabArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get inboxTabArchived;
+
+  /// No description provided for @inboxEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations in this view.'**
+  String get inboxEmptyState;
+
+  /// No description provided for @inboxRetryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get inboxRetryButton;
+
+  /// No description provided for @inboxArchiveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive conversation'**
+  String get inboxArchiveTooltip;
+
+  /// No description provided for @inboxUnarchiveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from archive'**
+  String get inboxUnarchiveTooltip;
+
+  /// No description provided for @inboxThreadArchivedSnackBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation archived.'**
+  String get inboxThreadArchivedSnackBar;
+
+  /// No description provided for @inboxThreadUnarchivedSnackBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation restored.'**
+  String get inboxThreadUnarchivedSnackBar;
+
+  /// No description provided for @inboxChannelSystemTag.
+  ///
+  /// In en, this message translates to:
+  /// **'SYSTEM'**
+  String get inboxChannelSystemTag;
+
+  /// No description provided for @inboxChannelAppealTag.
+  ///
+  /// In en, this message translates to:
+  /// **'APPEAL'**
+  String get inboxChannelAppealTag;
+
+  /// No description provided for @inboxChannelDirectTag.
+  ///
+  /// In en, this message translates to:
+  /// **'DIRECT'**
+  String get inboxChannelDirectTag;
+
+  /// No description provided for @inboxThreadClosedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'CLOSED'**
+  String get inboxThreadClosedBadge;
+
+  /// No description provided for @newDmDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Direct Message'**
+  String get newDmDialogTitle;
+
+  /// No description provided for @newDmRecipientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient nickname'**
+  String get newDmRecipientLabel;
+
+  /// No description provided for @newDmRecipientHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact player nickname'**
+  String get newDmRecipientHint;
+
+  /// No description provided for @newDmSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get newDmSubjectLabel;
+
+  /// No description provided for @newDmSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation topic'**
+  String get newDmSubjectHint;
+
+  /// No description provided for @newDmBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get newDmBodyLabel;
+
+  /// No description provided for @newDmBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your message...'**
+  String get newDmBodyHint;
+
+  /// No description provided for @newDmValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in recipient, subject (min. 3 chars) and message.'**
+  String get newDmValidationError;
+
+  /// No description provided for @newDmSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get newDmSendButton;
+
+  /// No description provided for @threadDetailReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply...'**
+  String get threadDetailReplyHint;
+
+  /// No description provided for @threadDetailClosedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is closed and no longer accepts replies.'**
+  String get threadDetailClosedNotice;
+
+  /// No description provided for @threadDetailEmptyMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages in this thread.'**
+  String get threadDetailEmptyMessages;
+
+  /// No description provided for @threadDetailReportSenderTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sender'**
+  String get threadDetailReportSenderTooltip;
+
+  /// No description provided for @mySanctionsScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Sanctions'**
+  String get mySanctionsScreenTitle;
+
+  /// No description provided for @mySanctionsEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No sanctions recorded on your account.'**
+  String get mySanctionsEmptyState;
+
+  /// No description provided for @mySanctionsOpenAppealButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open appeal thread'**
+  String get mySanctionsOpenAppealButton;
+
+  /// No description provided for @mySanctionsExpiresAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires at: {date}'**
+  String mySanctionsExpiresAtLabel(String date);
+
+  /// No description provided for @mySanctionsRevokedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked at {date}: {reason}'**
+  String mySanctionsRevokedLabel(String date, String reason);
+
+  /// No description provided for @sanctionTypeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get sanctionTypeWarning;
+
+  /// No description provided for @sanctionTypeChatMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat Mute'**
+  String get sanctionTypeChatMute;
+
+  /// No description provided for @sanctionTypeTemporaryBan.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary Suspension'**
+  String get sanctionTypeTemporaryBan;
+
+  /// No description provided for @sanctionTypePermanentBan.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent Ban'**
+  String get sanctionTypePermanentBan;
+
+  /// No description provided for @sanctionStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE'**
+  String get sanctionStatusActive;
+
+  /// No description provided for @sanctionStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRED'**
+  String get sanctionStatusExpired;
+
+  /// No description provided for @sanctionStatusRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'REVOKED'**
+  String get sanctionStatusRevoked;
+
+  /// No description provided for @nicknameHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname History'**
+  String get nicknameHistoryTitle;
+
+  /// No description provided for @nicknameHistoryNextChangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next nickname change available at: {date}'**
+  String nicknameHistoryNextChangeLabel(String date);
+
+  /// No description provided for @nicknameHistoryAvailableNowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname change is available now.'**
+  String get nicknameHistoryAvailableNowLabel;
+
+  /// No description provided for @nicknameHistoryEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No previous nickname changes recorded.'**
+  String get nicknameHistoryEmptyState;
+
+  /// No description provided for @nicknameHistoryQuarantineUntilLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved until: {date}'**
+  String nicknameHistoryQuarantineUntilLabel(String date);
+
+  /// No description provided for @nicknameHistoryAdministrativeTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrative'**
+  String get nicknameHistoryAdministrativeTag;
+
+  /// No description provided for @closeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeButton;
+
+  /// No description provided for @staffModerationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Moderation'**
+  String get staffModerationTitle;
+
+  /// No description provided for @staffTabReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get staffTabReports;
+
+  /// No description provided for @staffTabSanctions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanctions'**
+  String get staffTabSanctions;
+
+  /// No description provided for @staffTabBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast'**
+  String get staffTabBroadcast;
+
+  /// No description provided for @staffReportsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get staffReportsFilterAll;
+
+  /// No description provided for @staffReportsFilterOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get staffReportsFilterOpen;
+
+  /// No description provided for @staffReportsFilterUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Review'**
+  String get staffReportsFilterUnderReview;
+
+  /// No description provided for @staffReportsFilterResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get staffReportsFilterResolved;
+
+  /// No description provided for @staffReportsFilterDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get staffReportsFilterDismissed;
+
+  /// No description provided for @staffReportsEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No reports found for this filter.'**
+  String get staffReportsEmptyState;
+
+  /// No description provided for @staffReportSummaryLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporter: {reporter} • Target: {target}'**
+  String staffReportSummaryLine(String reporter, String target);
+
+  /// No description provided for @staffReviewReportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get staffReviewReportButton;
+
+  /// No description provided for @staffReviewDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Report'**
+  String get staffReviewDialogTitle;
+
+  /// No description provided for @staffReviewStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New status'**
+  String get staffReviewStatusLabel;
+
+  /// No description provided for @staffReviewResolutionNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution note'**
+  String get staffReviewResolutionNoteLabel;
+
+  /// No description provided for @staffReviewResolutionNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain the moderation decision...'**
+  String get staffReviewResolutionNoteHint;
+
+  /// No description provided for @staffReviewSanctionIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Resulting sanction ID (optional)'**
+  String get staffReviewSanctionIdLabel;
+
+  /// No description provided for @staffReviewValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide a resolution note (min. 5 characters).'**
+  String get staffReviewValidationError;
+
+  /// No description provided for @staffReviewSavedSnackBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Report updated.'**
+  String get staffReviewSavedSnackBar;
+
+  /// No description provided for @staffSanctionsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get staffSanctionsFilterAll;
+
+  /// No description provided for @staffSanctionsFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get staffSanctionsFilterActive;
+
+  /// No description provided for @staffSanctionsFilterExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get staffSanctionsFilterExpired;
+
+  /// No description provided for @staffSanctionsFilterRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get staffSanctionsFilterRevoked;
+
+  /// No description provided for @staffSanctionsEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No sanctions found for this filter.'**
+  String get staffSanctionsEmptyState;
+
+  /// No description provided for @staffIssueSanctionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue Sanction'**
+  String get staffIssueSanctionButton;
+
+  /// No description provided for @staffIssueSanctionDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue Moderation Sanction'**
+  String get staffIssueSanctionDialogTitle;
+
+  /// No description provided for @staffSanctionTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target player nickname'**
+  String get staffSanctionTargetLabel;
+
+  /// No description provided for @staffSanctionTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanction type'**
+  String get staffSanctionTypeLabel;
+
+  /// No description provided for @staffSanctionDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration in minutes'**
+  String get staffSanctionDurationLabel;
+
+  /// No description provided for @staffSanctionDurationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Required for mute or temporary ban'**
+  String get staffSanctionDurationHint;
+
+  /// No description provided for @staffSanctionReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Public reason (shown to player)'**
+  String get staffSanctionReasonLabel;
+
+  /// No description provided for @staffSanctionInternalNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal staff note (optional)'**
+  String get staffSanctionInternalNoteLabel;
+
+  /// No description provided for @staffSanctionReportIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Related report ID (optional)'**
+  String get staffSanctionReportIdLabel;
+
+  /// No description provided for @staffSanctionValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in target nickname, reason (min. 5 chars) and duration when required.'**
+  String get staffSanctionValidationError;
+
+  /// No description provided for @staffSanctionIssuedSnackBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanction applied to {nickname}.'**
+  String staffSanctionIssuedSnackBar(String nickname);
+
+  /// No description provided for @staffRevokeSanctionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get staffRevokeSanctionButton;
+
+  /// No description provided for @staffRevokeDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke Active Sanction'**
+  String get staffRevokeDialogTitle;
+
+  /// No description provided for @staffRevokeReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Revocation reason'**
+  String get staffRevokeReasonLabel;
+
+  /// No description provided for @staffRevokeValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide a revocation reason (min. 5 characters).'**
+  String get staffRevokeValidationError;
+
+  /// No description provided for @staffRevokeSuccessSnackBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanction revoked.'**
+  String get staffRevokeSuccessSnackBar;
+
+  /// No description provided for @staffSanctionTargetLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {target} • Issued by: {issuer}'**
+  String staffSanctionTargetLine(String target, String issuer);
+
+  /// No description provided for @staffBroadcastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Official System Broadcast'**
+  String get staffBroadcastTitle;
+
+  /// No description provided for @staffBroadcastSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send an official notice to player inboxes.'**
+  String get staffBroadcastSubtitle;
+
+  /// No description provided for @staffBroadcastTargetRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target role code (blank = all non-staff players)'**
+  String get staffBroadcastTargetRoleLabel;
+
+  /// No description provided for @staffBroadcastTargetRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, PLAYER'**
+  String get staffBroadcastTargetRoleHint;
+
+  /// No description provided for @staffBroadcastSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast subject'**
+  String get staffBroadcastSubjectLabel;
+
+  /// No description provided for @staffBroadcastBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast message'**
+  String get staffBroadcastBodyLabel;
+
+  /// No description provided for @staffBroadcastValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject (min. 3 chars) and message are required.'**
+  String get staffBroadcastValidationError;
+
+  /// No description provided for @staffBroadcastSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send broadcast'**
+  String get staffBroadcastSendButton;
+
+  /// No description provided for @staffBroadcastSuccessSnackBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast delivered to {count} recipients.'**
+  String staffBroadcastSuccessSnackBar(int count);
+
+  /// No description provided for @colonyChatTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time chat'**
+  String get colonyChatTooltip;
+
+  /// No description provided for @colonyInboxTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox & Direct Messages'**
+  String get colonyInboxTooltip;
+
+  /// No description provided for @colonyStaffModerationTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Moderation'**
+  String get colonyStaffModerationTooltip;
+
+  /// No description provided for @profileRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get profileRoleLabel;
+
+  /// No description provided for @profileNicknameHistoryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname history'**
+  String get profileNicknameHistoryButton;
+
+  /// No description provided for @profileMySanctionsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Account sanctions'**
+  String get profileMySanctionsButton;
+
+  /// No description provided for @profileStaffModerationButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff moderation panel'**
+  String get profileStaffModerationButton;
+
+  /// No description provided for @profileSessionsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Active sessions'**
+  String get profileSessionsButton;
+
+  /// No description provided for @profileIamStaffButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Users & Roles (IAM)'**
+  String get profileIamStaffButton;
+
+  /// No description provided for @sessionsScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Sessions'**
+  String get sessionsScreenTitle;
+
+  /// No description provided for @sessionsRevokeOthersButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out all other sessions'**
+  String get sessionsRevokeOthersButton;
+
+  /// No description provided for @sessionsRevokeOthersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out other sessions?'**
+  String get sessionsRevokeOthersTitle;
+
+  /// No description provided for @sessionsRevokeOthersConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'All other active sessions on your account will be immediately terminated.'**
+  String get sessionsRevokeOthersConfirm;
+
+  /// No description provided for @sessionsRevokeOthersAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out others'**
+  String get sessionsRevokeOthersAction;
+
+  /// No description provided for @sessionsRevokedOthersSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} other session(s) terminated.'**
+  String sessionsRevokedOthersSnack(int count);
+
+  /// No description provided for @sessionsRevokeSingleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminate session?'**
+  String get sessionsRevokeSingleTitle;
+
+  /// No description provided for @sessionsRevokeCurrentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your current session. Terminating it will sign you out immediately.'**
+  String get sessionsRevokeCurrentConfirm;
+
+  /// No description provided for @sessionsRevokeOtherConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This session will be immediately disconnected.'**
+  String get sessionsRevokeOtherConfirm;
+
+  /// No description provided for @sessionsRevokeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminate'**
+  String get sessionsRevokeAction;
+
+  /// No description provided for @sessionsRevokedSingleSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Session terminated.'**
+  String get sessionsRevokedSingleSnack;
+
+  /// No description provided for @sessionsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No active sessions found.'**
+  String get sessionsEmptyMessage;
+
+  /// No description provided for @sessionsCurrentBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get sessionsCurrentBadge;
+
+  /// No description provided for @sessionsCreatedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get sessionsCreatedLabel;
+
+  /// No description provided for @sessionsLastAccessLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last active'**
+  String get sessionsLastAccessLabel;
+
+  /// No description provided for @sessionsExpiresLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get sessionsExpiresLabel;
+
+  /// No description provided for @iamScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Users & Roles (IAM)'**
+  String get iamScreenTitle;
+
+  /// No description provided for @iamNoAccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have IAM permissions.'**
+  String get iamNoAccessMessage;
+
+  /// No description provided for @iamUsersTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get iamUsersTabLabel;
+
+  /// No description provided for @iamRolesTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get iamRolesTabLabel;
+
+  /// No description provided for @iamSearchUsersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by nickname or email...'**
+  String get iamSearchUsersHint;
+
+  /// No description provided for @iamSearchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get iamSearchAction;
+
+  /// No description provided for @iamCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get iamCreateAction;
+
+  /// No description provided for @iamEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get iamEditAction;
+
+  /// No description provided for @iamDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get iamDeleteAction;
+
+  /// No description provided for @iamCreateUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create User'**
+  String get iamCreateUserTitle;
+
+  /// No description provided for @iamUserCreatedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'User created successfully.'**
+  String get iamUserCreatedSnack;
+
+  /// No description provided for @iamAssignRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign role to {nickname}'**
+  String iamAssignRoleTitle(String nickname);
+
+  /// No description provided for @iamRoleAssignedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Role updated.'**
+  String get iamRoleAssignedSnack;
+
+  /// No description provided for @iamAdminRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {nickname}'**
+  String iamAdminRenameTitle(String nickname);
+
+  /// No description provided for @iamUserRenamedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname updated.'**
+  String get iamUserRenamedSnack;
+
+  /// No description provided for @iamResetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password for {nickname}'**
+  String iamResetPasswordTitle(String nickname);
+
+  /// No description provided for @iamNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get iamNewPasswordLabel;
+
+  /// No description provided for @iamPasswordResetSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset and active sessions revoked.'**
+  String get iamPasswordResetSnack;
+
+  /// No description provided for @iamUserSessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions: {nickname}'**
+  String iamUserSessionsTitle(String nickname);
+
+  /// No description provided for @iamRevokeAllUserSessionsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke all sessions'**
+  String get iamRevokeAllUserSessionsAction;
+
+  /// No description provided for @iamDeleteUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete user {nickname}?'**
+  String iamDeleteUserTitle(String nickname);
+
+  /// No description provided for @iamDeleteUserConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This action permanently removes the user account and terminates all active sessions.'**
+  String get iamDeleteUserConfirm;
+
+  /// No description provided for @iamUserDeletedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'User deleted.'**
+  String get iamUserDeletedSnack;
+
+  /// No description provided for @iamMenuAssignRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign role'**
+  String get iamMenuAssignRole;
+
+  /// No description provided for @iamMenuRenameUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Change nickname'**
+  String get iamMenuRenameUser;
+
+  /// No description provided for @iamMenuResetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get iamMenuResetPassword;
+
+  /// No description provided for @iamMenuViewSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Active sessions'**
+  String get iamMenuViewSessions;
+
+  /// No description provided for @iamMenuDeleteUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get iamMenuDeleteUser;
+
+  /// No description provided for @iamCreateRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Role'**
+  String get iamCreateRoleTitle;
+
+  /// No description provided for @iamEditRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Role ({code})'**
+  String iamEditRoleTitle(String code);
+
+  /// No description provided for @iamRoleCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role code'**
+  String get iamRoleCodeLabel;
+
+  /// No description provided for @iamRoleCodeInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be 3-50 chars, start with a letter, and use only letters, numbers, or _.'**
+  String get iamRoleCodeInvalidError;
+
+  /// No description provided for @iamRoleNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get iamRoleNameLabel;
+
+  /// No description provided for @iamRoleDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get iamRoleDescriptionLabel;
+
+  /// No description provided for @iamRolePriorityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get iamRolePriorityLabel;
+
+  /// No description provided for @iamRolePermissionsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Granular permissions'**
+  String get iamRolePermissionsSection;
+
+  /// No description provided for @iamRoleSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Role saved.'**
+  String get iamRoleSavedSnack;
+
+  /// No description provided for @iamSystemRoleBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get iamSystemRoleBadge;
+
+  /// No description provided for @iamDeleteRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete role {code}?'**
+  String iamDeleteRoleTitle(String code);
+
+  /// No description provided for @iamDeleteRoleConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this custom role?'**
+  String get iamDeleteRoleConfirm;
+
+  /// No description provided for @iamRoleDeletedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Role deleted.'**
+  String get iamRoleDeletedSnack;
+
+  /// No description provided for @emailInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get emailInvalidError;
+
+  /// No description provided for @passwordInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a password that meets the security requirements.'**
+  String get passwordInvalidError;
+
+  /// No description provided for @staffReviewReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review report about {nickname}'**
+  String staffReviewReportTitle(String nickname);
+
+  /// No description provided for @staffReportNextStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New status'**
+  String get staffReportNextStatusLabel;
+
+  /// No description provided for @staffResolutionNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution note'**
+  String get staffResolutionNoteLabel;
+
+  /// No description provided for @staffResultingSanctionIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Resulting sanction ID (optional)'**
+  String get staffResultingSanctionIdLabel;
+
+  /// No description provided for @staffReportReviewedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Report updated.'**
+  String get staffReportReviewedSnack;
+
+  /// No description provided for @staffIssueSanctionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue moderation sanction'**
+  String get staffIssueSanctionTitle;
+
+  /// No description provided for @staffTargetNicknameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target player nickname'**
+  String get staffTargetNicknameLabel;
+
+  /// No description provided for @staffSanctionDurationMinutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration in minutes'**
+  String get staffSanctionDurationMinutesLabel;
+
+  /// No description provided for @staffInternalNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal staff note (optional)'**
+  String get staffInternalNoteLabel;
+
+  /// No description provided for @staffRelatedReportIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Related report ID (optional)'**
+  String get staffRelatedReportIdLabel;
+
+  /// No description provided for @staffIssueSanctionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue sanction'**
+  String get staffIssueSanctionAction;
+
+  /// No description provided for @staffSanctionIssuedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanction applied.'**
+  String get staffSanctionIssuedSnack;
+
+  /// No description provided for @staffRevokeSanctionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke sanction for {nickname}'**
+  String staffRevokeSanctionTitle(String nickname);
+
+  /// No description provided for @staffRevokeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get staffRevokeAction;
+
+  /// No description provided for @staffSanctionRevokedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanction revoked.'**
+  String get staffSanctionRevokedSnack;
+
+  /// No description provided for @staffBroadcastSentSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast delivered to {count} recipients.'**
+  String staffBroadcastSentSnack(int count);
+
+  /// No description provided for @reportStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get reportStatusOpen;
+
+  /// No description provided for @reportStatusUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get reportStatusUnderReview;
+
+  /// No description provided for @reportStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get reportStatusResolved;
+
+  /// No description provided for @reportStatusDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get reportStatusDismissed;
+
+  /// No description provided for @staffReportsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get staffReportsTab;
+
+  /// No description provided for @staffSanctionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanctions'**
+  String get staffSanctionsTab;
+
+  /// No description provided for @staffBroadcastTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast'**
+  String get staffBroadcastTab;
+
+  /// No description provided for @staffNoPermissionsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to view this panel.'**
+  String get staffNoPermissionsMessage;
+
+  /// No description provided for @staffFilterStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by status'**
+  String get staffFilterStatusLabel;
+
+  /// No description provided for @staffFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get staffFilterAll;
+
+  /// No description provided for @staffNoReportsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No reports found for this filter.'**
+  String get staffNoReportsMessage;
+
+  /// No description provided for @staffNoSanctionsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No sanctions found for this filter.'**
+  String get staffNoSanctionsMessage;
+
+  /// No description provided for @staffReportedByLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by {reporter} • Target: {target}'**
+  String staffReportedByLine(String reporter, String target);
+
+  /// No description provided for @staffReviewReportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get staffReviewReportAction;
+
+  /// No description provided for @dmSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get dmSubjectLabel;
+
+  /// No description provided for @dmBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get dmBodyLabel;
+
+  /// No description provided for @staffBroadcastSendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send broadcast'**
+  String get staffBroadcastSendAction;
+
+  /// No description provided for @defaultRoleOption.
+  ///
+  /// In en, this message translates to:
+  /// **'PLAYER (Default)'**
+  String get defaultRoleOption;
+
+  /// No description provided for @okButton.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get okButton;
 }
 
 class _AppLocalizationsDelegate

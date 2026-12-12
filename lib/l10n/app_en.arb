@@ -1,14 +1,12 @@
 {
   "@@locale": "en",
   "languageNativeName": "English",
-
   "@_SECTION_COMMON": "=== Common Actions & Shared Labels ===",
   "connectButton": "Connect",
   "cancelButton": "Cancel",
   "addButton": "Add",
   "retryButton": "Try Again",
   "officialBadge": "OFFICIAL",
-
   "@_SECTION_SETTINGS": "=== Settings & Language ===",
   "settingsTitle": "Settings",
   "settingsTooltip": "Settings",
@@ -16,7 +14,6 @@
   "languageSectionSubtitle": "Choose the interface language or follow your system language (automatically falls back to English if unsupported).",
   "languageSystemDefault": "System language",
   "languageSystemDefaultSubtitle": "Automatic fallback: English",
-
   "@_SECTION_SERVERS": "=== Servers Directory & Instance List ===",
   "serversScreenTitle": "Herrcht — Instances",
   "myServersSection": "My Servers ({count})",
@@ -107,7 +104,6 @@
       }
     }
   },
-
   "@_SECTION_ADD_SERVER_AND_VERSION": "=== Manual Server Dialog & Version Compatibility ===",
   "addServerDialogTitle": "Add Server Manually",
   "addServerTrustWarning": "Only add servers you trust. Your account credentials and game data are stored directly on the chosen instance.",
@@ -159,7 +155,6 @@
       }
     }
   },
-
   "@_SECTION_SERVER_DOCS_AND_LINKS": "=== Server Info, Markdown Docs & External Links ===",
   "serverInfoTooltip": "Server Info & Rules",
   "docWelcomeTitle": "Welcome",
@@ -193,7 +188,6 @@
       }
     }
   },
-
   "@_SECTION_AUTH": "=== Authentication, Registration & Password Validation ===",
   "loginOrRegisterButton": "Sign In / Register",
   "signInTabLabel": "Sign In",
@@ -220,7 +214,6 @@
   "passwordReqNumber": "0-9",
   "passwordReqSymbol": "#@!",
   "createAccountButton": "Create Account",
-
   "@_SECTION_PROFILE_AND_SESSION": "=== Player Profile & Session Management ===",
   "editNicknameTooltip": "Edit nickname",
   "editNicknameDialogTitle": "Change Nickname",
@@ -251,7 +244,6 @@
       }
     }
   },
-
   "@_SECTION_COLONY_AND_RESOURCES": "=== Colony Overview & Planetary Resources ===",
   "colonyRenameTooltip": "Rename colony",
   "colonyRenameDialogTitle": "Rename Colony",
@@ -314,7 +306,6 @@
   "resourceWater": "Water",
   "resourceConstructionMaterials": "Materials",
   "resourceMinerals": "Minerals",
-
   "@_SECTION_BUILDINGS": "=== Buildings Catalog & 20-Level Projection ===",
   "buildingAdministrativeCenter": "Administrative Center",
   "buildingAdministrativeCenterDesc": "Governs colony administration and reduces corruption.",
@@ -377,5 +368,404 @@
       }
     }
   },
-  "buildingTapHint": "Tap card for details & next 20 levels"
+  "buildingTapHint": "Tap card for details & next 20 levels",
+  "@_SECTION_CHAT_AND_REPORTING": "=== Real-Time Chat & Player Reporting ===",
+  "chatScreenTitle": "Communications — Chat",
+  "chatStatusConnected": "Connected",
+  "chatStatusConnecting": "Connecting...",
+  "chatStatusReconnecting": "Reconnecting...",
+  "chatStatusError": "Connection error",
+  "chatStatusDisconnected": "Disconnected",
+  "chatEmptyChannelHint": "No messages in this channel yet.\nMessages are ephemeral in real time.",
+  "chatMessageInputHint": "Type your message in the channel...",
+  "chatSendTooltip": "Send",
+  "chatPlayerActionsTooltip": "Player options",
+  "chatActionSendDirectMessage": "Send direct message",
+  "chatActionReportPlayer": "Report player",
+  "chatCloseErrorBannerButton": "Dismiss",
+  "reportDialogTitle": "Report {nickname}",
+  "@reportDialogTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "reportCategoryLabel": "Category",
+  "reportCategoryHarassment": "Harassment / Abuse",
+  "reportCategorySpam": "Spam / Flood",
+  "reportCategoryImpersonation": "Impersonation",
+  "reportCategoryCheating": "Cheating / Exploit",
+  "reportCategoryOther": "Other reason",
+  "reportDescriptionLabel": "Incident description",
+  "reportDescriptionHint": "Explain what happened for moderation review...",
+  "reportDescriptionMinLengthError": "Please describe the incident with at least 10 characters.",
+  "reportCancelButton": "Cancel",
+  "reportSubmitButton": "Submit report",
+  "reportSubmittedSnackBar": "Report against {nickname} submitted.",
+  "@reportSubmittedSnackBar": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "@_SECTION_INBOX_AND_MESSAGING": "=== Inbox, Direct Messages & System Threads ===",
+  "inboxScreenTitle": "Communications — Inbox",
+  "inboxNewDirectMessageTooltip": "New direct message",
+  "inboxTabAll": "All",
+  "inboxTabDirect": "Direct",
+  "inboxTabSystem": "System",
+  "inboxTabArchived": "Archived",
+  "inboxEmptyState": "No conversations in this view.",
+  "inboxRetryButton": "Retry",
+  "inboxArchiveTooltip": "Archive conversation",
+  "inboxUnarchiveTooltip": "Restore from archive",
+  "inboxThreadArchivedSnackBar": "Conversation archived.",
+  "inboxThreadUnarchivedSnackBar": "Conversation restored.",
+  "inboxChannelSystemTag": "SYSTEM",
+  "inboxChannelAppealTag": "APPEAL",
+  "inboxChannelDirectTag": "DIRECT",
+  "inboxThreadClosedBadge": "CLOSED",
+  "newDmDialogTitle": "New Direct Message",
+  "newDmRecipientLabel": "Recipient nickname",
+  "newDmRecipientHint": "Exact player nickname",
+  "newDmSubjectLabel": "Subject",
+  "newDmSubjectHint": "Conversation topic",
+  "newDmBodyLabel": "Message",
+  "newDmBodyHint": "Write your message...",
+  "newDmValidationError": "Fill in recipient, subject (min. 3 chars) and message.",
+  "newDmSendButton": "Send message",
+  "threadDetailReplyHint": "Write a reply...",
+  "threadDetailClosedNotice": "This conversation is closed and no longer accepts replies.",
+  "threadDetailEmptyMessages": "No messages in this thread.",
+  "threadDetailReportSenderTooltip": "Report sender",
+  "@_SECTION_SANCTIONS_AND_NICKNAME_HISTORY": "=== Player Sanctions & Nickname History ===",
+  "mySanctionsScreenTitle": "Account Sanctions",
+  "mySanctionsEmptyState": "No sanctions recorded on your account.",
+  "mySanctionsOpenAppealButton": "Open appeal thread",
+  "mySanctionsExpiresAtLabel": "Expires at: {date}",
+  "@mySanctionsExpiresAtLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mySanctionsRevokedLabel": "Revoked at {date}: {reason}",
+  "@mySanctionsRevokedLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "sanctionTypeWarning": "Warning",
+  "sanctionTypeChatMute": "Chat Mute",
+  "sanctionTypeTemporaryBan": "Temporary Suspension",
+  "sanctionTypePermanentBan": "Permanent Ban",
+  "sanctionStatusActive": "ACTIVE",
+  "sanctionStatusExpired": "EXPIRED",
+  "sanctionStatusRevoked": "REVOKED",
+  "nicknameHistoryTitle": "Nickname History",
+  "nicknameHistoryNextChangeLabel": "Next nickname change available at: {date}",
+  "@nicknameHistoryNextChangeLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nicknameHistoryAvailableNowLabel": "Nickname change is available now.",
+  "nicknameHistoryEmptyState": "No previous nickname changes recorded.",
+  "nicknameHistoryQuarantineUntilLabel": "Reserved until: {date}",
+  "@nicknameHistoryQuarantineUntilLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nicknameHistoryAdministrativeTag": "Administrative",
+  "closeButton": "Close",
+  "@_SECTION_STAFF_MODERATION": "=== Staff Moderation & System Broadcast ===",
+  "staffModerationTitle": "Staff Moderation",
+  "staffTabReports": "Reports",
+  "staffTabSanctions": "Sanctions",
+  "staffTabBroadcast": "Broadcast",
+  "staffReportsFilterAll": "All",
+  "staffReportsFilterOpen": "Open",
+  "staffReportsFilterUnderReview": "Under Review",
+  "staffReportsFilterResolved": "Resolved",
+  "staffReportsFilterDismissed": "Dismissed",
+  "staffReportsEmptyState": "No reports found for this filter.",
+  "staffReportSummaryLine": "Reporter: {reporter} • Target: {target}",
+  "@staffReportSummaryLine": {
+    "placeholders": {
+      "reporter": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "staffReviewReportButton": "Review",
+  "staffReviewDialogTitle": "Review Report",
+  "staffReviewStatusLabel": "New status",
+  "staffReviewResolutionNoteLabel": "Resolution note",
+  "staffReviewResolutionNoteHint": "Explain the moderation decision...",
+  "staffReviewSanctionIdLabel": "Resulting sanction ID (optional)",
+  "staffReviewValidationError": "Provide a resolution note (min. 5 characters).",
+  "staffReviewSavedSnackBar": "Report updated.",
+  "staffSanctionsFilterAll": "All",
+  "staffSanctionsFilterActive": "Active",
+  "staffSanctionsFilterExpired": "Expired",
+  "staffSanctionsFilterRevoked": "Revoked",
+  "staffSanctionsEmptyState": "No sanctions found for this filter.",
+  "staffIssueSanctionButton": "Issue Sanction",
+  "staffIssueSanctionDialogTitle": "Issue Moderation Sanction",
+  "staffSanctionTargetLabel": "Target player nickname",
+  "staffSanctionTypeLabel": "Sanction type",
+  "staffSanctionDurationLabel": "Duration in minutes",
+  "staffSanctionDurationHint": "Required for mute or temporary ban",
+  "staffSanctionReasonLabel": "Public reason (shown to player)",
+  "staffSanctionInternalNoteLabel": "Internal staff note (optional)",
+  "staffSanctionReportIdLabel": "Related report ID (optional)",
+  "staffSanctionValidationError": "Fill in target nickname, reason (min. 5 chars) and duration when required.",
+  "staffSanctionIssuedSnackBar": "Sanction applied to {nickname}.",
+  "@staffSanctionIssuedSnackBar": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRevokeSanctionButton": "Revoke",
+  "staffRevokeDialogTitle": "Revoke Active Sanction",
+  "staffRevokeReasonLabel": "Revocation reason",
+  "staffRevokeValidationError": "Provide a revocation reason (min. 5 characters).",
+  "staffRevokeSuccessSnackBar": "Sanction revoked.",
+  "staffSanctionTargetLine": "Target: {target} • Issued by: {issuer}",
+  "@staffSanctionTargetLine": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "issuer": {
+        "type": "String"
+      }
+    }
+  },
+  "staffBroadcastTitle": "Official System Broadcast",
+  "staffBroadcastSubtitle": "Send an official notice to player inboxes.",
+  "staffBroadcastTargetRoleLabel": "Target role code (blank = all non-staff players)",
+  "staffBroadcastTargetRoleHint": "For example, PLAYER",
+  "staffBroadcastSubjectLabel": "Broadcast subject",
+  "staffBroadcastBodyLabel": "Broadcast message",
+  "staffBroadcastValidationError": "Subject (min. 3 chars) and message are required.",
+  "staffBroadcastSendButton": "Send broadcast",
+  "staffBroadcastSuccessSnackBar": "Broadcast delivered to {count} recipients.",
+  "@staffBroadcastSuccessSnackBar": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@_SECTION_030_UI_INTEGRATION": "=== 0.3.0 Navigation & Profile Integration ===",
+  "colonyChatTooltip": "Real-time chat",
+  "colonyInboxTooltip": "Inbox & Direct Messages",
+  "colonyStaffModerationTooltip": "Staff Moderation",
+  "profileRoleLabel": "Role",
+  "profileNicknameHistoryButton": "Nickname history",
+  "profileMySanctionsButton": "Account sanctions",
+  "profileStaffModerationButton": "Staff moderation panel",
+  "@_SECTION_IAM_030": "=== 0.3.0 IAM & User Sessions ===",
+  "profileSessionsButton": "Active sessions",
+  "profileIamStaffButton": "Users & Roles (IAM)",
+  "sessionsScreenTitle": "Active Sessions",
+  "sessionsRevokeOthersButton": "Sign out all other sessions",
+  "sessionsRevokeOthersTitle": "Sign out other sessions?",
+  "sessionsRevokeOthersConfirm": "All other active sessions on your account will be immediately terminated.",
+  "sessionsRevokeOthersAction": "Sign out others",
+  "sessionsRevokedOthersSnack": "{count} other session(s) terminated.",
+  "@sessionsRevokedOthersSnack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsRevokeSingleTitle": "Terminate session?",
+  "sessionsRevokeCurrentConfirm": "This is your current session. Terminating it will sign you out immediately.",
+  "sessionsRevokeOtherConfirm": "This session will be immediately disconnected.",
+  "sessionsRevokeAction": "Terminate",
+  "sessionsRevokedSingleSnack": "Session terminated.",
+  "sessionsEmptyMessage": "No active sessions found.",
+  "sessionsCurrentBadge": "Current",
+  "sessionsCreatedLabel": "Created",
+  "sessionsLastAccessLabel": "Last active",
+  "sessionsExpiresLabel": "Expires",
+  "iamScreenTitle": "Users & Roles (IAM)",
+  "iamNoAccessMessage": "You do not have IAM permissions.",
+  "iamUsersTabLabel": "Users",
+  "iamRolesTabLabel": "Roles",
+  "iamSearchUsersHint": "Search by nickname or email...",
+  "iamSearchAction": "Search",
+  "iamCreateAction": "Create",
+  "iamEditAction": "Edit",
+  "iamDeleteAction": "Delete",
+  "iamCreateUserTitle": "Create User",
+  "iamUserCreatedSnack": "User created successfully.",
+  "iamAssignRoleTitle": "Assign role to {nickname}",
+  "@iamAssignRoleTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "iamRoleAssignedSnack": "Role updated.",
+  "iamAdminRenameTitle": "Rename {nickname}",
+  "@iamAdminRenameTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "iamUserRenamedSnack": "Nickname updated.",
+  "iamResetPasswordTitle": "Reset password for {nickname}",
+  "@iamResetPasswordTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "iamNewPasswordLabel": "New password",
+  "iamPasswordResetSnack": "Password reset and active sessions revoked.",
+  "iamUserSessionsTitle": "Sessions: {nickname}",
+  "@iamUserSessionsTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "iamRevokeAllUserSessionsAction": "Revoke all sessions",
+  "iamDeleteUserTitle": "Delete user {nickname}?",
+  "@iamDeleteUserTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "iamDeleteUserConfirm": "This action permanently removes the user account and terminates all active sessions.",
+  "iamUserDeletedSnack": "User deleted.",
+  "iamMenuAssignRole": "Assign role",
+  "iamMenuRenameUser": "Change nickname",
+  "iamMenuResetPassword": "Reset password",
+  "iamMenuViewSessions": "Active sessions",
+  "iamMenuDeleteUser": "Delete account",
+  "iamCreateRoleTitle": "New Role",
+  "iamEditRoleTitle": "Edit Role ({code})",
+  "@iamEditRoleTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "iamRoleCodeLabel": "Role code",
+  "iamRoleCodeInvalidError": "Must be 3-50 chars, start with a letter, and use only letters, numbers, or _.",
+  "iamRoleNameLabel": "Display name",
+  "iamRoleDescriptionLabel": "Description (optional)",
+  "iamRolePriorityLabel": "Priority",
+  "iamRolePermissionsSection": "Granular permissions",
+  "iamRoleSavedSnack": "Role saved.",
+  "iamSystemRoleBadge": "System",
+  "iamDeleteRoleTitle": "Delete role {code}?",
+  "@iamDeleteRoleTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "iamDeleteRoleConfirm": "Are you sure you want to delete this custom role?",
+  "iamRoleDeletedSnack": "Role deleted.",
+  "emailInvalidError": "Enter a valid email address.",
+  "passwordInvalidError": "Use a password that meets the security requirements.",
+  "staffReviewReportTitle": "Review report about {nickname}",
+  "staffReportNextStatusLabel": "New status",
+  "staffResolutionNoteLabel": "Resolution note",
+  "staffResultingSanctionIdLabel": "Resulting sanction ID (optional)",
+  "staffReportReviewedSnack": "Report updated.",
+  "staffIssueSanctionTitle": "Issue moderation sanction",
+  "staffTargetNicknameLabel": "Target player nickname",
+  "staffSanctionDurationMinutesLabel": "Duration in minutes",
+  "staffInternalNoteLabel": "Internal staff note (optional)",
+  "staffRelatedReportIdLabel": "Related report ID (optional)",
+  "staffIssueSanctionAction": "Issue sanction",
+  "staffSanctionIssuedSnack": "Sanction applied.",
+  "staffRevokeSanctionTitle": "Revoke sanction for {nickname}",
+  "staffRevokeAction": "Revoke",
+  "staffSanctionRevokedSnack": "Sanction revoked.",
+  "staffBroadcastSentSnack": "Broadcast delivered to {count} recipients.",
+  "reportStatusOpen": "Open",
+  "reportStatusUnderReview": "Under review",
+  "reportStatusResolved": "Resolved",
+  "reportStatusDismissed": "Dismissed",
+  "staffReportsTab": "Reports",
+  "staffSanctionsTab": "Sanctions",
+  "staffBroadcastTab": "Broadcast",
+  "staffNoPermissionsMessage": "You do not have permission to view this panel.",
+  "staffFilterStatusLabel": "Filter by status",
+  "staffFilterAll": "All",
+  "staffNoReportsMessage": "No reports found for this filter.",
+  "staffNoSanctionsMessage": "No sanctions found for this filter.",
+  "staffReportedByLine": "Reported by {reporter} • Target: {target}",
+  "staffReviewReportAction": "Review",
+  "dmSubjectLabel": "Subject",
+  "dmBodyLabel": "Message",
+  "staffBroadcastSendAction": "Send broadcast",
+  "@staffReviewReportTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "@staffRevokeSanctionTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "@staffBroadcastSentSnack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@staffReportedByLine": {
+    "placeholders": {
+      "reporter": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "defaultRoleOption": "PLAYER (Default)",
+  "okButton": "OK"
 }

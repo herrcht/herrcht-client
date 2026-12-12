@@ -8,6 +8,7 @@ import 'package:herrcht_client/screens/colony_screen.dart';
 import 'package:herrcht_client/services/herrcht_api_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:herrcht_client/services/chat_websocket_service.dart';
 
 Map<String, dynamic> _samplePlanetPayload({
   double foodAmount = 300.0,
@@ -89,6 +90,10 @@ Map<String, dynamic> _samplePlanetPayload({
 }
 
 void main() {
+  setUpAll(() {
+    ChatWebSocketService.disableNetworkInTests = true;
+  });
+
   test('PlanetState projects resources and credits with storage cap', () {
     final baseTime = DateTime(2026, 12, 8, 12, 0, 0);
     final state = PlanetState(

@@ -1,10 +1,4 @@
-enum PasswordStrengthLevel {
-  empty,
-  weak,
-  fair,
-  good,
-  strong,
-}
+enum PasswordStrengthLevel { empty, weak, fair, good, strong }
 
 class PasswordStrengthResult {
   final PasswordStrengthLevel level;
@@ -30,6 +24,8 @@ class InputValidators {
 
   static const int colonyNameMinLength = 3;
   static const int colonyNameMaxLength = 40;
+  static const int passwordMinLength = 12;
+  static const int passwordMaxLength = 128;
 
   /// Nickname: 3..50 chars, starts/ends with Unicode letter or digit,
   /// allows letters, digits, single spaces, underscores and hyphens.
@@ -45,9 +41,7 @@ class InputValidators {
     unicode: true,
   );
 
-  static final RegExp _emailPattern = RegExp(
-    r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-  );
+  static final RegExp _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
   static bool isValidNickname(String raw) {
     final trimmed = raw.trim();
@@ -72,6 +66,19 @@ class InputValidators {
     return trimmed.isNotEmpty && _emailPattern.hasMatch(trimmed);
   }
 
+  /// Mirrors the server's ValidPassword rule: 12..128 characters and no
+  /// ISO control characters. Composition requirements are intentionally not
+  /// added because the server does not enforce them.
+  static bool isValidPassword(String password) {
+    if (password.length < passwordMinLength ||
+        password.length > passwordMaxLength) {
+      return false;
+    }
+    return !password.runes.any(
+      (rune) => rune <= 0x1f || (rune >= 0x7f && rune <= 0x9f),
+    );
+  }
+
   static PasswordStrengthResult evaluatePasswordStrength(String password) {
     if (password.isEmpty) {
       return const PasswordStrengthResult(
@@ -84,7 +91,8 @@ class InputValidators {
       );
     }
 
-    final meetsMin = password.length >= 6;
+    final meetsMin = password.length >= passwordMinLength;
+    final hasScorableLength = password.length >= 6;
     final hasLongLength = password.length >= 10;
     final hasUpper = RegExp(r'[A-Z]').hasMatch(password);
     final hasLower = RegExp(r'[a-z]').hasMatch(password);
@@ -92,11 +100,11 @@ class InputValidators {
     final hasNumber = RegExp(r'[0-9]').hasMatch(password);
     final hasSymbol = RegExp(r'[^A-Za-z0-9]').hasMatch(password);
 
-    if (!meetsMin) {
+    if (!hasScorableLength) {
       return PasswordStrengthResult(
         level: PasswordStrengthLevel.weak,
         progress: 0.2,
-        meetsMinimumLength: false,
+        meetsMinimumLength: meetsMin,
         hasUpperAndLower: hasUpperAndLower,
         hasNumber: hasNumber,
         hasSymbol: hasSymbol,
@@ -111,37 +119,50 @@ class InputValidators {
 
     return switch (score) {
       1 => PasswordStrengthResult(
-          level: PasswordStrengthLevel.weak,
-          progress: 0.25,
-          meetsMinimumLength: true,
-          hasUpperAndLower: hasUpperAndLower,
-          hasNumber: hasNumber,
-          hasSymbol: hasSymbol,
-        ),
+        level: PasswordStrengthLevel.weak,
+        progress: 0.25,
+        meetsMinimumLength: meetsMin,
+        hasUpperAndLower: hasUpperAndLower,
+        hasNumber: hasNumber,
+        hasSymbol: hasSymbol,
+      ),
       2 => PasswordStrengthResult(
-          level: PasswordStrengthLevel.fair,
-          progress: 0.50,
-          meetsMinimumLength: true,
-          hasUpperAndLower: hasUpperAndLower,
-          hasNumber: hasNumber,
-          hasSymbol: hasSymbol,
-        ),
+        level: PasswordStrengthLevel.fair,
+        progress: 0.50,
+        meetsMinimumLength: meetsMin,
+        hasUpperAndLower: hasUpperAndLower,
+        hasNumber: hasNumber,
+        hasSymbol: hasSymbol,
+      ),
       3 => PasswordStrengthResult(
-          level: PasswordStrengthLevel.good,
-          progress: 0.75,
-          meetsMinimumLength: true,
-          hasUpperAndLower: hasUpperAndLower,
-          hasNumber: hasNumber,
-          hasSymbol: hasSymbol,
-        ),
+        level: PasswordStrengthLevel.good,
+        progress: 0.75,
+        meetsMinimumLength: meetsMin,
+        hasUpperAndLower: hasUpperAndLower,
+        hasNumber: hasNumber,
+        hasSymbol: hasSymbol,
+      ),
       _ => PasswordStrengthResult(
-          level: PasswordStrengthLevel.strong,
-          progress: 1.0,
-          meetsMinimumLength: true,
-          hasUpperAndLower: hasUpperAndLower,
-          hasNumber: hasNumber,
-          hasSymbol: hasSymbol,
-        ),
+        level: PasswordStrengthLevel.strong,
+        progress: 1.0,
+        meetsMinimumLength: meetsMin,
+        hasUpperAndLower: hasUpperAndLower,
+        hasNumber: hasNumber,
+        hasSymbol: hasSymbol,
+      ),
     };
+  }
+
+  static const int roleCodeMinLength = 3;
+  static const int roleCodeMaxLength = 50;
+  static final RegExp roleCodePattern = RegExp(r'^[A-Za-z][A-Za-z0-9_]{2,49}$');
+
+  static bool isValidRoleCode(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.length < roleCodeMinLength ||
+        trimmed.length > roleCodeMaxLength) {
+      return false;
+    }
+    return roleCodePattern.hasMatch(trimmed);
   }
 }

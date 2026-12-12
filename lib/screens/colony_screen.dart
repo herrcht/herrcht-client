@@ -4,15 +4,21 @@ import '../l10n/app_localizations.dart';
 import '../models/api_problem.dart';
 import '../models/planet_state.dart';
 import '../models/server_entry.dart';
+import '../models/user_profile.dart';
 import '../services/herrcht_api_client.dart';
+import '../services/social_session_controller.dart';
 import '../utils/building_catalog_projection.dart';
 import '../utils/naming_and_password_validator.dart';
 import '../widgets/player_avatar.dart';
+import 'chat_screen.dart';
+import 'inbox_screen.dart';
+import 'moderation_staff_screen.dart';
 import 'profile_screen.dart';
 
 class ColonyScreen extends StatefulWidget {
   final ServerEntry server;
   final HerrchtApiClient? apiClient;
+  final SocialSessionController? socialController;
   final Future<void> Function(ServerEntry updated) onServerUpdated;
   final VoidCallback? onSessionExpired;
 
@@ -20,6 +26,7 @@ class ColonyScreen extends StatefulWidget {
     super.key,
     required this.server,
     this.apiClient,
+    this.socialController,
     required this.onServerUpdated,
     this.onSessionExpired,
   });
@@ -30,7 +37,11 @@ class ColonyScreen extends StatefulWidget {
 
 class _ColonyScreenState extends State<ColonyScreen> {
   late final HerrchtApiClient _api;
+  late final SocialSessionController _socialController;
+  late final bool _ownsSocialController;
+
   late ServerEntry _currentServer;
+  UserProfile? _profile;
   PlanetState? _state;
   String? _error;
   bool _loading = true;
@@ -44,8 +55,13 @@ class _ColonyScreenState extends State<ColonyScreen> {
   void initState() {
     super.initState();
     _api = widget.apiClient ?? HerrchtApiClient();
+    _ownsSocialController = widget.socialController == null;
+    _socialController =
+        widget.socialController ?? SocialSessionController(apiClient: _api);
+    _socialController.addListener(_onSocialUpdated);
+
     _currentServer = widget.server;
-    _loadCapital();
+    _initializeSession();
     _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       final current = DateTime.now();
@@ -57,10 +73,42 @@ class _ColonyScreenState extends State<ColonyScreen> {
   @override
   void dispose() {
     _tickTimer?.cancel();
+    _socialController.removeListener(_onSocialUpdated);
+    if (_ownsSocialController) {
+      _socialController.dispose();
+    }
     super.dispose();
   }
 
+  void _onSocialUpdated() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _initializeSession() async {
+    await _loadCapital();
+    final token = _currentServer.authToken;
+    if (!mounted || token == null || token.isEmpty) return;
+
+    try {
+      final me = await _api.fetchMe(
+        baseUrl: _currentServer.baseUrl,
+        authToken: token,
+      );
+      if (mounted) {
+        setState(() => _profile = me);
+      }
+    } catch (_) {}
+
+    await _socialController.startSession(
+      baseUrl: _currentServer.baseUrl,
+      authToken: token,
+    );
+  }
+
   Future<void> _handleUnauthorized() async {
+    _socialController.stopSession();
     final cleared = _currentServer.copyWith(clearAuthToken: true);
     _currentServer = cleared;
     await widget.onServerUpdated(cleared);
@@ -197,6 +245,67 @@ class _ColonyScreenState extends State<ColonyScreen> {
     }
   }
 
+  void _openChat() {
+    final token = _currentServer.authToken;
+    if (token == null || token.isEmpty) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChatScreen(
+          socialController: _socialController,
+          apiClient: _api,
+          baseUrl: _currentServer.baseUrl,
+          authToken: token,
+          currentUserId: _profile?.id ?? '',
+          onOpenDirectMessage: (targetNickname) {
+            Navigator.pop(context);
+            _openInbox(initialRecipientNickname: targetNickname);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openInbox({String? initialRecipientNickname}) {
+    final token = _currentServer.authToken;
+    if (token == null || token.isEmpty) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => InboxScreen(
+          apiClient: _api,
+          baseUrl: _currentServer.baseUrl,
+          authToken: token,
+          currentUserId: _profile?.id ?? '',
+          socialController: _socialController,
+          initialDirectRecipientNickname: initialRecipientNickname,
+        ),
+      ),
+    );
+  }
+
+  void _openStaffModeration() {
+    final token = _currentServer.authToken;
+    final profile = _profile;
+    if (token == null || token.isEmpty || profile == null || !profile.isStaff) {
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ModerationStaffScreen(
+          apiClient: _api,
+          baseUrl: _currentServer.baseUrl,
+          authToken: token,
+          currentUser: profile,
+        ),
+      ),
+    );
+  }
+
   Future<void> _openProfile() async {
     await Navigator.push(
       context,
@@ -208,6 +317,7 @@ class _ColonyScreenState extends State<ColonyScreen> {
             _currentServer = updated;
             await widget.onServerUpdated(updated);
             if (!updated.isAuthenticated && mounted) {
+              _socialController.stopSession();
               Navigator.pop(context);
             } else if (mounted) {
               setState(() {});
@@ -543,6 +653,7 @@ class _ColonyScreenState extends State<ColonyScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = _state;
+    final unreadCount = _socialController.unreadMessagesCount;
 
     return Scaffold(
       appBar: AppBar(
@@ -602,6 +713,26 @@ class _ColonyScreenState extends State<ColonyScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: l10n.colonyChatTooltip,
+            icon: const Icon(Icons.forum_outlined),
+            onPressed: _openChat,
+          ),
+          IconButton(
+            tooltip: l10n.colonyInboxTooltip,
+            icon: Badge(
+              isLabelVisible: unreadCount > 0,
+              label: Text('$unreadCount'),
+              child: const Icon(Icons.mail_outline),
+            ),
+            onPressed: () => _openInbox(),
+          ),
+          if (_profile?.isStaff == true)
+            IconButton(
+              tooltip: l10n.colonyStaffModerationTooltip,
+              icon: const Icon(Icons.shield_outlined),
+              onPressed: _openStaffModeration,
+            ),
+          IconButton(
             tooltip: l10n.refreshDataTooltip,
             icon: const Icon(Icons.refresh),
             onPressed: _loading ? null : () => _loadCapital(),
@@ -615,7 +746,8 @@ class _ColonyScreenState extends State<ColonyScreen> {
                 onTap: _openProfile,
                 child: PlayerAvatar(
                   email: _currentServer.lastLoginEmail ?? '',
-                  nickname: _currentServer.cachedName ?? 'P',
+                  nickname:
+                      _profile?.nickname ?? _currentServer.cachedName ?? 'P',
                   radius: 17,
                 ),
               ),
@@ -1162,7 +1294,6 @@ class _RenameColonyDialogState extends State<_RenameColonyDialog> {
     final trimmed = _controller.text.trim();
     if (!InputValidators.isValidColonyName(trimmed) || _saving) return;
 
-    // Se o nome não mudou, fecha imediatamente sem chamar a API
     if (trimmed == widget.currentName) {
       Navigator.of(context).pop();
       return;
