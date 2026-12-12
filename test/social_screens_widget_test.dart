@@ -156,6 +156,52 @@ void main() {
     expect(find.text('Open appeal thread'), findsOneWidget);
   });
 
+  testWidgets('MySanctionsScreen disables appeal for revoked sanctions', (
+    tester,
+  ) async {
+    final mockApi = HerrchtApiClient(
+      MockClient((_) async {
+        return http.Response(
+          jsonEncode({
+            'content': [
+              {
+                'id': 's-revoked',
+                'type': 'WARNING',
+                'status': 'REVOKED',
+                'reason': 'This sanction was revoked',
+                'createdAt': '2026-12-12T10:00:00Z',
+              },
+            ],
+            'page': {
+              'number': 0,
+              'size': 50,
+              'totalElements': 1,
+              'totalPages': 1,
+            },
+          }),
+          200,
+        );
+      }),
+    );
+
+    await tester.pumpWidget(
+      _wrapWithL10n(
+        MySanctionsScreen(
+          apiClient: mockApi,
+          baseUrl: baseUrl,
+          authToken: token,
+          currentUserId: 'u1',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final appealButton = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Appeal sanction'),
+    );
+    expect(appealButton.onPressed, isNull);
+  });
+
   testWidgets('MySanctionsScreen submits an appeal for a sanction', (
     tester,
   ) async {

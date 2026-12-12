@@ -233,7 +233,9 @@ class _MySanctionsScreenState extends State<MySanctionsScreen> {
                           OutlinedButton.icon(
                             icon: const Icon(Icons.gavel_outlined),
                             label: Text(l10n.mySanctionsAppealButton),
-                            onPressed: () => _openAppeal(s),
+                            onPressed: s.status == SanctionStatus.revoked
+                                ? null
+                                : () => _openAppeal(s),
                           ),
                         ],
                       ],
