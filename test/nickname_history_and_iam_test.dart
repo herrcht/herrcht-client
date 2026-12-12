@@ -80,6 +80,38 @@ void main() {
     expect(find.textContaining('T09:'), findsNothing);
   });
 
+  testWidgets('role form keeps its text controllers alive through dismissal', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _localizedApp(
+        IamStaffScreen(
+          apiClient: HerrchtApiClient(
+            MockClient((_) async => http.Response('[]', 200)),
+          ),
+          baseUrl: baseUrl,
+          authToken: token,
+          currentUser: const UserProfile(
+            id: 'staff-id',
+            nickname: 'Staff',
+            email: 'staff@example.com',
+            permissions: ['ROLE_MANAGE'],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Novo Cargo'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNWidgets(4));
+
+    await tester.tap(find.widgetWithText(TextButton, 'Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
   testWidgets('localizes nickname rename API errors in Portuguese', (
     tester,
   ) async {

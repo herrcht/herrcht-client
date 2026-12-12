@@ -66,6 +66,19 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
     super.dispose();
   }
 
+  Future<T?> _showDialogWithControllers<T>({
+    required List<TextEditingController> controllers,
+    required WidgetBuilder builder,
+  }) {
+    return showDialog<T>(
+      context: context,
+      builder: (dialogContext) => _TextEditingControllerOwner(
+        controllers: controllers,
+        child: builder(dialogContext),
+      ),
+    );
+  }
+
   Future<void> _loadUsers({int page = 0}) async {
     if (!widget.currentUser.canViewUsers) return;
     setState(() {
@@ -152,8 +165,8 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
     String? dialogError;
     bool saving = false;
 
-    final created = await showDialog<bool>(
-      context: context,
+    final created = await _showDialogWithControllers<bool>(
+      controllers: [nickCtrl, emailCtrl, passCtrl],
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final isNickValid = InputValidators.isValidNickname(nickCtrl.text);
@@ -271,11 +284,13 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                           );
                           if (ctx.mounted) Navigator.pop(ctx, true);
                         } on ApiProblem catch (e) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = e.displayMessage;
                           });
                         } catch (e) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = e.toString();
@@ -290,10 +305,6 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
         },
       ),
     );
-
-    nickCtrl.dispose();
-    emailCtrl.dispose();
-    passCtrl.dispose();
 
     if (created == true && mounted) {
       ScaffoldMessenger.of(context)
@@ -376,6 +387,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                         );
                         if (ctx.mounted) Navigator.pop(ctx, true);
                       } on ApiProblem catch (e) {
+                        if (!ctx.mounted) return;
                         setDialogState(() {
                           saving = false;
                           dialogError = e.displayMessage;
@@ -402,8 +414,8 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
     bool saving = false;
     String? dialogError;
 
-    final updated = await showDialog<bool>(
-      context: context,
+    final updated = await _showDialogWithControllers<bool>(
+      controllers: [ctrl],
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final valid = InputValidators.isValidNickname(ctrl.text);
@@ -459,6 +471,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                           );
                           if (ctx.mounted) Navigator.pop(ctx, true);
                         } on ApiProblem catch (e) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = _localizedNicknameRenameError(
@@ -481,8 +494,6 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
         },
       ),
     );
-    ctrl.dispose();
-
     if (updated == true && mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.iamUserRenamedSnack)));
@@ -509,8 +520,8 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
     bool saving = false;
     String? dialogError;
 
-    final updated = await showDialog<bool>(
-      context: context,
+    final updated = await _showDialogWithControllers<bool>(
+      controllers: [ctrl],
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final valid = InputValidators.isValidPassword(ctrl.text);
@@ -566,6 +577,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                           );
                           if (ctx.mounted) Navigator.pop(ctx, true);
                         } on ApiProblem catch (e) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = e.displayMessage;
@@ -580,8 +592,6 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
         },
       ),
     );
-    ctrl.dispose();
-
     if (updated == true && mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.iamPasswordResetSnack)));
@@ -744,8 +754,8 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
     bool saving = false;
     String? dialogError;
 
-    final saved = await showDialog<bool>(
-      context: context,
+    final saved = await _showDialogWithControllers<bool>(
+      controllers: [codeCtrl, nameCtrl, descCtrl, priorityCtrl],
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final codeValid =
@@ -901,6 +911,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                           }
                           if (ctx.mounted) Navigator.pop(ctx, true);
                         } on ApiProblem catch (e) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = e.displayMessage;
@@ -915,11 +926,6 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
         },
       ),
     );
-
-    codeCtrl.dispose();
-    nameCtrl.dispose();
-    descCtrl.dispose();
-    priorityCtrl.dispose();
 
     if (saved == true && mounted) {
       ScaffoldMessenger.of(context)
@@ -1317,4 +1323,32 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
       ],
     );
   }
+}
+
+class _TextEditingControllerOwner extends StatefulWidget {
+  final List<TextEditingController> controllers;
+  final Widget child;
+
+  const _TextEditingControllerOwner({
+    required this.controllers,
+    required this.child,
+  });
+
+  @override
+  State<_TextEditingControllerOwner> createState() =>
+      _TextEditingControllerOwnerState();
+}
+
+class _TextEditingControllerOwnerState
+    extends State<_TextEditingControllerOwner> {
+  @override
+  void dispose() {
+    for (final controller in widget.controllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
