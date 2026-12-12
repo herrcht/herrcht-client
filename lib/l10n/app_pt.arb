@@ -433,6 +433,13 @@
   "emailInvalidError": "Informe um endereço de e-mail válido.",
   "passwordInvalidError": "Use uma senha que atenda aos requisitos de segurança.",
   "staffReviewReportTitle": "Revisar denúncia sobre {nickname}",
+  "@staffReviewReportTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
   "staffReportNextStatusLabel": "Novo status",
   "staffResolutionNoteLabel": "Nota de resolução",
   "staffResultingSanctionIdLabel": "ID da sanção resultante (opcional)",
@@ -445,9 +452,23 @@
   "staffIssueSanctionAction": "Aplicar sanção",
   "staffSanctionIssuedSnack": "Sanção aplicada.",
   "staffRevokeSanctionTitle": "Revogar sanção de {nickname}",
+  "@staffRevokeSanctionTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
   "staffRevokeAction": "Revogar",
   "staffSanctionRevokedSnack": "Sanção revogada.",
   "staffBroadcastSentSnack": "Comunicado enviado a {count} destinatários.",
+  "@staffBroadcastSentSnack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reportStatusOpen": "Aberta",
   "reportStatusUnderReview": "Em análise",
   "reportStatusResolved": "Resolvida",
@@ -461,31 +482,6 @@
   "staffNoReportsMessage": "Nenhuma denúncia encontrada com este filtro.",
   "staffNoSanctionsMessage": "Nenhuma sanção encontrada com este filtro.",
   "staffReportedByLine": "Denunciado por {reporter} • Alvo: {target}",
-  "staffReviewReportAction": "Revisar",
-  "dmSubjectLabel": "Assunto",
-  "dmBodyLabel": "Mensagem",
-  "staffBroadcastSendAction": "Enviar comunicado",
-  "@staffReviewReportTitle": {
-    "placeholders": {
-      "nickname": {
-        "type": "String"
-      }
-    }
-  },
-  "@staffRevokeSanctionTitle": {
-    "placeholders": {
-      "nickname": {
-        "type": "String"
-      }
-    }
-  },
-  "@staffBroadcastSentSnack": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@staffReportedByLine": {
     "placeholders": {
       "reporter": {
@@ -496,6 +492,10 @@
       }
     }
   },
+  "staffReviewReportAction": "Revisar",
+  "dmSubjectLabel": "Assunto",
+  "dmBodyLabel": "Mensagem",
+  "staffBroadcastSendAction": "Enviar comunicado",
   "defaultRoleOption": "PLAYER (Padrão)",
   "okButton": "OK"
 }
