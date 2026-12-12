@@ -88,7 +88,7 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
     } on ApiProblem catch (e) {
       if (!mounted) return;
       setState(() {
-        _reportsError = e.detail;
+        _reportsError = e.displayMessage;
         _loadingReports = false;
       });
     } catch (e) {
@@ -120,7 +120,7 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
     } on ApiProblem catch (e) {
       if (!mounted) return;
       setState(() {
-        _sanctionsError = e.detail;
+        _sanctionsError = e.displayMessage;
         _loadingSanctions = false;
       });
     } catch (e) {
@@ -244,7 +244,7 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
                         } on ApiProblem catch (p) {
                           setDialogState(() {
                             saving = false;
-                            dialogError = p.detail;
+                            dialogError = p.displayMessage;
                           });
                         } catch (e) {
                           setDialogState(() {
@@ -462,7 +462,7 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
                         } on ApiProblem catch (p) {
                           setDialogState(() {
                             saving = false;
-                            dialogError = p.detail;
+                            dialogError = p.displayMessage;
                           });
                         } catch (e) {
                           setDialogState(() {
@@ -563,7 +563,7 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
                         } on ApiProblem catch (p) {
                           setDialogState(() {
                             saving = false;
-                            dialogError = p.detail;
+                            dialogError = p.displayMessage;
                           });
                         } catch (e) {
                           setDialogState(() {
@@ -627,7 +627,7 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
     } on ApiProblem catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.detail)));
+          .showSnackBar(SnackBar(content: Text(e.displayMessage)));
     } finally {
       if (mounted) {
         setState(() => _sendingBroadcast = false);

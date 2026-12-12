@@ -263,4 +263,18 @@ void main() {
       expectFormattedDate: true,
     );
   });
+
+  testWidgets('shows status, code and detail for an unknown nickname error', (
+    tester,
+  ) async {
+    await _expectLocalizedNicknameError(
+      tester,
+      server: server,
+      code: 'PROFILE_STORAGE_FAILURE',
+      detail: 'Nickname service is temporarily unavailable.',
+      status: 503,
+      expectedMessage:
+          'HTTP 503 - PROFILE_STORAGE_FAILURE - Nickname service is temporarily unavailable.',
+    );
+  });
 }

@@ -56,7 +56,7 @@ class _MySanctionsScreenState extends State<MySanctionsScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = problem.detail;
+          _error = problem.displayMessage;
         });
       }
     } catch (e) {

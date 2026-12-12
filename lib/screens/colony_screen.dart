@@ -147,7 +147,7 @@ class _ColonyScreenState extends State<ColonyScreen> {
       }
       if (!mounted) return;
       setState(() {
-        _error = e.detail;
+        _error = e.displayMessage;
         _loading = false;
       });
     } catch (e) {
@@ -234,7 +234,7 @@ class _ColonyScreenState extends State<ColonyScreen> {
       if (!mounted) return;
       setState(() => _upgradingBuilding = null);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.detail)),
+        SnackBar(content: Text(e.displayMessage)),
       );
     } catch (e) {
       if (!mounted) return;
@@ -1312,7 +1312,7 @@ class _RenameColonyDialogState extends State<_RenameColonyDialog> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _submitError = e.detail;
+        _submitError = e.displayMessage;
       });
     } catch (e) {
       if (!mounted) return;

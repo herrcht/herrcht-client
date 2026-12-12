@@ -92,7 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
       if (!mounted) return;
       setState(() {
-        _error = e.detail;
+        _error = e.displayMessage;
         _loading = false;
       });
     } catch (e) {
@@ -540,7 +540,7 @@ class _EditNicknameDialogState extends State<_EditNicknameDialog> {
       case 'VALIDATION_ERROR':
         return widget.l10n.nicknameInvalidError;
       default:
-        return widget.l10n.nicknameChangeFailedError;
+        return problem.displayMessage;
     }
   }
 

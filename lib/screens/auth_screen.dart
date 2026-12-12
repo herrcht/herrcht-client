@@ -186,7 +186,7 @@ class _AuthScreenState extends State<AuthScreen> {
         });
         _formKey.currentState?.validate();
       } else {
-        setState(() => _errorMessage = e.detail);
+        setState(() => _errorMessage = e.displayMessage);
       }
     } catch (e) {
       if (mounted) {

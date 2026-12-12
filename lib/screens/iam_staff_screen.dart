@@ -91,7 +91,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
     } on ApiProblem catch (e) {
       if (!mounted) return;
       setState(() {
-        _usersError = e.detail;
+        _usersError = e.displayMessage;
         _loadingUsers = false;
       });
     } catch (e) {
@@ -127,7 +127,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
     } on ApiProblem catch (e) {
       if (!mounted) return;
       setState(() {
-        _rolesError = e.detail;
+        _rolesError = e.displayMessage;
         _loadingRoles = false;
       });
     } catch (e) {
@@ -273,7 +273,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                         } on ApiProblem catch (e) {
                           setDialogState(() {
                             saving = false;
-                            dialogError = e.detail;
+                            dialogError = e.displayMessage;
                           });
                         } catch (e) {
                           setDialogState(() {
@@ -378,7 +378,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                       } on ApiProblem catch (e) {
                         setDialogState(() {
                           saving = false;
-                          dialogError = e.detail;
+                          dialogError = e.displayMessage;
                         });
                       }
                     },
@@ -499,7 +499,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
       'FEATURE_DISABLED' => l10n.iamRenameFeatureDisabledError,
       'ACCESS_DENIED' => l10n.iamRenamePermissionDeniedError,
       'USER_NOT_FOUND' => l10n.iamRenameUserNotFoundError,
-      _ => l10n.iamRenameFailedError,
+      _ => e.displayMessage,
     };
   }
 
@@ -568,7 +568,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                         } on ApiProblem catch (e) {
                           setDialogState(() {
                             saving = false;
-                            dialogError = e.detail;
+                            dialogError = e.displayMessage;
                           });
                         }
                       }
@@ -611,7 +611,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                   : snapshot.hasError
                   ? Text(
                       snapshot.error is ApiProblem
-                          ? (snapshot.error as ApiProblem).detail
+                          ? (snapshot.error as ApiProblem).displayMessage
                           : snapshot.error.toString(),
                     )
                   : (snapshot.data == null || snapshot.data!.isEmpty)
@@ -666,7 +666,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                     } on ApiProblem catch (e) {
                       if (mounted) {
                         ScaffoldMessenger.of(context)
-                            .showSnackBar(SnackBar(content: Text(e.detail)));
+                            .showSnackBar(SnackBar(content: Text(e.displayMessage)));
                       }
                     }
                   },
@@ -721,7 +721,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
     } on ApiProblem catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.detail)));
+          .showSnackBar(SnackBar(content: Text(e.displayMessage)));
     }
   }
 
@@ -903,7 +903,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                         } on ApiProblem catch (e) {
                           setDialogState(() {
                             saving = false;
-                            dialogError = e.detail;
+                            dialogError = e.displayMessage;
                           });
                         }
                       }
@@ -963,7 +963,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
     } on ApiProblem catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.detail)));
+          .showSnackBar(SnackBar(content: Text(e.displayMessage)));
     }
   }
 

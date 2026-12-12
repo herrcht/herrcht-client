@@ -13,6 +13,14 @@ class ApiProblem implements Exception {
     this.code,
   });
 
+  String get displayMessage {
+    final displayCode = code?.trim().isNotEmpty == true
+        ? code!.trim()
+        : 'UNKNOWN_ERROR';
+    final displayDetail = detail.trim().isNotEmpty ? detail.trim() : title;
+    return 'HTTP $status - $displayCode - $displayDetail';
+  }
+
   factory ApiProblem.fromResponseBody(int statusCode, String body) {
     try {
       final decoded = jsonDecode(body);
@@ -20,7 +28,8 @@ class ApiProblem implements Exception {
         return ApiProblem(
           status: (decoded['status'] as num?)?.toInt() ?? statusCode,
           title: (decoded['title'] as String?) ?? 'HTTP Error $statusCode',
-          detail: (decoded['detail'] as String?) ??
+          detail:
+              (decoded['detail'] as String?) ??
               'Unexpected error communicating with server.',
           code: decoded['code'] as String?,
         );
@@ -36,5 +45,5 @@ class ApiProblem implements Exception {
   }
 
   @override
-  String toString() => detail;
+  String toString() => displayMessage;
 }

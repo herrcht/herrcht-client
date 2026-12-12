@@ -93,7 +93,7 @@ class _ThreadDetailScreenState extends State<ThreadDetailScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = problem.detail;
+          _error = problem.displayMessage;
         });
       }
     } catch (e) {
@@ -155,7 +155,7 @@ class _ThreadDetailScreenState extends State<ThreadDetailScreen> {
       if (mounted) {
         setState(() => _sending = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(problem.detail)));
+            .showSnackBar(SnackBar(content: Text(problem.displayMessage)));
       }
     } catch (e) {
       if (mounted) {

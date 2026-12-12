@@ -99,7 +99,7 @@ class _NewDirectMessageDialogState extends State<NewDirectMessageDialog> {
       if (mounted) {
         setState(() {
           _submitting = false;
-          _error = problem.detail;
+          _error = problem.displayMessage;
         });
       }
     } catch (e) {

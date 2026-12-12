@@ -55,7 +55,7 @@ class _MySessionsScreenState extends State<MySessionsScreen> {
     } on ApiProblem catch (problem) {
       if (!mounted) return;
       setState(() {
-        _error = problem.detail;
+        _error = problem.displayMessage;
         _loading = false;
         _working = false;
       });
@@ -157,7 +157,7 @@ class _MySessionsScreenState extends State<MySessionsScreen> {
   void _showError(Object error) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(error is ApiProblem ? error.detail : error.toString()),
+        content: Text(error is ApiProblem ? error.displayMessage : error.toString()),
       ),
     );
   }

@@ -110,7 +110,7 @@ class _ReportPlayerDialogState extends State<ReportPlayerDialog> {
       if (mounted) {
         setState(() {
           _submitting = false;
-          _error = problem.detail;
+          _error = problem.displayMessage;
         });
       }
     } catch (e) {

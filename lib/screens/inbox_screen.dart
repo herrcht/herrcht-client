@@ -81,7 +81,7 @@ class _InboxScreenState extends State<InboxScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = problem.detail;
+          _error = problem.displayMessage;
         });
       }
     } catch (e) {
@@ -158,7 +158,7 @@ class _InboxScreenState extends State<InboxScreen> {
     } on ApiProblem catch (problem) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(problem.detail)),
+          SnackBar(content: Text(problem.displayMessage)),
         );
       }
     }

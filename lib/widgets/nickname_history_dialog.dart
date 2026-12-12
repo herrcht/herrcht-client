@@ -86,7 +86,7 @@ class _NicknameHistoryDialogState extends State<NicknameHistoryDialog> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = problem.detail;
+          _error = problem.displayMessage;
         });
       }
     } catch (e) {
