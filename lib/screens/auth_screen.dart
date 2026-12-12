@@ -115,7 +115,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (_isRegisterNicknameTaken) return false;
       if (!InputValidators.isValidEmail(email)) return false;
       if (_isRegisterEmailTaken) return false;
-      if (password.length < 6 || password.length > 100) return false;
+      if (!InputValidators.isValidPassword(password)) return false;
       if (confirm.isEmpty || confirm != password) return false;
       return true;
     } else {
@@ -123,7 +123,7 @@ class _AuthScreenState extends State<AuthScreen> {
       final password = _loginPasswordCtrl.text;
 
       if (!InputValidators.isValidEmail(email)) return false;
-      if (password.length < 6 || password.length > 100) return false;
+      if (password.isEmpty) return false;
       return true;
     }
   }
@@ -186,7 +186,7 @@ class _AuthScreenState extends State<AuthScreen> {
         });
         _formKey.currentState?.validate();
       } else {
-        setState(() => _errorMessage = e.displayMessage);
+        setState(() => _errorMessage = _localizeAuthError(e));
       }
     } catch (e) {
       if (mounted) {
@@ -196,6 +196,42 @@ class _AuthScreenState extends State<AuthScreen> {
       if (mounted) {
         setState(() => _submitting = false);
       }
+    }
+  }
+
+  String _localizeAuthError(ApiProblem problem) {
+    final l10n = AppLocalizations.of(context);
+    switch (problem.code) {
+      case 'REGISTRATION_DISABLED':
+        return l10n.registrationDisabledError;
+      case 'INVALID_CREDENTIALS':
+        return l10n.invalidCredentialsError;
+      case 'NICKNAME_IN_QUARANTINE':
+        return l10n.nicknameInQuarantineError;
+      case 'ACCOUNT_BANNED':
+        final ban = RegExp(
+          r'Your account is suspended\s*\((.+?)\)\.\s*Reason:\s*(.+)$',
+          caseSensitive: false,
+        ).firstMatch(problem.detail);
+        final banType = ban?.group(1)?.trim();
+        final reason = ban?.group(2)?.trim();
+        return banType == null || reason == null || reason.isEmpty
+            ? l10n.accountSuspendedError
+            : l10n.accountSuspendedWithReasonError(banType, reason);
+      case 'VALIDATION_ERROR':
+        for (final entry in problem.fieldErrors.entries) {
+          switch (entry.key.toLowerCase()) {
+            case 'nickname':
+              return l10n.nicknameInvalidError;
+            case 'email':
+              return l10n.invalidEmailError;
+            case 'password':
+              return l10n.passwordLengthError;
+          }
+        }
+        return l10n.requestValidationError;
+      default:
+        return problem.displayMessage;
     }
   }
 
@@ -368,7 +404,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         },
                         validator: (value) {
                           final v = value ?? '';
-                          if (v.length < 6 || v.length > 100) {
+                          if (!InputValidators.isValidPassword(v)) {
                             return l10n.passwordLengthError;
                           }
                           return null;
@@ -426,8 +462,8 @@ class _AuthScreenState extends State<AuthScreen> {
                         onFieldSubmitted: (_) => canSubmit ? _submit() : null,
                         validator: (value) {
                           final v = value ?? '';
-                          if (v.length < 6 || v.length > 100) {
-                            return l10n.passwordLengthError;
+                          if (v.isEmpty) {
+                            return l10n.passwordRequiredError;
                           }
                           return null;
                         },

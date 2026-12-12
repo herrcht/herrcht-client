@@ -32,4 +32,18 @@ void main() {
       'HTTP 502 - UNKNOWN_ERROR - Upstream service unavailable.',
     );
   });
+
+  test('parses server validation details by field', () {
+    final problem = ApiProblem.fromResponseBody(
+      400,
+      jsonEncode({
+        'status': 400,
+        'code': 'VALIDATION_ERROR',
+        'detail': 'Request validation failed.',
+        'errors': {'password': 'Password is too short.'},
+      }),
+    );
+
+    expect(problem.fieldErrors, {'password': 'Password is too short.'});
+  });
 }

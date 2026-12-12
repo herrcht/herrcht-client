@@ -199,8 +199,15 @@
   "emailLabel": "Email",
   "invalidEmailError": "Please enter a valid email address.",
   "emailAlreadyInUseError": "This email address is already in use.",
+  "registrationDisabledError": "Registration is currently disabled on this server.",
+  "invalidCredentialsError": "The email or password is incorrect.",
+  "accountSuspendedError": "Your account is suspended.",
+  "accountSuspendedWithReasonError": "Your account is suspended ({banType}). Reason: {reason}",
+  "@accountSuspendedWithReasonError": { "placeholders": { "banType": { "type": "String" }, "reason": { "type": "String" } } },
+  "requestValidationError": "Some information is invalid. Review the fields and try again.",
   "passwordLabel": "Password",
-  "passwordLengthError": "Password must be between 6 and 100 characters.",
+  "passwordRequiredError": "Please enter your password.",
+  "passwordLengthError": "Password must be between 12 and 128 characters.",
   "confirmPasswordLabel": "Confirm Password",
   "confirmPasswordRequiredError": "Please confirm your password.",
   "passwordsDoNotMatchError": "Passwords do not match.",
@@ -209,7 +216,7 @@
   "passwordStrengthFair": "Fair",
   "passwordStrengthGood": "Good",
   "passwordStrengthStrong": "Strong",
-  "passwordReqMinLength": "6+ chars",
+  "passwordReqMinLength": "12+ chars",
   "passwordReqUpperLower": "A-z",
   "passwordReqNumber": "0-9",
   "passwordReqSymbol": "#@!",
@@ -580,6 +587,7 @@
   "colonyChatTooltip": "Real-time chat",
   "colonyInboxTooltip": "Inbox & Direct Messages",
   "colonyStaffModerationTooltip": "Staff Moderation",
+  "colonyIamStaffTooltip": "Users & Roles (IAM)",
   "profileRoleLabel": "Role",
   "profileNicknameHistoryButton": "Nickname history",
   "profileMySanctionsButton": "Account sanctions",
@@ -785,14 +793,14 @@
     }
   },
   "nicknameInQuarantineError": "This nickname is temporarily reserved and cannot be used yet.",
-  "nicknameChangeCooldownUntil": "You can change your nickname again on {date}.",
   "nicknameCooldownGenericError": "You can change your nickname after the 7-day waiting period.",
-  "nicknameChangeFailedError": "Could not change your nickname. Please try again.",
-  "@nicknameChangeCooldownUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  }
+  "nicknameChangeCooldownRemaining": "You can change your nickname again in {remaining}.",
+  "@nicknameChangeCooldownRemaining": { "placeholders": { "remaining": { "type": "String" } } },
+  "nicknameCooldownDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@nicknameCooldownDays": { "placeholders": { "count": { "type": "num" } } },
+  "nicknameCooldownHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@nicknameCooldownHours": { "placeholders": { "count": { "type": "num" } } },
+  "nicknameCooldownMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@nicknameCooldownMinutes": { "placeholders": { "count": { "type": "num" } } },
+  "nicknameChangeFailedError": "Could not change your nickname. Please try again."
 }

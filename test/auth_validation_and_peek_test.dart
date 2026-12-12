@@ -150,6 +150,103 @@ void main() {
       expect(editable.obscureText, isTrue);
     });
 
+    testWidgets('registration validates length, not password strength', (tester) async {
+      await tester.pumpWidget(_wrapWithL10n(AuthScreen(
+        server: server,
+        status: status,
+        storage: ServerStorage(),
+        onServerUpdated: (_) async {},
+      )));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Register'));
+      await tester.pumpAndSettle();
+
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'Pilot_Alpha');
+      await tester.enterText(fields.at(1), 'pilot@example.com');
+      await tester.enterText(fields.at(2), 'abcdefghijkl');
+      await tester.enterText(fields.at(3), 'abcdefghijkl');
+      await tester.pump();
+      expect(find.text('Fair'), findsOneWidget);
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Create Account')).onPressed, isNotNull);
+
+      await tester.enterText(fields.at(2), 'abcdefghijk');
+      await tester.enterText(fields.at(3), 'abcdefghijk');
+      await tester.pump();
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Create Account')).onPressed, isNull);
+
+      await tester.enterText(fields.at(2), 'a' * 129);
+      await tester.enterText(fields.at(3), 'a' * 129);
+      await tester.pump();
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Create Account')).onPressed, isNull);
+    });
+
+    testWidgets('localizes invalid credentials in Portuguese and accepts short login passwords', (tester) async {
+      var loginRequested = false;
+      final mockHttp = MockClient((request) async {
+        loginRequested = true;
+        return http.Response(
+        jsonEncode({'status': 401, 'title': 'Unauthorized', 'code': 'INVALID_CREDENTIALS', 'detail': 'Invalid email or password.'}),
+        401,
+        headers: {'content-type': 'application/problem+json'},
+      );
+      });
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AuthScreen(
+          server: server,
+          status: status,
+          apiClient: HerrchtApiClient(mockHttp),
+          storage: ServerStorage(),
+          onServerUpdated: (_) async {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).at(0), 'pilot@example.com');
+      await tester.enterText(find.byType(TextFormField).at(1), 'x');
+      await tester.pump();
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Entrar')).onPressed, isNotNull);
+      await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
+      await tester.pumpAndSettle();
+      expect(loginRequested, isTrue);
+      expect(find.text('O e-mail ou a senha está incorreto.'), findsOneWidget);
+      expect(find.textContaining('HTTP 401'), findsNothing);
+    });
+
+    testWidgets('localizes account suspension and keeps server reason', (tester) async {
+      final api = HerrchtApiClient(MockClient((request) async => http.Response(
+        jsonEncode({
+          'status': 403,
+          'title': 'Forbidden',
+          'code': 'ACCOUNT_BANNED',
+          'detail': 'Your account is suspended (TEMPORARY). Reason: Abuse.',
+        }),
+        403,
+        headers: {'content-type': 'application/problem+json'},
+      )));
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AuthScreen(
+          server: server,
+          status: status,
+          apiClient: api,
+          storage: ServerStorage(),
+          onServerUpdated: (_) async {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).at(0), 'pilot@example.com');
+      await tester.enterText(find.byType(TextFormField).at(1), 'x');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Sua conta está suspensa (TEMPORARY). Motivo: Abuse.'), findsOneWidget);
+    });
+
     testWidgets(
         'register validates confirmation, displays strength, and flags 409 EMAIL_ALREADY_IN_USE on field',
         (tester) async {

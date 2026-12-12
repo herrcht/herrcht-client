@@ -36,7 +36,7 @@ Future<void> _expectLocalizedNicknameError(
   required String detail,
   required int status,
   required String expectedMessage,
-  bool expectFormattedDate = false,
+  bool expectRemainingDuration = false,
 }) async {
   final mockHttp = MockClient((request) async {
     if (request.url.path == '/api/auth/me') {
@@ -80,8 +80,8 @@ Future<void> _expectLocalizedNicknameError(
   await tester.pumpAndSettle();
 
   expect(find.textContaining(expectedMessage), findsOneWidget);
-  if (expectFormattedDate) {
-    expect(find.textContaining('19 de dez.'), findsOneWidget);
+  if (expectRemainingDuration) {
+    expect(find.textContaining('3 dias'), findsOneWidget);
     expect(find.textContaining('2026-12-19T'), findsNothing);
   }
 }
@@ -249,18 +249,17 @@ void main() {
   });
 
   testWidgets(
-    'localizes cooldown and formats the server-provided next change date',
+    'localizes cooldown as remaining time until the next change',
     (tester,
   ) async {
     await _expectLocalizedNicknameError(
       tester,
       server: server,
       code: 'NICKNAME_CHANGE_COOLDOWN',
-      detail:
-          'You can change your nickname again after 2026-12-19T10:30:00Z.',
+      detail: 'You can change your nickname again after ${DateTime.now().toUtc().add(const Duration(days: 3)).toIso8601String()}.',
       status: 429,
-      expectedMessage: 'Você poderá alterar seu nickname novamente em ',
-      expectFormattedDate: true,
+      expectedMessage: 'Você poderá alterar seu nickname novamente em 3 dias.',
+      expectRemainingDuration: true,
     );
   });
 

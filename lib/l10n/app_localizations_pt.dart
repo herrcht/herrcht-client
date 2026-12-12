@@ -297,11 +297,33 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este endereço de e-mail já está em uso.';
 
   @override
+  String get registrationDisabledError =>
+      'O cadastro está desativado neste servidor.';
+
+  @override
+  String get invalidCredentialsError => 'O e-mail ou a senha está incorreto.';
+
+  @override
+  String get accountSuspendedError => 'Sua conta está suspensa.';
+
+  @override
+  String accountSuspendedWithReasonError(String banType, String reason) {
+    return 'Sua conta está suspensa ($banType). Motivo: $reason';
+  }
+
+  @override
+  String get requestValidationError =>
+      'Algumas informações são inválidas. Revise os campos e tente novamente.';
+
+  @override
   String get passwordLabel => 'Senha';
 
   @override
+  String get passwordRequiredError => 'Informe sua senha.';
+
+  @override
   String get passwordLengthError =>
-      'A senha deve ter entre 6 e 100 caracteres.';
+      'A senha deve ter entre 12 e 128 caracteres.';
 
   @override
   String get confirmPasswordLabel => 'Confirmar Senha';
@@ -328,7 +350,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get passwordStrengthStrong => 'Forte';
 
   @override
-  String get passwordReqMinLength => '6+ caracteres';
+  String get passwordReqMinLength => '12+ caracteres';
 
   @override
   String get passwordReqUpperLower => 'A-z';
@@ -1003,6 +1025,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get colonyStaffModerationTooltip => 'Moderação da Equipe';
 
   @override
+  String get colonyIamStaffTooltip => 'Usuários e Cargos (IAM)';
+
+  @override
   String get profileRoleLabel => 'Cargo';
 
   @override
@@ -1380,13 +1405,46 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este nickname está temporariamente reservado e ainda não pode ser usado.';
 
   @override
-  String nicknameChangeCooldownUntil(String date) {
-    return 'Você poderá alterar seu nickname novamente em $date.';
+  String get nicknameCooldownGenericError =>
+      'Você poderá alterar seu nickname após o intervalo de 7 dias.';
+
+  @override
+  String nicknameChangeCooldownRemaining(String remaining) {
+    return 'Você poderá alterar seu nickname novamente em $remaining.';
   }
 
   @override
-  String get nicknameCooldownGenericError =>
-      'Você poderá alterar seu nickname após o intervalo de 7 dias.';
+  String nicknameCooldownDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nicknameCooldownHours(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas',
+      one: '1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nicknameCooldownMinutes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get nicknameChangeFailedError =>

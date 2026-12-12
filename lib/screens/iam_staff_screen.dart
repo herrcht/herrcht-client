@@ -1271,7 +1271,8 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                                       .toList(),
                                 ),
                               ],
-                              if (widget.currentUser.canManageRoles) ...[
+                              if (widget.currentUser.canManageRoles &&
+                                  !role.isImmutable) ...[
                                 const SizedBox(height: 8),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.end,

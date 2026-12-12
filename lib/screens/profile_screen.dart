@@ -514,13 +514,6 @@ class _EditNicknameDialogState extends State<_EditNicknameDialog> {
     return _normalize(_controller.text) == _takenNicknameNormalized;
   }
 
-  String _formatDateTime(DateTime value) {
-    final localDate = value.toLocal();
-    final localizations = MaterialLocalizations.of(context);
-    return '${localizations.formatMediumDate(localDate)} '
-        '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(localDate))}';
-  }
-
   DateTime? _cooldownUntilFromDetail(String detail) {
     final match = RegExp(r'\bafter\s+(.+)$').firstMatch(detail);
     if (match == null) return null;
@@ -534,9 +527,23 @@ class _EditNicknameDialogState extends State<_EditNicknameDialog> {
         return widget.l10n.nicknameInQuarantineError;
       case 'NICKNAME_CHANGE_COOLDOWN':
         final until = _cooldownUntilFromDetail(problem.detail);
-        return until == null
-            ? widget.l10n.nicknameCooldownGenericError
-            : widget.l10n.nicknameChangeCooldownUntil(_formatDateTime(until));
+        if (until == null) return widget.l10n.nicknameCooldownGenericError;
+        final remaining = until.toUtc().difference(DateTime.now().toUtc());
+        if (remaining <= Duration.zero) {
+          return widget.l10n.nicknameCooldownGenericError;
+        }
+        final minutes = (remaining.inSeconds / 60).ceil();
+        final String formatted;
+        if (minutes >= 24 * 60) {
+          formatted = widget.l10n.nicknameCooldownDays(
+            (minutes / (24 * 60)).ceil(),
+          );
+        } else if (minutes >= 60) {
+          formatted = widget.l10n.nicknameCooldownHours((minutes / 60).ceil());
+        } else {
+          formatted = widget.l10n.nicknameCooldownMinutes(minutes);
+        }
+        return widget.l10n.nicknameChangeCooldownRemaining(formatted);
       case 'VALIDATION_ERROR':
         return widget.l10n.nicknameInvalidError;
       default:

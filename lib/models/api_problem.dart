@@ -5,12 +5,14 @@ class ApiProblem implements Exception {
   final String title;
   final String detail;
   final String? code;
+  final Map<String, String> fieldErrors;
 
   const ApiProblem({
     required this.status,
     required this.title,
     required this.detail,
     this.code,
+    this.fieldErrors = const {},
   });
 
   String get displayMessage {
@@ -32,6 +34,7 @@ class ApiProblem implements Exception {
               (decoded['detail'] as String?) ??
               'Unexpected error communicating with server.',
           code: decoded['code'] as String?,
+          fieldErrors: _parseFieldErrors(decoded['errors']),
         );
       }
     } catch (_) {
@@ -42,6 +45,15 @@ class ApiProblem implements Exception {
       title: 'HTTP Error $statusCode',
       detail: 'Server returned status code $statusCode.',
     );
+  }
+
+  static Map<String, String> _parseFieldErrors(Object? value) {
+    if (value is! Map) return const {};
+    return Map.unmodifiable({
+      for (final entry in value.entries)
+        if (entry.key is String && entry.value != null)
+          entry.key as String: entry.value.toString(),
+    });
   }
 
   @override

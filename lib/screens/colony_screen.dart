@@ -12,6 +12,7 @@ import '../utils/naming_and_password_validator.dart';
 import '../widgets/player_avatar.dart';
 import 'chat_screen.dart';
 import 'inbox_screen.dart';
+import 'iam_staff_screen.dart';
 import 'moderation_staff_screen.dart';
 import 'profile_screen.dart';
 
@@ -297,6 +298,27 @@ class _ColonyScreenState extends State<ColonyScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => ModerationStaffScreen(
+          apiClient: _api,
+          baseUrl: _currentServer.baseUrl,
+          authToken: token,
+          currentUser: profile,
+        ),
+      ),
+    );
+  }
+
+  void _openIamStaff() {
+    final token = _currentServer.authToken;
+    final profile = _profile;
+    if (token == null || token.isEmpty || profile == null ||
+        !profile.hasAnyIamStaffAccess) {
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => IamStaffScreen(
           apiClient: _api,
           baseUrl: _currentServer.baseUrl,
           authToken: token,
@@ -731,6 +753,12 @@ class _ColonyScreenState extends State<ColonyScreen> {
               tooltip: l10n.colonyStaffModerationTooltip,
               icon: const Icon(Icons.shield_outlined),
               onPressed: _openStaffModeration,
+            ),
+          if (_profile?.hasAnyIamStaffAccess == true)
+            IconButton(
+              tooltip: l10n.colonyIamStaffTooltip,
+              icon: const Icon(Icons.admin_panel_settings_outlined),
+              onPressed: _openIamStaff,
             ),
           IconButton(
             tooltip: l10n.refreshDataTooltip,

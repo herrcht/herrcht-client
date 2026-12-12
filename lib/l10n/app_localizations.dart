@@ -596,16 +596,52 @@ abstract class AppLocalizations {
   /// **'This email address is already in use.'**
   String get emailAlreadyInUseError;
 
+  /// No description provided for @registrationDisabledError.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration is currently disabled on this server.'**
+  String get registrationDisabledError;
+
+  /// No description provided for @invalidCredentialsError.
+  ///
+  /// In en, this message translates to:
+  /// **'The email or password is incorrect.'**
+  String get invalidCredentialsError;
+
+  /// No description provided for @accountSuspendedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is suspended.'**
+  String get accountSuspendedError;
+
+  /// No description provided for @accountSuspendedWithReasonError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is suspended ({banType}). Reason: {reason}'**
+  String accountSuspendedWithReasonError(String banType, String reason);
+
+  /// No description provided for @requestValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Some information is invalid. Review the fields and try again.'**
+  String get requestValidationError;
+
   /// No description provided for @passwordLabel.
   ///
   /// In en, this message translates to:
   /// **'Password'**
   String get passwordLabel;
 
+  /// No description provided for @passwordRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password.'**
+  String get passwordRequiredError;
+
   /// No description provided for @passwordLengthError.
   ///
   /// In en, this message translates to:
-  /// **'Password must be between 6 and 100 characters.'**
+  /// **'Password must be between 12 and 128 characters.'**
   String get passwordLengthError;
 
   /// No description provided for @confirmPasswordLabel.
@@ -659,7 +695,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordReqMinLength.
   ///
   /// In en, this message translates to:
-  /// **'6+ chars'**
+  /// **'12+ chars'**
   String get passwordReqMinLength;
 
   /// No description provided for @passwordReqUpperLower.
@@ -1862,6 +1898,12 @@ abstract class AppLocalizations {
   /// **'Staff Moderation'**
   String get colonyStaffModerationTooltip;
 
+  /// No description provided for @colonyIamStaffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Users & Roles (IAM)'**
+  String get colonyIamStaffTooltip;
+
   /// No description provided for @profileRoleLabel.
   ///
   /// In en, this message translates to:
@@ -2522,17 +2564,35 @@ abstract class AppLocalizations {
   /// **'This nickname is temporarily reserved and cannot be used yet.'**
   String get nicknameInQuarantineError;
 
-  /// No description provided for @nicknameChangeCooldownUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'You can change your nickname again on {date}.'**
-  String nicknameChangeCooldownUntil(String date);
-
   /// No description provided for @nicknameCooldownGenericError.
   ///
   /// In en, this message translates to:
   /// **'You can change your nickname after the 7-day waiting period.'**
   String get nicknameCooldownGenericError;
+
+  /// No description provided for @nicknameChangeCooldownRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your nickname again in {remaining}.'**
+  String nicknameChangeCooldownRemaining(String remaining);
+
+  /// No description provided for @nicknameCooldownDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String nicknameCooldownDays(num count);
+
+  /// No description provided for @nicknameCooldownHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String nicknameCooldownHours(num count);
+
+  /// No description provided for @nicknameCooldownMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String nicknameCooldownMinutes(num count);
 
   /// No description provided for @nicknameChangeFailedError.
   ///

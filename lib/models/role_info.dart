@@ -29,6 +29,19 @@ class RoleInfo {
     this.updatedAt,
   });
 
+  bool get isImmutable {
+    final normalizedCode = code.trim().toUpperCase();
+    return system ||
+        const {
+          'ADMIN',
+          'MODERATOR',
+          'PLAYER',
+          'ROLE_ADMIN',
+          'ROLE_MODERATOR',
+          'ROLE_PLAYER',
+        }.contains(normalizedCode);
+  }
+
   List<String> get assignablePermissions => permissions
       .where((p) => !consolidatedSystemPermissions.contains(p))
       .toList();
