@@ -499,6 +499,13 @@
   "defaultRoleOption": "PLAYER (Padrão)",
   "okButton": "OK",
   "nicknameHistoryChangedAtLabel": "Alterado em: {date}",
+  "@nicknameHistoryChangedAtLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "iamNicknameAlreadyInUseError": "Este nickname já está em uso.",
   "iamNicknameInQuarantineError": "Este nickname está temporariamente reservado e ainda não pode ser usado.",
   "iamNicknameCooldownError": "O nickname ainda não pode ser alterado. Aguarde antes de tentar novamente.",
@@ -507,22 +514,15 @@
   "iamRenamePermissionDeniedError": "Você não tem permissão para alterar este nickname.",
   "iamRenameUserNotFoundError": "Não foi possível encontrar este usuário. Atualize a lista e tente novamente.",
   "iamRenameFailedError": "Não foi possível alterar o nickname. Tente novamente.",
-  "@nicknameHistoryChangedAtLabel": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "nicknameInQuarantineError": "Este nickname está temporariamente reservado e ainda não pode ser usado.",
   "nicknameChangeCooldownUntil": "Você poderá alterar seu nickname novamente em {date}.",
-  "nicknameCooldownGenericError": "Você poderá alterar seu nickname após o intervalo de 7 dias.",
-  "nicknameChangeFailedError": "Não foi possível alterar seu nickname. Tente novamente.",
   "@nicknameChangeCooldownUntil": {
     "placeholders": {
       "date": {
         "type": "String"
       }
     }
-  }
+  },
+  "nicknameCooldownGenericError": "Você poderá alterar seu nickname após o intervalo de 7 dias.",
+  "nicknameChangeFailedError": "Não foi possível alterar seu nickname. Tente novamente."
 }
