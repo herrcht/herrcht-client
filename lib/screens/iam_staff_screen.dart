@@ -6,6 +6,7 @@ import '../models/role_info.dart';
 import '../models/user_profile.dart';
 import '../services/herrcht_api_client.dart';
 import '../utils/naming_and_password_validator.dart';
+import '../widgets/dialog_text_controller_owner.dart';
 import '../widgets/nickname_history_dialog.dart';
 
 class IamStaffScreen extends StatefulWidget {
@@ -72,7 +73,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
   }) {
     return showDialog<T>(
       context: context,
-      builder: (dialogContext) => _TextEditingControllerOwner(
+      builder: (dialogContext) => DialogTextControllerOwner(
         controllers: controllers,
         child: builder(dialogContext),
       ),
@@ -675,8 +676,9 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                       }
                     } on ApiProblem catch (e) {
                       if (mounted) {
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(SnackBar(content: Text(e.displayMessage)));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(e.displayMessage)),
+                        );
                       }
                     }
                   },
@@ -1323,32 +1325,4 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
       ],
     );
   }
-}
-
-class _TextEditingControllerOwner extends StatefulWidget {
-  final List<TextEditingController> controllers;
-  final Widget child;
-
-  const _TextEditingControllerOwner({
-    required this.controllers,
-    required this.child,
-  });
-
-  @override
-  State<_TextEditingControllerOwner> createState() =>
-      _TextEditingControllerOwnerState();
-}
-
-class _TextEditingControllerOwnerState
-    extends State<_TextEditingControllerOwner> {
-  @override
-  void dispose() {
-    for (final controller in widget.controllers) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }

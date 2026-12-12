@@ -639,6 +639,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatActionReportPlayer => 'Report player';
 
   @override
+  String get chatActionViewPlayerProfile => 'View profile';
+
+  @override
+  String chatPlayerProfileTitle(String nickname) {
+    return 'Player profile: $nickname';
+  }
+
+  @override
   String get chatCloseErrorBannerButton => 'Dismiss';
 
   @override
@@ -783,6 +791,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mySanctionsOpenAppealButton => 'Open appeal thread';
+
+  @override
+  String get mySanctionsAppealButton => 'Appeal sanction';
+
+  @override
+  String get mySanctionsAppealDialogTitle => 'Appeal sanction';
+
+  @override
+  String get mySanctionsAppealDialogHint =>
+      'Explain why you believe this sanction should be reviewed.';
+
+  @override
+  String get mySanctionsAppealBodyLabel => 'Appeal details';
+
+  @override
+  String get mySanctionsAppealBodyRequired =>
+      'Enter the details of your appeal.';
+
+  @override
+  String get mySanctionsAppealSubmitButton => 'Submit appeal';
+
+  @override
+  String mySanctionsAppealSubject(String type) {
+    return 'Appeal: $type';
+  }
 
   @override
   String mySanctionsExpiresAtLabel(String date) {

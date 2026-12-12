@@ -6,6 +6,7 @@ import '../models/moderation_models.dart';
 import '../models/user_profile.dart';
 import '../services/herrcht_api_client.dart';
 import '../utils/moderation_messaging_validators.dart';
+import '../widgets/dialog_text_controller_owner.dart';
 import 'iam_staff_screen.dart';
 
 class ModerationStaffScreen extends StatefulWidget {
@@ -66,6 +67,19 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
     _broadcastSubjectController.dispose();
     _broadcastBodyController.dispose();
     super.dispose();
+  }
+
+  Future<T?> _showDialogWithControllers<T>({
+    required List<TextEditingController> controllers,
+    required WidgetBuilder builder,
+  }) {
+    return showDialog<T>(
+      context: context,
+      builder: (dialogContext) => DialogTextControllerOwner(
+        controllers: controllers,
+        child: builder(dialogContext),
+      ),
+    );
   }
 
   Future<void> _loadReports() async {
@@ -142,8 +156,8 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
     bool saving = false;
     String? dialogError;
 
-    final updated = await showDialog<bool>(
-      context: context,
+    final updated = await _showDialogWithControllers<bool>(
+      controllers: [noteController, sanctionIdController],
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final isNoteValid =
@@ -242,11 +256,13 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
                           );
                           if (ctx.mounted) Navigator.pop(ctx, true);
                         } on ApiProblem catch (p) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = p.displayMessage;
                           });
                         } catch (e) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = e.toString();
@@ -261,9 +277,6 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
         },
       ),
     );
-
-    noteController.dispose();
-    sanctionIdController.dispose();
 
     if (updated == true && mounted) {
       ScaffoldMessenger.of(context)
@@ -288,8 +301,14 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
     bool saving = false;
     String? dialogError;
 
-    final issued = await showDialog<bool>(
-      context: context,
+    final issued = await _showDialogWithControllers<bool>(
+      controllers: [
+        nickController,
+        durationController,
+        reasonController,
+        internalNoteController,
+        reportIdController,
+      ],
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final needsDuration = ModerationMessagingValidators.requiresDuration(
@@ -460,11 +479,13 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
                           );
                           if (ctx.mounted) Navigator.pop(ctx, true);
                         } on ApiProblem catch (p) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = p.displayMessage;
                           });
                         } catch (e) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = e.toString();
@@ -479,12 +500,6 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
         },
       ),
     );
-
-    nickController.dispose();
-    durationController.dispose();
-    reasonController.dispose();
-    internalNoteController.dispose();
-    reportIdController.dispose();
 
     if (issued == true && mounted) {
       ScaffoldMessenger.of(context)
@@ -502,8 +517,8 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
     bool saving = false;
     String? dialogError;
 
-    final revoked = await showDialog<bool>(
-      context: context,
+    final revoked = await _showDialogWithControllers<bool>(
+      controllers: [reasonController],
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final isReasonValid =
@@ -561,11 +576,13 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
                           );
                           if (ctx.mounted) Navigator.pop(ctx, true);
                         } on ApiProblem catch (p) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = p.displayMessage;
                           });
                         } catch (e) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             saving = false;
                             dialogError = e.toString();
@@ -580,8 +597,6 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
         },
       ),
     );
-
-    reasonController.dispose();
 
     if (revoked == true && mounted) {
       ScaffoldMessenger.of(

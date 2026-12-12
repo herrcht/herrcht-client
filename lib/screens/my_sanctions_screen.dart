@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/api_problem.dart';
+import '../models/messaging_models.dart';
 import '../models/moderation_models.dart';
 import '../services/herrcht_api_client.dart';
+import '../utils/moderation_messaging_validators.dart';
 import 'thread_detail_screen.dart';
 
 class MySanctionsScreen extends StatefulWidget {
@@ -84,6 +86,34 @@ class _MySanctionsScreenState extends State<MySanctionsScreen> {
       SanctionStatus.expired => l10n.sanctionStatusExpired,
       SanctionStatus.revoked => l10n.sanctionStatusRevoked,
     };
+  }
+
+  Future<void> _openAppeal(PlayerSanction sanction) async {
+    final l10n = AppLocalizations.of(context);
+    final detail = await showDialog<MessageThreadDetail>(
+      context: context,
+      builder: (_) => _AppealSanctionDialog(
+        apiClient: widget.apiClient,
+        baseUrl: widget.baseUrl,
+        authToken: widget.authToken,
+        sanctionId: sanction.id,
+        subject: l10n.mySanctionsAppealSubject(_typeLabel(l10n, sanction.type)),
+      ),
+    );
+    if (!mounted || detail == null) return;
+    await _loadSanctions();
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ThreadDetailScreen(
+          apiClient: widget.apiClient,
+          baseUrl: widget.baseUrl,
+          authToken: widget.authToken,
+          currentUserId: widget.currentUserId,
+          threadId: detail.thread.id,
+        ),
+      ),
+    );
   }
 
   @override
@@ -198,6 +228,13 @@ class _MySanctionsScreenState extends State<MySanctionsScreen> {
                               );
                             },
                           ),
+                        ] else ...[
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            icon: const Icon(Icons.gavel_outlined),
+                            label: Text(l10n.mySanctionsAppealButton),
+                            onPressed: () => _openAppeal(s),
+                          ),
                         ],
                       ],
                     ),
@@ -205,6 +242,127 @@ class _MySanctionsScreenState extends State<MySanctionsScreen> {
                 );
               },
             ),
+    );
+  }
+}
+
+class _AppealSanctionDialog extends StatefulWidget {
+  final HerrchtApiClient apiClient;
+  final String baseUrl;
+  final String authToken;
+  final String sanctionId;
+  final String subject;
+
+  const _AppealSanctionDialog({
+    required this.apiClient,
+    required this.baseUrl,
+    required this.authToken,
+    required this.sanctionId,
+    required this.subject,
+  });
+
+  @override
+  State<_AppealSanctionDialog> createState() => _AppealSanctionDialogState();
+}
+
+class _AppealSanctionDialogState extends State<_AppealSanctionDialog> {
+  final _bodyController = TextEditingController();
+  bool _submitting = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _bodyController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit(AppLocalizations l10n) async {
+    final body = _bodyController.text.trim();
+    if (!ModerationMessagingValidators.isValidBody(body)) {
+      setState(() => _error = l10n.mySanctionsAppealBodyRequired);
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      final detail = await widget.apiClient.openModerationAppeal(
+        baseUrl: widget.baseUrl,
+        authToken: widget.authToken,
+        sanctionId: widget.sanctionId,
+        subject: widget.subject,
+        body: body,
+      );
+      if (mounted) Navigator.of(context).pop(detail);
+    } on ApiProblem catch (problem) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _error = problem.displayMessage;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _error = error.toString();
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.mySanctionsAppealDialogTitle),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.mySanctionsAppealDialogHint),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _bodyController,
+              enabled: !_submitting,
+              minLines: 4,
+              maxLines: 8,
+              maxLength: ModerationMessagingValidators.defaultBodyMaxLength,
+              decoration: InputDecoration(
+                labelText: l10n.mySanctionsAppealBodyLabel,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
+          child: Text(l10n.cancelButton),
+        ),
+        FilledButton.icon(
+          onPressed: _submitting ? null : () => _submit(l10n),
+          icon: _submitting
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.send),
+          label: Text(l10n.mySanctionsAppealSubmitButton),
+        ),
+      ],
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../l10n/app_localizations.dart';
 import '../models/chat_models.dart';
 import '../services/herrcht_api_client.dart';
@@ -80,11 +81,9 @@ class _ChatScreenState extends State<ChatScreen> {
     return switch (status) {
       ChatConnectionStatus.connected => Colors.green,
       ChatConnectionStatus.connecting ||
-      ChatConnectionStatus.reconnecting =>
-        Colors.amber,
+      ChatConnectionStatus.reconnecting => Colors.amber,
       ChatConnectionStatus.error ||
-      ChatConnectionStatus.disconnected =>
-        Colors.redAccent,
+      ChatConnectionStatus.disconnected => Colors.redAccent,
     };
   }
 
@@ -107,6 +106,47 @@ class _ChatScreenState extends State<ChatScreen> {
           content: Text(l10n.reportSubmittedSnackBar(msg.senderNickname)),
         ),
       );
+    }
+  }
+
+  Future<void> _openPlayerProfile(
+    AppLocalizations l10n,
+    ChatMessageEvent message,
+  ) async {
+    final shouldReport = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.chatPlayerProfileTitle(message.senderNickname)),
+        content: Text(message.senderNickname),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            icon: const Icon(Icons.flag_outlined),
+            label: Text(l10n.chatActionReportPlayer),
+          ),
+        ],
+      ),
+    );
+    if (shouldReport == true && mounted) {
+      final reported = await ReportPlayerDialog.show(
+        context,
+        apiClient: widget.apiClient,
+        baseUrl: widget.baseUrl,
+        authToken: widget.authToken,
+        targetNickname: message.senderNickname,
+        sourceType: 'PROFILE',
+      );
+      if (reported == true && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.reportSubmittedSnackBar(message.senderNickname)),
+          ),
+        );
+      }
     }
   }
 
@@ -148,7 +188,10 @@ class _ChatScreenState extends State<ChatScreen> {
             SizedBox(
               height: 48,
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 scrollDirection: Axis.horizontal,
                 itemCount: channels.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
@@ -194,8 +237,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     itemBuilder: (context, index) {
                       final msg = messages[index];
                       final isMine = msg.senderUserId == widget.currentUserId;
-                      final time =
-                          msg.sentAt.toLocal().toString().substring(11, 16);
+                      final time = msg.sentAt.toLocal().toString().substring(
+                        11,
+                        16,
+                      );
 
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -211,13 +256,26 @@ class _ChatScreenState extends State<ChatScreen> {
                                 tooltip: l10n.chatPlayerActionsTooltip,
                                 onSelected: (action) {
                                   if (action == 'dm') {
-                                    widget.onOpenDirectMessage
-                                        ?.call(msg.senderNickname);
+                                    widget.onOpenDirectMessage?.call(
+                                      msg.senderNickname,
+                                    );
+                                  } else if (action == 'profile') {
+                                    _openPlayerProfile(l10n, msg);
                                   } else if (action == 'report') {
                                     _openReportDialog(l10n, msg);
                                   }
                                 },
                                 itemBuilder: (_) => [
+                                  PopupMenuItem(
+                                    value: 'profile',
+                                    child: ListTile(
+                                      dense: true,
+                                      leading: const Icon(Icons.person_outline),
+                                      title: Text(
+                                        l10n.chatActionViewPlayerProfile,
+                                      ),
+                                    ),
+                                  ),
                                   if (widget.onOpenDirectMessage != null)
                                     PopupMenuItem(
                                       value: 'dm',
@@ -242,8 +300,9 @@ class _ChatScreenState extends State<ChatScreen> {
                                   '${msg.senderNickname}: ',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
                                   ),
                                 ),
                               )
@@ -255,6 +314,18 @@ class _ChatScreenState extends State<ChatScreen> {
                                 ),
                               ),
                             Expanded(child: Text(msg.content)),
+                            if (!isMine)
+                              IconButton(
+                                tooltip: l10n.chatActionReportPlayer,
+                                visualDensity: VisualDensity.compact,
+                                constraints: const BoxConstraints.tightFor(
+                                  width: 36,
+                                  height: 36,
+                                ),
+                                padding: EdgeInsets.zero,
+                                onPressed: () => _openReportDialog(l10n, msg),
+                                icon: const Icon(Icons.flag_outlined, size: 18),
+                              ),
                           ],
                         ),
                       );

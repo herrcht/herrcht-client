@@ -1208,6 +1208,18 @@ abstract class AppLocalizations {
   /// **'Report player'**
   String get chatActionReportPlayer;
 
+  /// No description provided for @chatActionViewPlayerProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get chatActionViewPlayerProfile;
+
+  /// No description provided for @chatPlayerProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Player profile: {nickname}'**
+  String chatPlayerProfileTitle(String nickname);
+
   /// No description provided for @chatCloseErrorBannerButton.
   ///
   /// In en, this message translates to:
@@ -1483,6 +1495,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open appeal thread'**
   String get mySanctionsOpenAppealButton;
+
+  /// No description provided for @mySanctionsAppealButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Appeal sanction'**
+  String get mySanctionsAppealButton;
+
+  /// No description provided for @mySanctionsAppealDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appeal sanction'**
+  String get mySanctionsAppealDialogTitle;
+
+  /// No description provided for @mySanctionsAppealDialogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain why you believe this sanction should be reviewed.'**
+  String get mySanctionsAppealDialogHint;
+
+  /// No description provided for @mySanctionsAppealBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Appeal details'**
+  String get mySanctionsAppealBodyLabel;
+
+  /// No description provided for @mySanctionsAppealBodyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the details of your appeal.'**
+  String get mySanctionsAppealBodyRequired;
+
+  /// No description provided for @mySanctionsAppealSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit appeal'**
+  String get mySanctionsAppealSubmitButton;
+
+  /// No description provided for @mySanctionsAppealSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Appeal: {type}'**
+  String mySanctionsAppealSubject(String type);
 
   /// No description provided for @mySanctionsExpiresAtLabel.
   ///

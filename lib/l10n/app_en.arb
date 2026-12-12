@@ -389,6 +389,9 @@
   "chatPlayerActionsTooltip": "Player options",
   "chatActionSendDirectMessage": "Send direct message",
   "chatActionReportPlayer": "Report player",
+  "chatActionViewPlayerProfile": "View profile",
+  "chatPlayerProfileTitle": "Player profile: {nickname}",
+  "@chatPlayerProfileTitle": { "placeholders": { "nickname": { "type": "String" } } },
   "chatCloseErrorBannerButton": "Dismiss",
   "reportDialogTitle": "Report {nickname}",
   "@reportDialogTitle": {
@@ -451,6 +454,14 @@
   "mySanctionsScreenTitle": "Account Sanctions",
   "mySanctionsEmptyState": "No sanctions recorded on your account.",
   "mySanctionsOpenAppealButton": "Open appeal thread",
+  "mySanctionsAppealButton": "Appeal sanction",
+  "mySanctionsAppealDialogTitle": "Appeal sanction",
+  "mySanctionsAppealDialogHint": "Explain why you believe this sanction should be reviewed.",
+  "mySanctionsAppealBodyLabel": "Appeal details",
+  "mySanctionsAppealBodyRequired": "Enter the details of your appeal.",
+  "mySanctionsAppealSubmitButton": "Submit appeal",
+  "mySanctionsAppealSubject": "Appeal: {type}",
+  "@mySanctionsAppealSubject": { "placeholders": { "type": { "type": "String" } } },
   "mySanctionsExpiresAtLabel": "Expires at: {date}",
   "@mySanctionsExpiresAtLabel": {
     "placeholders": {

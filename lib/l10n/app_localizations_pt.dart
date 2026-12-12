@@ -643,6 +643,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chatActionReportPlayer => 'Denunciar jogador';
 
   @override
+  String get chatActionViewPlayerProfile => 'Ver perfil';
+
+  @override
+  String chatPlayerProfileTitle(String nickname) {
+    return 'Perfil de jogador: $nickname';
+  }
+
+  @override
   String get chatCloseErrorBannerButton => 'Fechar';
 
   @override
@@ -787,6 +795,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mySanctionsOpenAppealButton => 'Abrir conversa de apelação';
+
+  @override
+  String get mySanctionsAppealButton => 'Apelar da sanção';
+
+  @override
+  String get mySanctionsAppealDialogTitle => 'Apelação da sanção';
+
+  @override
+  String get mySanctionsAppealDialogHint =>
+      'Explique por que você acredita que esta sanção deve ser revisada.';
+
+  @override
+  String get mySanctionsAppealBodyLabel => 'Detalhes da apelação';
+
+  @override
+  String get mySanctionsAppealBodyRequired =>
+      'Informe os detalhes da apelação.';
+
+  @override
+  String get mySanctionsAppealSubmitButton => 'Enviar apelação';
+
+  @override
+  String mySanctionsAppealSubject(String type) {
+    return 'Apelação: $type';
+  }
 
   @override
   String mySanctionsExpiresAtLabel(String date) {
