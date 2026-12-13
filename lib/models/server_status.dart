@@ -61,10 +61,7 @@ class ServerStatus {
     required this.checkedAt,
   });
 
-  factory ServerStatus.fromJson(
-    Map<String, dynamic> json, {
-    int? pingMs,
-  }) {
+  factory ServerStatus.fromJson(Map<String, dynamic> json, {int? pingMs}) {
     return ServerStatus(
       serverName: (json['serverName'] as String?) ?? 'Herrcht Server',
       online: (json['online'] as bool?) ?? true,

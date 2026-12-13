@@ -25,7 +25,7 @@ void main() {
   group('HerrchtApiClient HTTP calls', () {
     test('fetchServerStatus parses status, links, docs and measures ping', () async {
       final mockHttp = MockClient((request) async {
-        if (request.url.path == '/api/v1/status') {
+        if (request.url.path == '/api/status') {
           return http.Response(
             jsonEncode({
               'serverName': 'Alpha Realm',
@@ -46,7 +46,7 @@ void main() {
             headers: {'content-type': 'application/json'},
           );
         }
-        if (request.url.path == '/api/v1/ping') {
+        if (request.url.path == '/api/ping') {
           return http.Response(
             jsonEncode({
               'clientTimestamp': 1733500000000,
@@ -129,5 +129,33 @@ void main() {
       loaded = await storage.loadServers();
       expect(loaded, isEmpty);
     });
+  });
+
+  test('fetchServerStatus sends language query parameter when provided', () async {
+    Uri? capturedUri;
+    final mockHttp = MockClient((request) async {
+      capturedUri = request.url;
+      return http.Response(
+        jsonEncode({
+          'serverName': 'Primus',
+          'online': true,
+          'registrationEnabled': true,
+          'links': {},
+          'docs': {'welcome': '# Bem-vindo', 'motd': '', 'rules': ''},
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    final api = HerrchtApiClient(mockHttp);
+    final status = await api.fetchServerStatus(
+      'http://localhost:8080',
+      includePing: false,
+      language: 'pt',
+    );
+
+    expect(capturedUri?.queryParameters['language'], 'pt');
+    expect(status.docs.welcome, '# Bem-vindo');
   });
 }

@@ -201,8 +201,8 @@ class BuildingInfo {
         (json['upgradeResourceCosts'] as Map<String, dynamic>?) ?? const {};
     final parsedCosts = <ResourceType, double>{};
     for (final entry in rawCosts.entries) {
-      parsedCosts[ResourceType.fromApi(entry.key)] =
-          (entry.value as num).toDouble();
+      parsedCosts[ResourceType.fromApi(entry.key)] = (entry.value as num)
+          .toDouble();
     }
 
     return BuildingInfo(
@@ -341,8 +341,9 @@ class PlanetState {
       planet: PlanetInfo.fromJson(json['planet'] as Map<String, dynamic>),
       acceleration: (json['acceleration'] as num?)?.toDouble() ?? 1.0,
       energy: EnergyBalance.fromJson(json['energy'] as Map<String, dynamic>),
-      workforce:
-          WorkforceInfo.fromJson(json['workforce'] as Map<String, dynamic>),
+      workforce: WorkforceInfo.fromJson(
+        json['workforce'] as Map<String, dynamic>,
+      ),
       resources: ((json['resources'] as List<dynamic>?) ?? const [])
           .map((e) => PlanetResource.fromJson(e as Map<String, dynamic>))
           .toList(),

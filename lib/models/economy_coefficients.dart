@@ -66,8 +66,8 @@ class BuildingSpec {
       if (raw is! Map<String, dynamic>) return const {};
       final result = <ResourceType, double>{};
       for (final entry in raw.entries) {
-        result[ResourceType.fromApi(entry.key)] =
-            (entry.value as num).toDouble();
+        result[ResourceType.fromApi(entry.key)] = (entry.value as num)
+            .toDouble();
       }
       return result;
     }
@@ -79,7 +79,8 @@ class BuildingSpec {
       baseBuildSeconds: (json['baseBuildSeconds'] as num).toInt(),
       costMultiplier: (json['costMultiplier'] as num).toDouble(),
       timeMultiplier: (json['timeMultiplier'] as num).toDouble(),
-      baseEnergyProduction: (json['baseEnergyProduction'] as num?)?.toInt() ?? 0,
+      baseEnergyProduction:
+          (json['baseEnergyProduction'] as num?)?.toInt() ?? 0,
       baseEnergyConsumption:
           (json['baseEnergyConsumption'] as num?)?.toInt() ?? 0,
       baseProductionPerHour: parseResourceMap(json['baseProductionPerHour']),
@@ -97,10 +98,7 @@ class EconomyCoefficients {
   final GlobalEconomyRules rules;
   final Map<BuildingType, BuildingSpec> buildings;
 
-  const EconomyCoefficients({
-    required this.rules,
-    required this.buildings,
-  });
+  const EconomyCoefficients({required this.rules, required this.buildings});
 
   /// Catálogo padrão espelhado do `BuildingCatalog` v0.2.0 do servidor.
   static const EconomyCoefficients defaultCatalog = EconomyCoefficients(
@@ -224,10 +222,7 @@ class EconomyCoefficients {
         costMultiplier: 1.48,
         timeMultiplier: 1.35,
         baseEnergyConsumption: 6,
-        baseConsumptionPerHour: {
-          ResourceType.food: 8,
-          ResourceType.water: 8,
-        },
+        baseConsumptionPerHour: {ResourceType.food: 8, ResourceType.water: 8},
         baseJobSlots: 120,
         creditPerWorkerPerHour: 0.25,
       ),
@@ -256,7 +251,9 @@ class EconomyCoefficients {
   /// Desserializa coeficientes enviados futuramente pelo endpoint do servidor.
   /// Faz fallback por construção para o catálogo padrão caso algum item falte.
   factory EconomyCoefficients.fromJson(Map<String, dynamic> json) {
-    final merged = Map<BuildingType, BuildingSpec>.from(defaultCatalog.buildings);
+    final merged = Map<BuildingType, BuildingSpec>.from(
+      defaultCatalog.buildings,
+    );
 
     final rawBuildings = json['buildings'];
     if (rawBuildings is List) {
@@ -270,10 +267,7 @@ class EconomyCoefficients {
       for (final entry in rawBuildings.entries) {
         final value = entry.value;
         if (value is Map<String, dynamic>) {
-          final mapWithType = <String, dynamic>{
-            'type': entry.key,
-            ...value,
-          };
+          final mapWithType = <String, dynamic>{'type': entry.key, ...value};
           final spec = BuildingSpec.fromJson(mapWithType);
           merged[spec.type] = spec;
         }
@@ -281,7 +275,9 @@ class EconomyCoefficients {
     }
 
     return EconomyCoefficients(
-      rules: GlobalEconomyRules.fromJson(json['rules'] as Map<String, dynamic>?),
+      rules: GlobalEconomyRules.fromJson(
+        json['rules'] as Map<String, dynamic>?,
+      ),
       buildings: Map.unmodifiable(merged),
     );
   }

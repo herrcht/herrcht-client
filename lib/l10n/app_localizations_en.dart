@@ -13,13 +13,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageNativeName => 'English';
 
   @override
-  String get appTitle => 'Herrcht';
+  String get connectButton => 'Connect';
 
   @override
-  String get serversScreenTitle => 'Herrcht — Instances';
+  String get cancelButton => 'Cancel';
+
+  @override
+  String get addButton => 'Add';
+
+  @override
+  String get retryButton => 'Try Again';
+
+  @override
+  String get officialBadge => 'OFFICIAL';
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsTooltip => 'Settings';
 
   @override
   String get languageSectionTitle => 'Language';
@@ -33,6 +45,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSystemDefaultSubtitle => 'Automatic fallback: English';
+
+  @override
+  String get serversScreenTitle => 'Herrcht — Instances';
 
   @override
   String myServersSection(int count) {
@@ -75,25 +90,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortAlphabetical => 'A–Z';
 
   @override
-  String get officialBadge => 'OFFICIAL';
-
-  @override
   String get saveToMyServers => 'Save to My Servers';
 
   @override
   String get alreadySaved => 'Saved';
-
-  @override
-  String get connectButton => 'Connect';
-
-  @override
-  String get cancelButton => 'Cancel';
-
-  @override
-  String get addButton => 'Add';
-
-  @override
-  String get retryButton => 'Try Again';
 
   @override
   String get pauseAutoRefreshTooltip => 'Pause auto-refresh (15s)';
@@ -103,9 +103,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refreshAllTooltip => 'Refresh all';
-
-  @override
-  String get settingsTooltip => 'Settings';
 
   @override
   String get thirdPartyDisclaimer =>
@@ -124,6 +121,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineStatus => 'Offline / Unreachable';
+
+  @override
+  String get serverStartingStatus => 'Starting up / Maintenance';
 
   @override
   String get removeFromMyServersTooltip => 'Remove from My Servers';
@@ -151,6 +151,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String serverUnavailableConnectSnack(String serverName) {
+    return '$serverName is currently starting up or under maintenance. Please try again shortly.';
+  }
+
+  @override
   String get addServerDialogTitle => 'Add Server Manually';
 
   @override
@@ -167,33 +172,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidUrlError => 'Please enter a valid URL.';
 
   @override
-  String get invalidUrlFormatError => 'Invalid URL format.';
-
-  @override
   String get duplicateServerError => 'This server is already in your list.';
 
   @override
-  String connectionFailedError(String error) {
-    return 'Connection failed: $error';
+  String get serverVersionExperimentalBadge => 'Experimental (dev)';
+
+  @override
+  String serverVersionBadge(String version) {
+    return 'v$version';
   }
 
   @override
-  String get mitmBlockedTitle =>
-      'Insecure HTTP Blocked (Man-in-the-Middle Risk)';
+  String get serverIncompatibleBadge => 'Incompatible';
 
   @override
-  String mitmBlockedMessage(String host) {
-    return 'Unencrypted HTTP is not allowed for public hosts ($host) because credentials and session tokens could be intercepted. Use HTTPS or search about Man-in-the-Middle attacks.';
+  String get serverIncompatibleTitle => 'Incompatible Server Version';
+
+  @override
+  String serverOutdatedBody(String serverVersion, String minVersion) {
+    return 'This server is running version $serverVersion, which is older than the minimum version supported by this client ($minVersion). Ask the server administrator to update.';
   }
 
   @override
-  String get searchOnGoogleButton => 'Search on Google';
+  String clientOutdatedBody(String serverVersion, String maxVersion) {
+    return 'This server is running version $serverVersion, which is newer than the maximum version supported by this client ($maxVersion). Please update your Herrcht client.';
+  }
 
   @override
-  String get continueSessionButton => 'Continue Session';
+  String serverVersionUnknownBody(String minVersion, String maxVersion) {
+    return 'Could not verify a compatible version for this server (expected $minVersion – $maxVersion).';
+  }
 
   @override
-  String get loginOrRegisterButton => 'Sign In / Register';
+  String get serverInfoTooltip => 'Server Info & Rules';
 
   @override
   String get docWelcomeTitle => 'Welcome';
@@ -205,14 +216,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docMotdTitle => 'Message of the Day (MOTD)';
 
   @override
-  String get docMotdSubtitle =>
-      'Recent announcements and news from administration';
-
-  @override
   String get docRulesTitle => 'Server Rules';
 
   @override
   String get docRulesSubtitle => 'Instance conduct guidelines and rules';
+
+  @override
+  String get emptyDocumentMessage => 'No content available for this document.';
+
+  @override
+  String get documentLinkFallbackLabel => 'Document link';
 
   @override
   String get externalLinksSectionTitle => 'Instance External Links';
@@ -250,16 +263,124 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get emptyDocumentMessage => 'No content available for this document.';
+  String get loginOrRegisterButton => 'Sign In / Register';
 
   @override
-  String get documentLinkFallbackLabel => 'Document link';
+  String get signInTabLabel => 'Sign In';
 
   @override
-  String get noActiveSessionError => 'No active session found for this server.';
+  String get registerTabLabel => 'Register';
+
+  @override
+  String get nicknameLabel => 'Nickname';
+
+  @override
+  String get nicknameLengthError =>
+      'Nickname must be between 3 and 50 characters.';
+
+  @override
+  String get nicknameInvalidError =>
+      'Use 3–50 characters: letters, numbers, single spaces, - or _ (must start and end with letter/number).';
+
+  @override
+  String get nicknameAlreadyInUseError => 'This nickname is already in use.';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get invalidEmailError => 'Please enter a valid email address.';
+
+  @override
+  String get emailAlreadyInUseError => 'This email address is already in use.';
+
+  @override
+  String get registrationDisabledError =>
+      'Registration is currently disabled on this server.';
+
+  @override
+  String get invalidCredentialsError => 'The email or password is incorrect.';
+
+  @override
+  String get accountSuspendedError => 'Your account is suspended.';
+
+  @override
+  String accountSuspendedWithReasonError(String banType, String reason) {
+    return 'Your account is suspended ($banType). Reason: $reason';
+  }
+
+  @override
+  String get requestValidationError =>
+      'Some information is invalid. Review the fields and try again.';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordRequiredError => 'Please enter your password.';
+
+  @override
+  String get passwordLengthError =>
+      'Password must be between 12 and 128 characters.';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm Password';
+
+  @override
+  String get confirmPasswordRequiredError => 'Please confirm your password.';
+
+  @override
+  String get passwordsDoNotMatchError => 'Passwords do not match.';
+
+  @override
+  String get holdToPeekPasswordTooltip => 'Hold to peek password';
+
+  @override
+  String get passwordStrengthWeak => 'Weak';
+
+  @override
+  String get passwordStrengthFair => 'Fair';
+
+  @override
+  String get passwordStrengthGood => 'Good';
+
+  @override
+  String get passwordStrengthStrong => 'Strong';
+
+  @override
+  String get passwordReqMinLength => '12+ chars';
+
+  @override
+  String get passwordReqUpperLower => 'A-z';
+
+  @override
+  String get passwordReqNumber => '0-9';
+
+  @override
+  String get passwordReqSymbol => '#@!';
+
+  @override
+  String get createAccountButton => 'Create Account';
+
+  @override
+  String get editNicknameTooltip => 'Edit nickname';
+
+  @override
+  String get editNicknameDialogTitle => 'Change Nickname';
+
+  @override
+  String nicknameUpdatedSnack(String nickname) {
+    return 'Nickname updated to \"$nickname\".';
+  }
 
   @override
   String get playerProfileDefaultTitle => 'Player Profile';
+
+  @override
+  String get playerProfileTooltip => 'Player Profile';
+
+  @override
+  String get noActiveSessionError => 'No active session found for this server.';
 
   @override
   String get refreshDataTooltip => 'Refresh data';
@@ -283,33 +404,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endSessionButton => 'Sign Out (Logout)';
 
   @override
-  String get signInTabLabel => 'Sign In';
+  String get sessionExpiredTitle => 'Session Expired';
 
   @override
-  String get registerTabLabel => 'Register';
+  String sessionExpiredBody(String serverName) {
+    return 'Your session on $serverName has expired or is no longer valid. Please sign in again to continue.';
+  }
 
   @override
-  String get nicknameLabel => 'Nickname';
+  String get colonyRenameTooltip => 'Rename colony';
 
   @override
-  String get nicknameLengthError =>
-      'Nickname must be between 3 and 50 characters.';
+  String get colonyRenameDialogTitle => 'Rename Colony';
 
   @override
-  String get emailLabel => 'Email';
+  String get colonyNameLabel => 'Colony Name';
 
   @override
-  String get invalidEmailError => 'Please enter a valid email address.';
+  String get colonyNameInvalidError =>
+      'Use 3–40 characters: letters, numbers, single spaces, - or \' (must start and end with letter/number).';
 
   @override
-  String get passwordLabel => 'Password';
+  String get saveButton => 'Save';
 
   @override
-  String get passwordLengthError =>
-      'Password must be between 6 and 100 characters.';
-
-  @override
-  String get createAccountButton => 'Create Account';
+  String colonyRenamedSnack(String name) {
+    return 'Colony renamed to \"$name\".';
+  }
 
   @override
   String get enterColonyButton => 'Enter Capital Colony';
@@ -333,9 +454,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String colonyPerHourSuffix(String rate) {
     return '$rate/h';
   }
-
-  @override
-  String get colonyBuildingQueueTitle => 'Active Construction';
 
   @override
   String colonyUpgradingToLevel(String building, int level) {
@@ -443,25 +561,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Provides high-output industrial jobs and economic growth.';
 
   @override
-  String get sessionExpiredTitle => 'Session Expired';
-
-  @override
-  String sessionExpiredBody(String serverName) {
-    return 'Your session on $serverName has expired or is no longer valid. Please sign in again to continue.';
-  }
-
-  @override
-  String get serverInfoTooltip => 'Server Info & Rules';
-
-  @override
-  String get playerProfileTooltip => 'Player Profile';
-
-  @override
-  String buildingDetailsTitle(String buildingName) {
-    return '$buildingName — Progression';
-  }
-
-  @override
   String get buildingNext20LevelsTitle => 'Next 20 Levels Projection';
 
   @override
@@ -503,16 +602,873 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buildingTapHint => 'Tap card for details & next 20 levels';
 
   @override
-  String get updateAvailableTitle => 'Update Available';
+  String get chatScreenTitle => 'Communications — Chat';
 
   @override
-  String updateAvailableBody(String remoteVersion, String currentVersion) {
-    return 'A new version of Herrcht Client ($remoteVersion) is available. You are currently running $currentVersion.';
+  String get chatStatusConnected => 'Connected';
+
+  @override
+  String get chatStatusConnecting => 'Connecting...';
+
+  @override
+  String get chatStatusReconnecting => 'Reconnecting...';
+
+  @override
+  String get chatStatusError => 'Connection error';
+
+  @override
+  String get chatStatusDisconnected => 'Disconnected';
+
+  @override
+  String get chatEmptyChannelHint =>
+      'No messages in this channel yet.\nMessages are ephemeral in real time.';
+
+  @override
+  String get chatMessageInputHint => 'Type your message in the channel...';
+
+  @override
+  String get chatSendTooltip => 'Send';
+
+  @override
+  String get chatPlayerActionsTooltip => 'Player options';
+
+  @override
+  String get chatActionSendDirectMessage => 'Send direct message';
+
+  @override
+  String get chatActionReportPlayer => 'Report player';
+
+  @override
+  String get chatActionViewPlayerProfile => 'View profile';
+
+  @override
+  String chatPlayerProfileTitle(String nickname) {
+    return 'Player profile: $nickname';
   }
 
   @override
-  String get updateIgnoreButton => 'Later';
+  String get chatCloseErrorBannerButton => 'Dismiss';
 
   @override
-  String get updateDownloadButton => 'Download Update';
+  String reportDialogTitle(String nickname) {
+    return 'Report $nickname';
+  }
+
+  @override
+  String get reportCategoryLabel => 'Category';
+
+  @override
+  String get reportCategoryHarassment => 'Harassment / Abuse';
+
+  @override
+  String get reportCategorySpam => 'Spam / Flood';
+
+  @override
+  String get reportCategoryImpersonation => 'Impersonation';
+
+  @override
+  String get reportCategoryCheating => 'Cheating / Exploit';
+
+  @override
+  String get reportCategoryOther => 'Other reason';
+
+  @override
+  String get reportDescriptionLabel => 'Incident description';
+
+  @override
+  String get reportDescriptionHint =>
+      'Explain what happened for moderation review...';
+
+  @override
+  String get reportDescriptionMinLengthError =>
+      'Please describe the incident with at least 10 characters.';
+
+  @override
+  String get reportCancelButton => 'Cancel';
+
+  @override
+  String get reportSubmitButton => 'Submit report';
+
+  @override
+  String reportSubmittedSnackBar(String nickname) {
+    return 'Report against $nickname submitted.';
+  }
+
+  @override
+  String get inboxScreenTitle => 'Communications — Inbox';
+
+  @override
+  String get inboxNewDirectMessageTooltip => 'New direct message';
+
+  @override
+  String get inboxTabAll => 'All';
+
+  @override
+  String get inboxTabDirect => 'Direct';
+
+  @override
+  String get inboxTabSystem => 'System';
+
+  @override
+  String get inboxTabArchived => 'Archived';
+
+  @override
+  String get inboxEmptyState => 'No conversations in this view.';
+
+  @override
+  String get inboxRetryButton => 'Retry';
+
+  @override
+  String get inboxArchiveTooltip => 'Archive conversation';
+
+  @override
+  String get inboxUnarchiveTooltip => 'Restore from archive';
+
+  @override
+  String get inboxThreadArchivedSnackBar => 'Conversation archived.';
+
+  @override
+  String get inboxThreadUnarchivedSnackBar => 'Conversation restored.';
+
+  @override
+  String get inboxChannelSystemTag => 'SYSTEM';
+
+  @override
+  String get inboxChannelAppealTag => 'APPEAL';
+
+  @override
+  String get inboxChannelDirectTag => 'DIRECT';
+
+  @override
+  String get inboxThreadClosedBadge => 'CLOSED';
+
+  @override
+  String get newDmDialogTitle => 'New Direct Message';
+
+  @override
+  String get newDmRecipientLabel => 'Recipient nickname';
+
+  @override
+  String get newDmRecipientHint => 'Exact player nickname';
+
+  @override
+  String get newDmSubjectLabel => 'Subject';
+
+  @override
+  String get newDmSubjectHint => 'Conversation topic';
+
+  @override
+  String get newDmBodyLabel => 'Message';
+
+  @override
+  String get newDmBodyHint => 'Write your message...';
+
+  @override
+  String get newDmValidationError =>
+      'Fill in recipient, subject (min. 3 chars) and message.';
+
+  @override
+  String get newDmSendButton => 'Send message';
+
+  @override
+  String get threadDetailReplyHint => 'Write a reply...';
+
+  @override
+  String get threadDetailClosedNotice =>
+      'This conversation is closed and no longer accepts replies.';
+
+  @override
+  String get threadDetailEmptyMessages => 'No messages in this thread.';
+
+  @override
+  String get threadDetailReportSenderTooltip => 'Report sender';
+
+  @override
+  String get mySanctionsScreenTitle => 'Account Sanctions';
+
+  @override
+  String get mySanctionsEmptyState => 'No sanctions recorded on your account.';
+
+  @override
+  String get mySanctionsOpenAppealButton => 'Open appeal thread';
+
+  @override
+  String get mySanctionsAppealButton => 'Appeal sanction';
+
+  @override
+  String get mySanctionsAppealDialogTitle => 'Appeal sanction';
+
+  @override
+  String get mySanctionsAppealDialogHint =>
+      'Explain why you believe this sanction should be reviewed.';
+
+  @override
+  String get mySanctionsAppealBodyLabel => 'Appeal details';
+
+  @override
+  String get mySanctionsAppealBodyRequired =>
+      'Enter the details of your appeal.';
+
+  @override
+  String get mySanctionsAppealSubmitButton => 'Submit appeal';
+
+  @override
+  String mySanctionsAppealSubject(String type) {
+    return 'Appeal: $type';
+  }
+
+  @override
+  String mySanctionsExpiresAtLabel(String date) {
+    return 'Expires at: $date';
+  }
+
+  @override
+  String mySanctionsRevokedLabel(String date, String reason) {
+    return 'Revoked at $date: $reason';
+  }
+
+  @override
+  String get sanctionTypeWarning => 'Warning';
+
+  @override
+  String get sanctionTypeChatMute => 'Chat Mute';
+
+  @override
+  String get sanctionTypeTemporaryBan => 'Temporary Suspension';
+
+  @override
+  String get sanctionTypePermanentBan => 'Permanent Ban';
+
+  @override
+  String get sanctionStatusActive => 'ACTIVE';
+
+  @override
+  String get sanctionStatusExpired => 'EXPIRED';
+
+  @override
+  String get sanctionStatusRevoked => 'REVOKED';
+
+  @override
+  String get nicknameHistoryTitle => 'Nickname History';
+
+  @override
+  String nicknameHistoryNextChangeLabel(String date) {
+    return 'Next nickname change available at: $date';
+  }
+
+  @override
+  String get nicknameHistoryAvailableNowLabel =>
+      'Nickname change is available now.';
+
+  @override
+  String get nicknameHistoryEmptyState =>
+      'No previous nickname changes recorded.';
+
+  @override
+  String nicknameHistoryQuarantineUntilLabel(String date) {
+    return 'Reserved until: $date';
+  }
+
+  @override
+  String get nicknameHistoryAdministrativeTag => 'Administrative';
+
+  @override
+  String get closeButton => 'Close';
+
+  @override
+  String get staffModerationTitle => 'Staff Moderation';
+
+  @override
+  String get staffTabReports => 'Reports';
+
+  @override
+  String get staffTabSanctions => 'Sanctions';
+
+  @override
+  String get staffTabBroadcast => 'Broadcast';
+
+  @override
+  String get staffReportsFilterAll => 'All';
+
+  @override
+  String get staffReportsFilterOpen => 'Open';
+
+  @override
+  String get staffReportsFilterUnderReview => 'Under Review';
+
+  @override
+  String get staffReportsFilterResolved => 'Resolved';
+
+  @override
+  String get staffReportsFilterDismissed => 'Dismissed';
+
+  @override
+  String get staffReportsEmptyState => 'No reports found for this filter.';
+
+  @override
+  String staffReportSummaryLine(String reporter, String target) {
+    return 'Reporter: $reporter • Target: $target';
+  }
+
+  @override
+  String get staffReviewReportButton => 'Review';
+
+  @override
+  String get staffReviewDialogTitle => 'Review Report';
+
+  @override
+  String get staffReviewStatusLabel => 'New status';
+
+  @override
+  String get staffReviewResolutionNoteLabel => 'Resolution note';
+
+  @override
+  String get staffReviewResolutionNoteHint =>
+      'Explain the moderation decision...';
+
+  @override
+  String get staffReviewSanctionIdLabel => 'Resulting sanction ID (optional)';
+
+  @override
+  String get staffReviewValidationError =>
+      'Provide a resolution note (min. 5 characters).';
+
+  @override
+  String get staffReviewSavedSnackBar => 'Report updated.';
+
+  @override
+  String get staffSanctionsFilterAll => 'All';
+
+  @override
+  String get staffSanctionsFilterActive => 'Active';
+
+  @override
+  String get staffSanctionsFilterExpired => 'Expired';
+
+  @override
+  String get staffSanctionsFilterRevoked => 'Revoked';
+
+  @override
+  String get staffSanctionsEmptyState => 'No sanctions found for this filter.';
+
+  @override
+  String get staffIssueSanctionButton => 'Issue Sanction';
+
+  @override
+  String get staffIssueSanctionDialogTitle => 'Issue Moderation Sanction';
+
+  @override
+  String get staffSanctionTargetLabel => 'Target player nickname';
+
+  @override
+  String get staffSanctionTypeLabel => 'Sanction type';
+
+  @override
+  String get staffSanctionDurationLabel => 'Duration in minutes';
+
+  @override
+  String get staffSanctionDurationHint => 'Required for mute or temporary ban';
+
+  @override
+  String get staffSanctionReasonLabel => 'Public reason (shown to player)';
+
+  @override
+  String get staffSanctionInternalNoteLabel => 'Internal staff note (optional)';
+
+  @override
+  String get staffSanctionReportIdLabel => 'Related report ID (optional)';
+
+  @override
+  String get staffSanctionValidationError =>
+      'Fill in target nickname, reason (min. 5 chars) and duration when required.';
+
+  @override
+  String staffSanctionIssuedSnackBar(String nickname) {
+    return 'Sanction applied to $nickname.';
+  }
+
+  @override
+  String get staffRevokeSanctionButton => 'Revoke';
+
+  @override
+  String get staffRevokeDialogTitle => 'Revoke Active Sanction';
+
+  @override
+  String get staffRevokeReasonLabel => 'Revocation reason';
+
+  @override
+  String get staffRevokeValidationError =>
+      'Provide a revocation reason (min. 5 characters).';
+
+  @override
+  String get staffRevokeSuccessSnackBar => 'Sanction revoked.';
+
+  @override
+  String staffSanctionTargetLine(String target, String issuer) {
+    return 'Target: $target • Issued by: $issuer';
+  }
+
+  @override
+  String get staffBroadcastTitle => 'Official System Broadcast';
+
+  @override
+  String get staffBroadcastSubtitle =>
+      'Send an official notice to player inboxes.';
+
+  @override
+  String get staffBroadcastTargetRoleLabel =>
+      'Target role code (blank = all non-staff players)';
+
+  @override
+  String get staffBroadcastTargetRoleHint => 'For example, PLAYER';
+
+  @override
+  String get staffBroadcastSubjectLabel => 'Broadcast subject';
+
+  @override
+  String get staffBroadcastBodyLabel => 'Broadcast message';
+
+  @override
+  String get staffBroadcastValidationError =>
+      'Subject (min. 3 chars) and message are required.';
+
+  @override
+  String get staffBroadcastSendButton => 'Send broadcast';
+
+  @override
+  String staffBroadcastSuccessSnackBar(int count) {
+    return 'Broadcast delivered to $count recipients.';
+  }
+
+  @override
+  String get colonyChatTooltip => 'Real-time chat';
+
+  @override
+  String get colonyInboxTooltip => 'Inbox & Direct Messages';
+
+  @override
+  String get colonyStaffModerationTooltip => 'Staff Moderation';
+
+  @override
+  String get colonyIamStaffTooltip => 'Users & Roles (IAM)';
+
+  @override
+  String get profileRoleLabel => 'Role';
+
+  @override
+  String get profileNicknameHistoryButton => 'Nickname history';
+
+  @override
+  String get profileMySanctionsButton => 'Account sanctions';
+
+  @override
+  String get profileStaffModerationButton => 'Staff moderation panel';
+
+  @override
+  String get profileSessionsButton => 'Active sessions';
+
+  @override
+  String get profileIamStaffButton => 'Users & Roles (IAM)';
+
+  @override
+  String get sessionsScreenTitle => 'Active Sessions';
+
+  @override
+  String get sessionsRevokeOthersButton => 'Sign out all other sessions';
+
+  @override
+  String get sessionsRevokeOthersTitle => 'Sign out other sessions?';
+
+  @override
+  String get sessionsRevokeOthersConfirm =>
+      'All other active sessions on your account will be immediately terminated.';
+
+  @override
+  String get sessionsRevokeOthersAction => 'Sign out others';
+
+  @override
+  String sessionsRevokedOthersSnack(int count) {
+    return '$count other session(s) terminated.';
+  }
+
+  @override
+  String get sessionsRevokeSingleTitle => 'Terminate session?';
+
+  @override
+  String get sessionsRevokeCurrentConfirm =>
+      'This is your current session. Terminating it will sign you out immediately.';
+
+  @override
+  String get sessionsRevokeOtherConfirm =>
+      'This session will be immediately disconnected.';
+
+  @override
+  String get sessionsRevokeAction => 'Terminate';
+
+  @override
+  String get sessionsRevokedSingleSnack => 'Session terminated.';
+
+  @override
+  String get sessionsEmptyMessage => 'No active sessions found.';
+
+  @override
+  String get sessionsCurrentBadge => 'Current';
+
+  @override
+  String get sessionsCreatedLabel => 'Created';
+
+  @override
+  String get sessionsLastAccessLabel => 'Last active';
+
+  @override
+  String get sessionsExpiresLabel => 'Expires';
+
+  @override
+  String get iamScreenTitle => 'Users & Roles (IAM)';
+
+  @override
+  String get iamNoAccessMessage => 'You do not have IAM permissions.';
+
+  @override
+  String get iamUsersTabLabel => 'Users';
+
+  @override
+  String get iamRolesTabLabel => 'Roles';
+
+  @override
+  String get iamSearchUsersHint => 'Search by nickname or email...';
+
+  @override
+  String get iamSearchAction => 'Search';
+
+  @override
+  String get iamCreateAction => 'Create';
+
+  @override
+  String get iamEditAction => 'Edit';
+
+  @override
+  String get iamDeleteAction => 'Delete';
+
+  @override
+  String get iamCreateUserTitle => 'Create User';
+
+  @override
+  String get iamUserCreatedSnack => 'User created successfully.';
+
+  @override
+  String iamAssignRoleTitle(String nickname) {
+    return 'Assign role to $nickname';
+  }
+
+  @override
+  String get iamRoleAssignedSnack => 'Role updated.';
+
+  @override
+  String iamAdminRenameTitle(String nickname) {
+    return 'Rename $nickname';
+  }
+
+  @override
+  String get iamUserRenamedSnack => 'Nickname updated.';
+
+  @override
+  String iamResetPasswordTitle(String nickname) {
+    return 'Reset password for $nickname';
+  }
+
+  @override
+  String get iamNewPasswordLabel => 'New password';
+
+  @override
+  String get iamPasswordResetSnack =>
+      'Password reset and active sessions revoked.';
+
+  @override
+  String iamUserSessionsTitle(String nickname) {
+    return 'Sessions: $nickname';
+  }
+
+  @override
+  String get iamRevokeAllUserSessionsAction => 'Revoke all sessions';
+
+  @override
+  String iamDeleteUserTitle(String nickname) {
+    return 'Delete user $nickname?';
+  }
+
+  @override
+  String get iamDeleteUserConfirm =>
+      'This action permanently removes the user account and terminates all active sessions.';
+
+  @override
+  String get iamUserDeletedSnack => 'User deleted.';
+
+  @override
+  String get iamMenuAssignRole => 'Assign role';
+
+  @override
+  String get iamMenuRenameUser => 'Change nickname';
+
+  @override
+  String get iamMenuResetPassword => 'Reset password';
+
+  @override
+  String get iamMenuViewSessions => 'Active sessions';
+
+  @override
+  String get iamMenuDeleteUser => 'Delete account';
+
+  @override
+  String get iamCreateRoleTitle => 'New Role';
+
+  @override
+  String iamEditRoleTitle(String code) {
+    return 'Edit Role ($code)';
+  }
+
+  @override
+  String get iamRoleCodeLabel => 'Role code';
+
+  @override
+  String get iamRoleCodeInvalidError =>
+      'Must be 3-50 chars, start with a letter, and use only letters, numbers, or _.';
+
+  @override
+  String get iamRoleNameLabel => 'Display name';
+
+  @override
+  String get iamRoleDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get iamRolePriorityLabel => 'Priority';
+
+  @override
+  String get iamRolePermissionsSection => 'Granular permissions';
+
+  @override
+  String get iamRoleSavedSnack => 'Role saved.';
+
+  @override
+  String get iamSystemRoleBadge => 'System';
+
+  @override
+  String iamDeleteRoleTitle(String code) {
+    return 'Delete role $code?';
+  }
+
+  @override
+  String get iamDeleteRoleConfirm =>
+      'Are you sure you want to delete this custom role?';
+
+  @override
+  String get iamRoleDeletedSnack => 'Role deleted.';
+
+  @override
+  String get emailInvalidError => 'Enter a valid email address.';
+
+  @override
+  String get passwordInvalidError =>
+      'Use a password that meets the security requirements.';
+
+  @override
+  String staffReviewReportTitle(String nickname) {
+    return 'Review report about $nickname';
+  }
+
+  @override
+  String get staffReportNextStatusLabel => 'New status';
+
+  @override
+  String get staffResolutionNoteLabel => 'Resolution note';
+
+  @override
+  String get staffResultingSanctionIdLabel =>
+      'Resulting sanction ID (optional)';
+
+  @override
+  String get staffReportReviewedSnack => 'Report updated.';
+
+  @override
+  String get staffIssueSanctionTitle => 'Issue moderation sanction';
+
+  @override
+  String get staffTargetNicknameLabel => 'Target player nickname';
+
+  @override
+  String get staffSanctionDurationMinutesLabel => 'Duration in minutes';
+
+  @override
+  String get staffInternalNoteLabel => 'Internal staff note (optional)';
+
+  @override
+  String get staffRelatedReportIdLabel => 'Related report ID (optional)';
+
+  @override
+  String get staffIssueSanctionAction => 'Issue sanction';
+
+  @override
+  String get staffSanctionIssuedSnack => 'Sanction applied.';
+
+  @override
+  String staffRevokeSanctionTitle(String nickname) {
+    return 'Revoke sanction for $nickname';
+  }
+
+  @override
+  String get staffRevokeAction => 'Revoke';
+
+  @override
+  String get staffSanctionRevokedSnack => 'Sanction revoked.';
+
+  @override
+  String staffBroadcastSentSnack(int count) {
+    return 'Broadcast delivered to $count recipients.';
+  }
+
+  @override
+  String get reportStatusOpen => 'Open';
+
+  @override
+  String get reportStatusUnderReview => 'Under review';
+
+  @override
+  String get reportStatusResolved => 'Resolved';
+
+  @override
+  String get reportStatusDismissed => 'Dismissed';
+
+  @override
+  String get staffReportsTab => 'Reports';
+
+  @override
+  String get staffSanctionsTab => 'Sanctions';
+
+  @override
+  String get staffBroadcastTab => 'Broadcast';
+
+  @override
+  String get staffNoPermissionsMessage =>
+      'You do not have permission to view this panel.';
+
+  @override
+  String get staffFilterStatusLabel => 'Filter by status';
+
+  @override
+  String get staffFilterAll => 'All';
+
+  @override
+  String get staffNoReportsMessage => 'No reports found for this filter.';
+
+  @override
+  String get staffNoSanctionsMessage => 'No sanctions found for this filter.';
+
+  @override
+  String staffReportedByLine(String reporter, String target) {
+    return 'Reported by $reporter • Target: $target';
+  }
+
+  @override
+  String get staffReviewReportAction => 'Review';
+
+  @override
+  String get dmSubjectLabel => 'Subject';
+
+  @override
+  String get dmBodyLabel => 'Message';
+
+  @override
+  String get staffBroadcastSendAction => 'Send broadcast';
+
+  @override
+  String get defaultRoleOption => 'PLAYER (Default)';
+
+  @override
+  String get okButton => 'OK';
+
+  @override
+  String nicknameHistoryChangedAtLabel(String date) {
+    return 'Changed on: $date';
+  }
+
+  @override
+  String get iamNicknameAlreadyInUseError => 'This nickname is already in use.';
+
+  @override
+  String get iamNicknameInQuarantineError =>
+      'This nickname is temporarily reserved and cannot be used yet.';
+
+  @override
+  String get iamNicknameCooldownError =>
+      'This nickname cannot be changed yet. Please wait before trying again.';
+
+  @override
+  String get iamNicknameValidationError =>
+      'The nickname is invalid. Check the required format and try again.';
+
+  @override
+  String get iamRenameFeatureDisabledError =>
+      'Nickname changes by staff are disabled on this server.';
+
+  @override
+  String get iamRenamePermissionDeniedError =>
+      'You do not have permission to change this nickname.';
+
+  @override
+  String get iamRenameUserNotFoundError =>
+      'This user could not be found. Refresh the list and try again.';
+
+  @override
+  String get iamRenameFailedError =>
+      'Could not change the nickname. Please try again.';
+
+  @override
+  String get nicknameInQuarantineError =>
+      'This nickname is temporarily reserved and cannot be used yet.';
+
+  @override
+  String get nicknameCooldownGenericError =>
+      'You can change your nickname after the 7-day waiting period.';
+
+  @override
+  String nicknameChangeCooldownRemaining(String remaining) {
+    return 'You can change your nickname again in $remaining.';
+  }
+
+  @override
+  String nicknameCooldownDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nicknameCooldownHours(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nicknameCooldownMinutes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nicknameChangeFailedError =>
+      'Could not change your nickname. Please try again.';
 }
