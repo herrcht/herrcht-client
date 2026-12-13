@@ -137,7 +137,16 @@
   "invalidCredentialsError": "O e-mail ou a senha está incorreto.",
   "accountSuspendedError": "Sua conta está suspensa.",
   "accountSuspendedWithReasonError": "Sua conta está suspensa ({banType}). Motivo: {reason}",
-  "@accountSuspendedWithReasonError": { "placeholders": { "banType": { "type": "String" }, "reason": { "type": "String" } } },
+  "@accountSuspendedWithReasonError": {
+    "placeholders": {
+      "banType": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "requestValidationError": "Algumas informações são inválidas. Revise os campos e tente novamente.",
   "passwordLabel": "Senha",
   "passwordRequiredError": "Informe sua senha.",
@@ -256,7 +265,13 @@
   "chatActionReportPlayer": "Denunciar jogador",
   "chatActionViewPlayerProfile": "Ver perfil",
   "chatPlayerProfileTitle": "Perfil de jogador: {nickname}",
-  "@chatPlayerProfileTitle": { "placeholders": { "nickname": { "type": "String" } } },
+  "@chatPlayerProfileTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
   "chatCloseErrorBannerButton": "Fechar",
   "reportDialogTitle": "Denunciar {nickname}",
   "reportCategoryLabel": "Categoria",
@@ -312,7 +327,13 @@
   "mySanctionsAppealBodyRequired": "Informe os detalhes da apelação.",
   "mySanctionsAppealSubmitButton": "Enviar apelação",
   "mySanctionsAppealSubject": "Apelação: {type}",
-  "@mySanctionsAppealSubject": { "placeholders": { "type": { "type": "String" } } },
+  "@mySanctionsAppealSubject": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "mySanctionsExpiresAtLabel": "Expira em: {date}",
   "mySanctionsRevokedLabel": "Revogada em {date}: {reason}",
   "sanctionTypeWarning": "Advertência",
@@ -331,55 +352,11 @@
   "closeButton": "Fechar",
   "@_SECTION_STAFF_MODERATION": "=== Staff Moderation & System Broadcast ===",
   "staffModerationTitle": "Moderação da Equipe",
-  "staffTabReports": "Denúncias",
-  "staffTabSanctions": "Sanções",
-  "staffTabBroadcast": "Comunicado",
-  "staffReportsFilterAll": "Todas",
-  "staffReportsFilterOpen": "Abertas",
-  "staffReportsFilterUnderReview": "Em Análise",
-  "staffReportsFilterResolved": "Resolvidas",
-  "staffReportsFilterDismissed": "Arquivadas",
-  "staffReportsEmptyState": "Nenhuma denúncia encontrada para este filtro.",
-  "staffReportSummaryLine": "Autor: {reporter} • Alvo: {target}",
-  "staffReviewReportButton": "Analisar",
-  "staffReviewDialogTitle": "Analisar Denúncia",
-  "staffReviewStatusLabel": "Novo status",
-  "staffReviewResolutionNoteLabel": "Parecer da moderação",
-  "staffReviewResolutionNoteHint": "Explique a decisão tomada...",
-  "staffReviewSanctionIdLabel": "ID da sanção resultante (opcional)",
-  "staffReviewValidationError": "Informe um parecer (mín. 5 caracteres).",
-  "staffReviewSavedSnackBar": "Denúncia atualizada.",
-  "staffSanctionsFilterAll": "Todas",
-  "staffSanctionsFilterActive": "Ativas",
-  "staffSanctionsFilterExpired": "Expiradas",
-  "staffSanctionsFilterRevoked": "Revogadas",
-  "staffSanctionsEmptyState": "Nenhuma sanção encontrada para este filtro.",
-  "staffIssueSanctionButton": "Aplicar Sanção",
-  "staffIssueSanctionDialogTitle": "Aplicar Sanção de Moderação",
-  "staffSanctionTargetLabel": "Nickname do jogador alvo",
   "staffSanctionTypeLabel": "Tipo de sanção",
-  "staffSanctionDurationLabel": "Duração em minutos",
-  "staffSanctionDurationHint": "Obrigatório para mute ou ban temporário",
   "staffSanctionReasonLabel": "Motivo público (exibido ao jogador)",
-  "staffSanctionInternalNoteLabel": "Nota interna da equipe (opcional)",
-  "staffSanctionReportIdLabel": "ID da denúncia relacionada (opcional)",
-  "staffSanctionValidationError": "Preencha nickname, motivo (mín. 5 caracteres) e duração quando exigida.",
-  "staffSanctionIssuedSnackBar": "Sanção aplicada a {nickname}.",
-  "staffRevokeSanctionButton": "Revogar",
-  "staffRevokeDialogTitle": "Revogar Sanção Ativa",
   "staffRevokeReasonLabel": "Motivo da revogação",
-  "staffRevokeValidationError": "Informe o motivo da revogação (mín. 5 caracteres).",
-  "staffRevokeSuccessSnackBar": "Sanção revogada.",
-  "staffSanctionTargetLine": "Alvo: {target} • Aplicada por: {issuer}",
-  "staffBroadcastTitle": "Comunicado Oficial do Sistema",
-  "staffBroadcastSubtitle": "Envia um aviso oficial para a caixa de entrada dos jogadores.",
   "staffBroadcastTargetRoleLabel": "Código da role alvo (vazio = todos não-staff)",
   "staffBroadcastTargetRoleHint": "Por exemplo, PLAYER",
-  "staffBroadcastSubjectLabel": "Assunto do comunicado",
-  "staffBroadcastBodyLabel": "Mensagem do comunicado",
-  "staffBroadcastValidationError": "Assunto (mín. 3 caracteres) e mensagem são obrigatórios.",
-  "staffBroadcastSendButton": "Enviar comunicado",
-  "staffBroadcastSuccessSnackBar": "Comunicado entregue para {count} destinatários.",
   "@_SECTION_030_UI_INTEGRATION": "=== 0.3.0 Navigation & Profile Integration ===",
   "colonyChatTooltip": "Chat em tempo real",
   "colonyInboxTooltip": "Caixa de Entrada e DMs",
@@ -396,7 +373,6 @@
   "sessionsRevokeOthersButton": "Encerrar todas as outras sessões",
   "sessionsRevokeOthersTitle": "Encerrar outras sessões?",
   "sessionsRevokeOthersConfirm": "Todas as outras sessões ativas da sua conta serão desconectadas imediatamente.",
-  "sessionsRevokeOthersAction": "Encerrar outras",
   "sessionsRevokedOthersSnack": "{count} outra(s) sessão(ões) encerrada(s).",
   "sessionsRevokeSingleTitle": "Encerrar sessão?",
   "sessionsRevokeCurrentConfirm": "Esta é a sua sessão atual. Encerrá-la fará logout imediato.",
@@ -536,12 +512,36 @@
   "nicknameInQuarantineError": "Este nickname está temporariamente reservado e ainda não pode ser usado.",
   "nicknameCooldownGenericError": "Você poderá alterar seu nickname após o intervalo de 7 dias.",
   "nicknameChangeCooldownRemaining": "Você poderá alterar seu nickname novamente em {remaining}.",
-  "@nicknameChangeCooldownRemaining": { "placeholders": { "remaining": { "type": "String" } } },
+  "@nicknameChangeCooldownRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
   "nicknameCooldownDays": "{count, plural, =1{1 dia} other{{count} dias}}",
-  "@nicknameCooldownDays": { "placeholders": { "count": { "type": "num" } } },
+  "@nicknameCooldownDays": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "nicknameCooldownHours": "{count, plural, =1{1 hora} other{{count} horas}}",
-  "@nicknameCooldownHours": { "placeholders": { "count": { "type": "num" } } },
+  "@nicknameCooldownHours": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "nicknameCooldownMinutes": "{count, plural, =1{1 minuto} other{{count} minutos}}",
-  "@nicknameCooldownMinutes": { "placeholders": { "count": { "type": "num" } } },
+  "@nicknameCooldownMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "nicknameChangeFailedError": "Não foi possível alterar seu nickname. Tente novamente."
 }

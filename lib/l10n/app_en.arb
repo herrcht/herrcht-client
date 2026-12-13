@@ -203,7 +203,16 @@
   "invalidCredentialsError": "The email or password is incorrect.",
   "accountSuspendedError": "Your account is suspended.",
   "accountSuspendedWithReasonError": "Your account is suspended ({banType}). Reason: {reason}",
-  "@accountSuspendedWithReasonError": { "placeholders": { "banType": { "type": "String" }, "reason": { "type": "String" } } },
+  "@accountSuspendedWithReasonError": {
+    "placeholders": {
+      "banType": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "requestValidationError": "Some information is invalid. Review the fields and try again.",
   "passwordLabel": "Password",
   "passwordRequiredError": "Please enter your password.",
@@ -391,7 +400,13 @@
   "chatActionReportPlayer": "Report player",
   "chatActionViewPlayerProfile": "View profile",
   "chatPlayerProfileTitle": "Player profile: {nickname}",
-  "@chatPlayerProfileTitle": { "placeholders": { "nickname": { "type": "String" } } },
+  "@chatPlayerProfileTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
   "chatCloseErrorBannerButton": "Dismiss",
   "reportDialogTitle": "Report {nickname}",
   "@reportDialogTitle": {
@@ -461,7 +476,13 @@
   "mySanctionsAppealBodyRequired": "Enter the details of your appeal.",
   "mySanctionsAppealSubmitButton": "Submit appeal",
   "mySanctionsAppealSubject": "Appeal: {type}",
-  "@mySanctionsAppealSubject": { "placeholders": { "type": { "type": "String" } } },
+  "@mySanctionsAppealSubject": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "mySanctionsExpiresAtLabel": "Expires at: {date}",
   "@mySanctionsExpiresAtLabel": {
     "placeholders": {
@@ -511,89 +532,11 @@
   "closeButton": "Close",
   "@_SECTION_STAFF_MODERATION": "=== Staff Moderation & System Broadcast ===",
   "staffModerationTitle": "Staff Moderation",
-  "staffTabReports": "Reports",
-  "staffTabSanctions": "Sanctions",
-  "staffTabBroadcast": "Broadcast",
-  "staffReportsFilterAll": "All",
-  "staffReportsFilterOpen": "Open",
-  "staffReportsFilterUnderReview": "Under Review",
-  "staffReportsFilterResolved": "Resolved",
-  "staffReportsFilterDismissed": "Dismissed",
-  "staffReportsEmptyState": "No reports found for this filter.",
-  "staffReportSummaryLine": "Reporter: {reporter} • Target: {target}",
-  "@staffReportSummaryLine": {
-    "placeholders": {
-      "reporter": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "staffReviewReportButton": "Review",
-  "staffReviewDialogTitle": "Review Report",
-  "staffReviewStatusLabel": "New status",
-  "staffReviewResolutionNoteLabel": "Resolution note",
-  "staffReviewResolutionNoteHint": "Explain the moderation decision...",
-  "staffReviewSanctionIdLabel": "Resulting sanction ID (optional)",
-  "staffReviewValidationError": "Provide a resolution note (min. 5 characters).",
-  "staffReviewSavedSnackBar": "Report updated.",
-  "staffSanctionsFilterAll": "All",
-  "staffSanctionsFilterActive": "Active",
-  "staffSanctionsFilterExpired": "Expired",
-  "staffSanctionsFilterRevoked": "Revoked",
-  "staffSanctionsEmptyState": "No sanctions found for this filter.",
-  "staffIssueSanctionButton": "Issue Sanction",
-  "staffIssueSanctionDialogTitle": "Issue Moderation Sanction",
-  "staffSanctionTargetLabel": "Target player nickname",
   "staffSanctionTypeLabel": "Sanction type",
-  "staffSanctionDurationLabel": "Duration in minutes",
-  "staffSanctionDurationHint": "Required for mute or temporary ban",
   "staffSanctionReasonLabel": "Public reason (shown to player)",
-  "staffSanctionInternalNoteLabel": "Internal staff note (optional)",
-  "staffSanctionReportIdLabel": "Related report ID (optional)",
-  "staffSanctionValidationError": "Fill in target nickname, reason (min. 5 chars) and duration when required.",
-  "staffSanctionIssuedSnackBar": "Sanction applied to {nickname}.",
-  "@staffSanctionIssuedSnackBar": {
-    "placeholders": {
-      "nickname": {
-        "type": "String"
-      }
-    }
-  },
-  "staffRevokeSanctionButton": "Revoke",
-  "staffRevokeDialogTitle": "Revoke Active Sanction",
   "staffRevokeReasonLabel": "Revocation reason",
-  "staffRevokeValidationError": "Provide a revocation reason (min. 5 characters).",
-  "staffRevokeSuccessSnackBar": "Sanction revoked.",
-  "staffSanctionTargetLine": "Target: {target} • Issued by: {issuer}",
-  "@staffSanctionTargetLine": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      },
-      "issuer": {
-        "type": "String"
-      }
-    }
-  },
-  "staffBroadcastTitle": "Official System Broadcast",
-  "staffBroadcastSubtitle": "Send an official notice to player inboxes.",
   "staffBroadcastTargetRoleLabel": "Target role code (blank = all non-staff players)",
   "staffBroadcastTargetRoleHint": "For example, PLAYER",
-  "staffBroadcastSubjectLabel": "Broadcast subject",
-  "staffBroadcastBodyLabel": "Broadcast message",
-  "staffBroadcastValidationError": "Subject (min. 3 chars) and message are required.",
-  "staffBroadcastSendButton": "Send broadcast",
-  "staffBroadcastSuccessSnackBar": "Broadcast delivered to {count} recipients.",
-  "@staffBroadcastSuccessSnackBar": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@_SECTION_030_UI_INTEGRATION": "=== 0.3.0 Navigation & Profile Integration ===",
   "colonyChatTooltip": "Real-time chat",
   "colonyInboxTooltip": "Inbox & Direct Messages",
@@ -610,7 +553,6 @@
   "sessionsRevokeOthersButton": "Sign out all other sessions",
   "sessionsRevokeOthersTitle": "Sign out other sessions?",
   "sessionsRevokeOthersConfirm": "All other active sessions on your account will be immediately terminated.",
-  "sessionsRevokeOthersAction": "Sign out others",
   "sessionsRevokedOthersSnack": "{count} other session(s) terminated.",
   "@sessionsRevokedOthersSnack": {
     "placeholders": {
@@ -806,12 +748,36 @@
   "nicknameInQuarantineError": "This nickname is temporarily reserved and cannot be used yet.",
   "nicknameCooldownGenericError": "You can change your nickname after the 7-day waiting period.",
   "nicknameChangeCooldownRemaining": "You can change your nickname again in {remaining}.",
-  "@nicknameChangeCooldownRemaining": { "placeholders": { "remaining": { "type": "String" } } },
+  "@nicknameChangeCooldownRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
   "nicknameCooldownDays": "{count, plural, =1{1 day} other{{count} days}}",
-  "@nicknameCooldownDays": { "placeholders": { "count": { "type": "num" } } },
+  "@nicknameCooldownDays": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "nicknameCooldownHours": "{count, plural, =1{1 hour} other{{count} hours}}",
-  "@nicknameCooldownHours": { "placeholders": { "count": { "type": "num" } } },
+  "@nicknameCooldownHours": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "nicknameCooldownMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
-  "@nicknameCooldownMinutes": { "placeholders": { "count": { "type": "num" } } },
+  "@nicknameCooldownMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "nicknameChangeFailedError": "Could not change your nickname. Please try again."
 }

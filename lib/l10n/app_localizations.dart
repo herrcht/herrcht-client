@@ -1640,179 +1640,11 @@ abstract class AppLocalizations {
   /// **'Staff Moderation'**
   String get staffModerationTitle;
 
-  /// No description provided for @staffTabReports.
-  ///
-  /// In en, this message translates to:
-  /// **'Reports'**
-  String get staffTabReports;
-
-  /// No description provided for @staffTabSanctions.
-  ///
-  /// In en, this message translates to:
-  /// **'Sanctions'**
-  String get staffTabSanctions;
-
-  /// No description provided for @staffTabBroadcast.
-  ///
-  /// In en, this message translates to:
-  /// **'Broadcast'**
-  String get staffTabBroadcast;
-
-  /// No description provided for @staffReportsFilterAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get staffReportsFilterAll;
-
-  /// No description provided for @staffReportsFilterOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get staffReportsFilterOpen;
-
-  /// No description provided for @staffReportsFilterUnderReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Under Review'**
-  String get staffReportsFilterUnderReview;
-
-  /// No description provided for @staffReportsFilterResolved.
-  ///
-  /// In en, this message translates to:
-  /// **'Resolved'**
-  String get staffReportsFilterResolved;
-
-  /// No description provided for @staffReportsFilterDismissed.
-  ///
-  /// In en, this message translates to:
-  /// **'Dismissed'**
-  String get staffReportsFilterDismissed;
-
-  /// No description provided for @staffReportsEmptyState.
-  ///
-  /// In en, this message translates to:
-  /// **'No reports found for this filter.'**
-  String get staffReportsEmptyState;
-
-  /// No description provided for @staffReportSummaryLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Reporter: {reporter} • Target: {target}'**
-  String staffReportSummaryLine(String reporter, String target);
-
-  /// No description provided for @staffReviewReportButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Review'**
-  String get staffReviewReportButton;
-
-  /// No description provided for @staffReviewDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Review Report'**
-  String get staffReviewDialogTitle;
-
-  /// No description provided for @staffReviewStatusLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'New status'**
-  String get staffReviewStatusLabel;
-
-  /// No description provided for @staffReviewResolutionNoteLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Resolution note'**
-  String get staffReviewResolutionNoteLabel;
-
-  /// No description provided for @staffReviewResolutionNoteHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Explain the moderation decision...'**
-  String get staffReviewResolutionNoteHint;
-
-  /// No description provided for @staffReviewSanctionIdLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Resulting sanction ID (optional)'**
-  String get staffReviewSanctionIdLabel;
-
-  /// No description provided for @staffReviewValidationError.
-  ///
-  /// In en, this message translates to:
-  /// **'Provide a resolution note (min. 5 characters).'**
-  String get staffReviewValidationError;
-
-  /// No description provided for @staffReviewSavedSnackBar.
-  ///
-  /// In en, this message translates to:
-  /// **'Report updated.'**
-  String get staffReviewSavedSnackBar;
-
-  /// No description provided for @staffSanctionsFilterAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get staffSanctionsFilterAll;
-
-  /// No description provided for @staffSanctionsFilterActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Active'**
-  String get staffSanctionsFilterActive;
-
-  /// No description provided for @staffSanctionsFilterExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'Expired'**
-  String get staffSanctionsFilterExpired;
-
-  /// No description provided for @staffSanctionsFilterRevoked.
-  ///
-  /// In en, this message translates to:
-  /// **'Revoked'**
-  String get staffSanctionsFilterRevoked;
-
-  /// No description provided for @staffSanctionsEmptyState.
-  ///
-  /// In en, this message translates to:
-  /// **'No sanctions found for this filter.'**
-  String get staffSanctionsEmptyState;
-
-  /// No description provided for @staffIssueSanctionButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Issue Sanction'**
-  String get staffIssueSanctionButton;
-
-  /// No description provided for @staffIssueSanctionDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Issue Moderation Sanction'**
-  String get staffIssueSanctionDialogTitle;
-
-  /// No description provided for @staffSanctionTargetLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Target player nickname'**
-  String get staffSanctionTargetLabel;
-
   /// No description provided for @staffSanctionTypeLabel.
   ///
   /// In en, this message translates to:
   /// **'Sanction type'**
   String get staffSanctionTypeLabel;
-
-  /// No description provided for @staffSanctionDurationLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Duration in minutes'**
-  String get staffSanctionDurationLabel;
-
-  /// No description provided for @staffSanctionDurationHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Required for mute or temporary ban'**
-  String get staffSanctionDurationHint;
 
   /// No description provided for @staffSanctionReasonLabel.
   ///
@@ -1820,77 +1652,11 @@ abstract class AppLocalizations {
   /// **'Public reason (shown to player)'**
   String get staffSanctionReasonLabel;
 
-  /// No description provided for @staffSanctionInternalNoteLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Internal staff note (optional)'**
-  String get staffSanctionInternalNoteLabel;
-
-  /// No description provided for @staffSanctionReportIdLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Related report ID (optional)'**
-  String get staffSanctionReportIdLabel;
-
-  /// No description provided for @staffSanctionValidationError.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill in target nickname, reason (min. 5 chars) and duration when required.'**
-  String get staffSanctionValidationError;
-
-  /// No description provided for @staffSanctionIssuedSnackBar.
-  ///
-  /// In en, this message translates to:
-  /// **'Sanction applied to {nickname}.'**
-  String staffSanctionIssuedSnackBar(String nickname);
-
-  /// No description provided for @staffRevokeSanctionButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Revoke'**
-  String get staffRevokeSanctionButton;
-
-  /// No description provided for @staffRevokeDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Revoke Active Sanction'**
-  String get staffRevokeDialogTitle;
-
   /// No description provided for @staffRevokeReasonLabel.
   ///
   /// In en, this message translates to:
   /// **'Revocation reason'**
   String get staffRevokeReasonLabel;
-
-  /// No description provided for @staffRevokeValidationError.
-  ///
-  /// In en, this message translates to:
-  /// **'Provide a revocation reason (min. 5 characters).'**
-  String get staffRevokeValidationError;
-
-  /// No description provided for @staffRevokeSuccessSnackBar.
-  ///
-  /// In en, this message translates to:
-  /// **'Sanction revoked.'**
-  String get staffRevokeSuccessSnackBar;
-
-  /// No description provided for @staffSanctionTargetLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Target: {target} • Issued by: {issuer}'**
-  String staffSanctionTargetLine(String target, String issuer);
-
-  /// No description provided for @staffBroadcastTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Official System Broadcast'**
-  String get staffBroadcastTitle;
-
-  /// No description provided for @staffBroadcastSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Send an official notice to player inboxes.'**
-  String get staffBroadcastSubtitle;
 
   /// No description provided for @staffBroadcastTargetRoleLabel.
   ///
@@ -1903,36 +1669,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For example, PLAYER'**
   String get staffBroadcastTargetRoleHint;
-
-  /// No description provided for @staffBroadcastSubjectLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Broadcast subject'**
-  String get staffBroadcastSubjectLabel;
-
-  /// No description provided for @staffBroadcastBodyLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Broadcast message'**
-  String get staffBroadcastBodyLabel;
-
-  /// No description provided for @staffBroadcastValidationError.
-  ///
-  /// In en, this message translates to:
-  /// **'Subject (min. 3 chars) and message are required.'**
-  String get staffBroadcastValidationError;
-
-  /// No description provided for @staffBroadcastSendButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Send broadcast'**
-  String get staffBroadcastSendButton;
-
-  /// No description provided for @staffBroadcastSuccessSnackBar.
-  ///
-  /// In en, this message translates to:
-  /// **'Broadcast delivered to {count} recipients.'**
-  String staffBroadcastSuccessSnackBar(int count);
 
   /// No description provided for @colonyChatTooltip.
   ///
@@ -2017,12 +1753,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All other active sessions on your account will be immediately terminated.'**
   String get sessionsRevokeOthersConfirm;
-
-  /// No description provided for @sessionsRevokeOthersAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out others'**
-  String get sessionsRevokeOthersAction;
 
   /// No description provided for @sessionsRevokedOthersSnack.
   ///

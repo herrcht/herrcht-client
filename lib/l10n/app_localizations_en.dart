@@ -879,141 +879,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffModerationTitle => 'Staff Moderation';
 
   @override
-  String get staffTabReports => 'Reports';
-
-  @override
-  String get staffTabSanctions => 'Sanctions';
-
-  @override
-  String get staffTabBroadcast => 'Broadcast';
-
-  @override
-  String get staffReportsFilterAll => 'All';
-
-  @override
-  String get staffReportsFilterOpen => 'Open';
-
-  @override
-  String get staffReportsFilterUnderReview => 'Under Review';
-
-  @override
-  String get staffReportsFilterResolved => 'Resolved';
-
-  @override
-  String get staffReportsFilterDismissed => 'Dismissed';
-
-  @override
-  String get staffReportsEmptyState => 'No reports found for this filter.';
-
-  @override
-  String staffReportSummaryLine(String reporter, String target) {
-    return 'Reporter: $reporter • Target: $target';
-  }
-
-  @override
-  String get staffReviewReportButton => 'Review';
-
-  @override
-  String get staffReviewDialogTitle => 'Review Report';
-
-  @override
-  String get staffReviewStatusLabel => 'New status';
-
-  @override
-  String get staffReviewResolutionNoteLabel => 'Resolution note';
-
-  @override
-  String get staffReviewResolutionNoteHint =>
-      'Explain the moderation decision...';
-
-  @override
-  String get staffReviewSanctionIdLabel => 'Resulting sanction ID (optional)';
-
-  @override
-  String get staffReviewValidationError =>
-      'Provide a resolution note (min. 5 characters).';
-
-  @override
-  String get staffReviewSavedSnackBar => 'Report updated.';
-
-  @override
-  String get staffSanctionsFilterAll => 'All';
-
-  @override
-  String get staffSanctionsFilterActive => 'Active';
-
-  @override
-  String get staffSanctionsFilterExpired => 'Expired';
-
-  @override
-  String get staffSanctionsFilterRevoked => 'Revoked';
-
-  @override
-  String get staffSanctionsEmptyState => 'No sanctions found for this filter.';
-
-  @override
-  String get staffIssueSanctionButton => 'Issue Sanction';
-
-  @override
-  String get staffIssueSanctionDialogTitle => 'Issue Moderation Sanction';
-
-  @override
-  String get staffSanctionTargetLabel => 'Target player nickname';
-
-  @override
   String get staffSanctionTypeLabel => 'Sanction type';
-
-  @override
-  String get staffSanctionDurationLabel => 'Duration in minutes';
-
-  @override
-  String get staffSanctionDurationHint => 'Required for mute or temporary ban';
 
   @override
   String get staffSanctionReasonLabel => 'Public reason (shown to player)';
 
   @override
-  String get staffSanctionInternalNoteLabel => 'Internal staff note (optional)';
-
-  @override
-  String get staffSanctionReportIdLabel => 'Related report ID (optional)';
-
-  @override
-  String get staffSanctionValidationError =>
-      'Fill in target nickname, reason (min. 5 chars) and duration when required.';
-
-  @override
-  String staffSanctionIssuedSnackBar(String nickname) {
-    return 'Sanction applied to $nickname.';
-  }
-
-  @override
-  String get staffRevokeSanctionButton => 'Revoke';
-
-  @override
-  String get staffRevokeDialogTitle => 'Revoke Active Sanction';
-
-  @override
   String get staffRevokeReasonLabel => 'Revocation reason';
-
-  @override
-  String get staffRevokeValidationError =>
-      'Provide a revocation reason (min. 5 characters).';
-
-  @override
-  String get staffRevokeSuccessSnackBar => 'Sanction revoked.';
-
-  @override
-  String staffSanctionTargetLine(String target, String issuer) {
-    return 'Target: $target • Issued by: $issuer';
-  }
-
-  @override
-  String get staffBroadcastTitle => 'Official System Broadcast';
-
-  @override
-  String get staffBroadcastSubtitle =>
-      'Send an official notice to player inboxes.';
 
   @override
   String get staffBroadcastTargetRoleLabel =>
@@ -1021,24 +893,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffBroadcastTargetRoleHint => 'For example, PLAYER';
-
-  @override
-  String get staffBroadcastSubjectLabel => 'Broadcast subject';
-
-  @override
-  String get staffBroadcastBodyLabel => 'Broadcast message';
-
-  @override
-  String get staffBroadcastValidationError =>
-      'Subject (min. 3 chars) and message are required.';
-
-  @override
-  String get staffBroadcastSendButton => 'Send broadcast';
-
-  @override
-  String staffBroadcastSuccessSnackBar(int count) {
-    return 'Broadcast delivered to $count recipients.';
-  }
 
   @override
   String get colonyChatTooltip => 'Real-time chat';
@@ -1082,9 +936,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sessionsRevokeOthersConfirm =>
       'All other active sessions on your account will be immediately terminated.';
-
-  @override
-  String get sessionsRevokeOthersAction => 'Sign out others';
 
   @override
   String sessionsRevokedOthersSnack(int count) {
