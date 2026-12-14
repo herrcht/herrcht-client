@@ -32,7 +32,7 @@ class RemoteVersionInfo {
 class UpdateCheckService {
   static const String defaultVersionUrl = String.fromEnvironment(
     'VERSION_CHECK_URL',
-    defaultValue: 'https://herrcht.github.io/herrcht-client/version.json',
+    defaultValue: 'https://herrcht-client.fgd-sys.site/version.json',
   );
 
   static const String releasesUrl =

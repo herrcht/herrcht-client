@@ -27,6 +27,8 @@ services:
     ports:
       - "8081:8080"
     environment:
+      SPRING_PROFILES_ACTIVE: docker
+      
       # Banco de Dados (Spring Datasource)
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-herrcht}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-herrcht}
@@ -44,7 +46,7 @@ services:
       HERRCHT_SERVER_LINKS_CODE_OF_CONDUCT_URL: ${HERRCHT_SERVER_LINKS_CODE_OF_CONDUCT_URL:-https://example.org/herrcht-realm/conduct}
 
       # CORS
-      HERRCHT_CORS_ALLOWED_ORIGINS: ${HERRCHT_CORS_ALLOWED_ORIGINS:-http://localhost:42281,https://herrcht.github.io}
+      HERRCHT_CORS_ALLOWED_ORIGINS: ${HERRCHT_CORS_ALLOWED_ORIGINS:-http://localhost:3000/,https://herrcht.fgd-sys.site/}
     volumes:
       - ./docs:/app/docs:rw
 

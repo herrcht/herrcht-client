@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:stomp_dart_client/stomp_dart_client.dart';
 
 import '../models/chat_models.dart';
@@ -32,16 +33,26 @@ class ChatWebSocketService {
     return List.unmodifiable(_channelBuffers[channelCode] ?? const []);
   }
 
-  /// Converte a baseUrl HTTP(S) da instância para o endpoint STOMP do servidor.
-  static String buildWebSocketUrl(String baseUrl) {
+  // Converte a baseUrl HTTP(S) da instância para o endpoint STOMP do servidor.
+  /// Na Web, anexa `?token=` pois navegadores bloqueiam headers customizados no handshake WS.
+  static String buildWebSocketUrl(String baseUrl, {String? authToken}) {
     final trimmed = baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
-    if (trimmed.startsWith('https://')) {
-      return '${trimmed.replaceFirst('https://', 'wss://')}/ws/chat';
+    final wsBase = switch (trimmed) {
+      _ when trimmed.startsWith('https://') =>
+        '${trimmed.replaceFirst('https://', 'wss://')}/ws/chat',
+      _ when trimmed.startsWith('http://') =>
+        '${trimmed.replaceFirst('http://', 'ws://')}/ws/chat',
+      _ => 'ws://$trimmed/ws/chat',
+    };
+
+    if (kIsWeb && authToken != null && authToken.trim().isNotEmpty) {
+      final uri = Uri.parse(wsBase);
+      final updatedQuery = Map<String, String>.from(uri.queryParameters)
+        ..['token'] = authToken.trim();
+      return uri.replace(queryParameters: updatedQuery).toString();
     }
-    if (trimmed.startsWith('http://')) {
-      return '${trimmed.replaceFirst('http://', 'ws://')}/ws/chat';
-    }
-    return 'ws://$trimmed/ws/chat';
+
+    return wsBase;
   }
 
   void _updateStatus(ChatConnectionStatus next) {
@@ -70,7 +81,7 @@ class ChatWebSocketService {
       return;
     }
 
-    final wsUrl = buildWebSocketUrl(baseUrl);
+    final wsUrl = buildWebSocketUrl(baseUrl, authToken: authToken);
     _updateStatus(ChatConnectionStatus.connecting);
 
     final headers = <String, String>{'X-Auth-Token': authToken};
@@ -78,7 +89,9 @@ class ChatWebSocketService {
     _client = StompClient(
       config: StompConfig(
         url: wsUrl,
-        webSocketConnectHeaders: headers,
+        // No browser, headers de handshake são ignorados pela WebSocket API nativa;
+        // o token vai via query param na URL e reforçado no frame STOMP CONNECT.
+        webSocketConnectHeaders: kIsWeb ? const {} : headers,
         stompConnectHeaders: headers,
         reconnectDelay: const Duration(seconds: 5),
         heartbeatIncoming: const Duration(seconds: 10),
