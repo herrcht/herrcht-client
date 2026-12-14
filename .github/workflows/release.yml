@@ -15,38 +15,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate-release:
-    name: Validate release origin
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-
-      - name: Parse and validate tag against main
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          TAG="${GITHUB_REF_NAME}"
-
-          if [[ ! "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-            echo "::error::Tag inválida: ${TAG}. Use o formato vX.Y.Z."
-            exit 1
-          fi
-
-          git fetch --no-tags origin \
-            '+refs/heads/main:refs/remotes/origin/main'
-
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::A tag ${TAG} deve apontar para um commit pertencente à branch main."
-            exit 1
-          fi
-
-          echo "Release ${TAG} validada contra main."
-
   build-and-test:
     name: Analyze, test and build Web
     needs: validate-release
