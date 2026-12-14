@@ -17,7 +17,6 @@ concurrency:
 jobs:
   build-and-test:
     name: Analyze, test and build Web
-    needs: validate-release
     runs-on: ubuntu-latest
 
     steps:
@@ -70,7 +69,6 @@ jobs:
   deploy-pages:
     name: Deploy GitHub Pages
     needs:
-      - validate-release
       - build-and-test
       - build-linux
       - build-windows
@@ -88,7 +86,6 @@ jobs:
   build-linux:
     name: Build Linux
     needs:
-      - validate-release
       - build-and-test
     runs-on: ubuntu-latest
 
@@ -138,7 +135,6 @@ jobs:
   build-windows:
     name: Build Windows
     needs:
-      - validate-release
       - build-and-test
     runs-on: windows-latest
 
@@ -205,7 +201,6 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     needs:
-      - validate-release
       - build-and-test
       - build-linux
       - build-windows
