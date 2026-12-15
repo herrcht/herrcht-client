@@ -610,3 +610,5 @@ antigo e do novo, seguida por uma janela de reversão de 72 horas.
 
 As propostas anteriores que tratavam o e-mail como obrigatório ou como
 credencial de login ficam superadas por esse desenho final.
+
+## 9. Questões relação ao núclero economico vão ficar para versão 0.5.0 ou 0.6.0
