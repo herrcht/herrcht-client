@@ -3,6 +3,7 @@ class ServerEntry {
   final String baseUrl;
   final String? cachedName;
   final String? authToken;
+  final String? lastLoginNickname;
   final String? lastLoginEmail;
 
   const ServerEntry({
@@ -10,6 +11,7 @@ class ServerEntry {
     required this.baseUrl,
     this.cachedName,
     this.authToken,
+    this.lastLoginNickname,
     this.lastLoginEmail,
   });
 
@@ -18,6 +20,7 @@ class ServerEntry {
   ServerEntry copyWith({
     String? cachedName,
     String? authToken,
+    String? lastLoginNickname,
     String? lastLoginEmail,
     bool clearAuthToken = false,
   }) {
@@ -26,6 +29,7 @@ class ServerEntry {
       baseUrl: baseUrl,
       cachedName: cachedName ?? this.cachedName,
       authToken: clearAuthToken ? null : (authToken ?? this.authToken),
+      lastLoginNickname: lastLoginNickname ?? this.lastLoginNickname,
       lastLoginEmail: lastLoginEmail ?? this.lastLoginEmail,
     );
   }
@@ -35,6 +39,7 @@ class ServerEntry {
         'baseUrl': baseUrl,
         'cachedName': cachedName,
         'authToken': authToken,
+        'lastLoginNickname': lastLoginNickname,
         'lastLoginEmail': lastLoginEmail,
       };
 
@@ -43,6 +48,7 @@ class ServerEntry {
         baseUrl: json['baseUrl'] as String,
         cachedName: json['cachedName'] as String?,
         authToken: json['authToken'] as String?,
+        lastLoginNickname: json['lastLoginNickname'] as String?,
         lastLoginEmail: json['lastLoginEmail'] as String?,
       );
 }

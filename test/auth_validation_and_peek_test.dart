@@ -38,6 +38,13 @@ void main() {
       expect(InputValidators.isValidNickname("O'Connor"), isFalse); // apóstrofo proibido em nickname
     });
 
+    test('validates optional email correctly', () {
+      expect(InputValidators.isValidOptionalEmail(''), isTrue);
+      expect(InputValidators.isValidOptionalEmail('   '), isTrue);
+      expect(InputValidators.isValidOptionalEmail('pilot@example.com'), isTrue);
+      expect(InputValidators.isValidOptionalEmail('invalid-email'), isFalse);
+    });
+
     test('validates colony names with Unicode letters, digits, single spaces, - and apostrophe', () {
       expect(InputValidators.isValidColonyName('Primeira Colônia'), isTrue);
       expect(InputValidators.isValidColonyName("Kepler's Haven-2"), isTrue);
@@ -150,7 +157,7 @@ void main() {
       expect(editable.obscureText, isTrue);
     });
 
-    testWidgets('registration validates length, not password strength', (tester) async {
+    testWidgets('registration allows blank email and validates password length', (tester) async {
       await tester.pumpWidget(_wrapWithL10n(AuthScreen(
         server: server,
         status: status,
@@ -163,7 +170,7 @@ void main() {
 
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'Pilot_Alpha');
-      await tester.enterText(fields.at(1), 'pilot@example.com');
+      await tester.enterText(fields.at(1), '');
       await tester.enterText(fields.at(2), 'abcdefghijkl');
       await tester.enterText(fields.at(3), 'abcdefghijkl');
       await tester.pump();
@@ -186,10 +193,15 @@ void main() {
       final mockHttp = MockClient((request) async {
         loginRequested = true;
         return http.Response(
-        jsonEncode({'status': 401, 'title': 'Unauthorized', 'code': 'INVALID_CREDENTIALS', 'detail': 'Invalid email or password.'}),
-        401,
-        headers: {'content-type': 'application/problem+json'},
-      );
+          jsonEncode({
+            'status': 401,
+            'title': 'Unauthorized',
+            'code': 'INVALID_CREDENTIALS',
+            'detail': 'Invalid nickname or password.',
+          }),
+          401,
+          headers: {'content-type': 'application/problem+json'},
+        );
       });
       await tester.pumpWidget(MaterialApp(
         locale: const Locale('pt'),
@@ -204,14 +216,14 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).at(0), 'pilot@example.com');
+      await tester.enterText(find.byType(TextFormField).at(0), 'Pilot_Alpha');
       await tester.enterText(find.byType(TextFormField).at(1), 'x');
       await tester.pump();
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Entrar')).onPressed, isNotNull);
       await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
       await tester.pumpAndSettle();
       expect(loginRequested, isTrue);
-      expect(find.text('O e-mail ou a senha está incorreto.'), findsOneWidget);
+      expect(find.text('O nickname ou a senha está incorreto.'), findsOneWidget);
       expect(find.textContaining('HTTP 401'), findsNothing);
     });
 
@@ -239,7 +251,7 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).at(0), 'pilot@example.com');
+      await tester.enterText(find.byType(TextFormField).at(0), 'Pilot_Alpha');
       await tester.enterText(find.byType(TextFormField).at(1), 'x');
       await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));

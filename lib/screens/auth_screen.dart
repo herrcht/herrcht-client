@@ -35,7 +35,7 @@ class _AuthScreenState extends State<AuthScreen> {
   late final ServerStorage _storage;
   final _formKey = GlobalKey<FormState>();
 
-  late final TextEditingController _loginEmailCtrl;
+  late final TextEditingController _loginNicknameCtrl;
   final _loginPasswordCtrl = TextEditingController();
 
   final _registerNicknameCtrl = TextEditingController();
@@ -59,8 +59,8 @@ class _AuthScreenState extends State<AuthScreen> {
     super.initState();
     _api = widget.apiClient ?? HerrchtApiClient();
     _storage = widget.storage ?? ServerStorage();
-    _loginEmailCtrl = TextEditingController(
-      text: widget.server.lastLoginEmail ?? '',
+    _loginNicknameCtrl = TextEditingController(
+      text: widget.server.lastLoginNickname ?? '',
     );
     _loadGlobalRegisterDefaults();
   }
@@ -69,6 +69,9 @@ class _AuthScreenState extends State<AuthScreen> {
     final defaults = await _storage.loadGlobalIdentityDefaults();
     if (!mounted) return;
     setState(() {
+      if (_loginNicknameCtrl.text.isEmpty && defaults.nickname.isNotEmpty) {
+        _loginNicknameCtrl.text = defaults.nickname;
+      }
       if (_registerNicknameCtrl.text.isEmpty && defaults.nickname.isNotEmpty) {
         _registerNicknameCtrl.text = defaults.nickname;
       }
@@ -80,7 +83,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   void dispose() {
-    _loginEmailCtrl.dispose();
+    _loginNicknameCtrl.dispose();
     _loginPasswordCtrl.dispose();
     _registerNicknameCtrl.dispose();
     _registerEmailCtrl.dispose();
@@ -94,7 +97,8 @@ class _AuthScreenState extends State<AuthScreen> {
 
   bool get _isRegisterEmailTaken {
     if (_takenEmailNormalized == null) return false;
-    return _normalizeEmail(_registerEmailCtrl.text) == _takenEmailNormalized;
+    final current = _normalizeEmail(_registerEmailCtrl.text);
+    return current.isNotEmpty && current == _takenEmailNormalized;
   }
 
   bool get _isRegisterNicknameTaken {
@@ -113,16 +117,16 @@ class _AuthScreenState extends State<AuthScreen> {
 
       if (!InputValidators.isValidNickname(nickname)) return false;
       if (_isRegisterNicknameTaken) return false;
-      if (!InputValidators.isValidEmail(email)) return false;
+      if (!InputValidators.isValidOptionalEmail(email)) return false;
       if (_isRegisterEmailTaken) return false;
       if (!InputValidators.isValidPassword(password)) return false;
       if (confirm.isEmpty || confirm != password) return false;
       return true;
     } else {
-      final email = _loginEmailCtrl.text.trim();
+      final nickname = _loginNicknameCtrl.text.trim();
       final password = _loginPasswordCtrl.text;
 
-      if (!InputValidators.isValidEmail(email)) return false;
+      if (!InputValidators.isValidNickname(nickname)) return false;
       if (password.isEmpty) return false;
       return true;
     }
@@ -146,7 +150,7 @@ class _AuthScreenState extends State<AuthScreen> {
         await _api.register(
           baseUrl: widget.server.baseUrl,
           nickname: nickname,
-          email: email,
+          email: email.isEmpty ? null : email,
           password: password,
         );
 
@@ -157,20 +161,27 @@ class _AuthScreenState extends State<AuthScreen> {
 
         final token = await _api.login(
           baseUrl: widget.server.baseUrl,
-          email: email,
+          nickname: nickname,
           password: password,
         );
 
-        await _finishAuthentication(token, usedEmail: email);
+        await _finishAuthentication(
+          token,
+          usedNickname: nickname,
+          usedEmail: email.isEmpty ? null : email,
+        );
       } else {
-        final email = _loginEmailCtrl.text.trim();
+        final nickname = _loginNicknameCtrl.text.trim();
         final token = await _api.login(
           baseUrl: widget.server.baseUrl,
-          email: email,
+          nickname: nickname,
           password: _loginPasswordCtrl.text,
         );
 
-        await _finishAuthentication(token, usedEmail: email);
+        await _finishAuthentication(
+          token,
+          usedNickname: nickname,
+        );
       }
     } on ApiProblem catch (e) {
       if (!mounted) return;
@@ -237,13 +248,15 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Future<void> _finishAuthentication(
     String token, {
-    required String usedEmail,
+    required String usedNickname,
+    String? usedEmail,
   }) async {
     TextInput.finishAutofillContext(shouldSave: true);
 
     final updated = widget.server.copyWith(
       cachedName: widget.status.serverName,
       authToken: token,
+      lastLoginNickname: usedNickname,
       lastLoginEmail: usedEmail,
     );
     await widget.onServerUpdated(updated);
@@ -361,7 +374,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         enabled: !_submitting,
                         autofillHints: const [AutofillHints.email],
                         decoration: InputDecoration(
-                          labelText: l10n.emailLabel,
+                          labelText: l10n.emailOptionalLabel,
                           border: const OutlineInputBorder(),
                           prefixIcon: const Icon(Icons.email_outlined),
                         ),
@@ -377,7 +390,9 @@ class _AuthScreenState extends State<AuthScreen> {
                           });
                         },
                         validator: (value) {
-                          if (!InputValidators.isValidEmail(value ?? '')) {
+                          if (!InputValidators.isValidOptionalEmail(
+                            value ?? '',
+                          )) {
                             return l10n.invalidEmailError;
                           }
                           if (_isRegisterEmailTaken) {
@@ -397,7 +412,6 @@ class _AuthScreenState extends State<AuthScreen> {
                             _passwordStrength =
                                 InputValidators.evaluatePasswordStrength(value);
                           });
-                          // Revalida o campo de confirmação caso já tenha sido preenchido
                           if (_registerConfirmPasswordCtrl.text.isNotEmpty) {
                             _formKey.currentState?.validate();
                           }
@@ -431,23 +445,26 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ] else ...[
                       TextFormField(
-                        controller: _loginEmailCtrl,
+                        controller: _loginNicknameCtrl,
                         enabled: !_submitting,
                         autofillHints: const [
-                          AutofillHints.email,
                           AutofillHints.username,
+                          AutofillHints.nickname,
                         ],
                         decoration: InputDecoration(
-                          labelText: l10n.emailLabel,
+                          labelText: l10n.nicknameLabel,
                           border: const OutlineInputBorder(),
-                          prefixIcon: const Icon(Icons.email_outlined),
+                          prefixIcon: const Icon(Icons.badge_outlined),
                         ),
-                        keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         onChanged: (_) => setState(() {}),
                         validator: (value) {
-                          if (!InputValidators.isValidEmail(value ?? '')) {
-                            return l10n.invalidEmailError;
+                          final trimmed = value?.trim() ?? '';
+                          if (trimmed.isEmpty) {
+                            return l10n.nicknameLengthError;
+                          }
+                          if (!InputValidators.isValidNickname(trimmed)) {
+                            return l10n.nicknameInvalidError;
                           }
                           return null;
                         },

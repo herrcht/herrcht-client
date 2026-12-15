@@ -78,18 +78,19 @@ void main() {
     expect(find.text('Sign In'), findsNWidgets(2));
   });
 
-  testWidgets('Prefills lastLoginEmail on login and global defaults on register',
+  testWidgets(
+      'Prefills lastLoginNickname on login and global defaults on register',
       (tester) async {
     SharedPreferences.setMockInitialValues({
       'herrcht.identity.last_nickname.v1': 'GlobalNick',
       'herrcht.identity.last_email.v1': 'global@herrcht.io',
     });
 
-    const serverWithLastEmail = ServerEntry(
+    const serverWithLastNickname = ServerEntry(
       id: 'srv-1',
       baseUrl: 'http://localhost:8080',
       cachedName: 'Realm One',
-      lastLoginEmail: 'realm1@herrcht.io',
+      lastLoginNickname: 'RealmOneCommander',
     );
 
     final openStatus = ServerStatus(
@@ -104,7 +105,7 @@ void main() {
     await tester.pumpWidget(
       _wrapWithL10n(
         AuthScreen(
-          server: serverWithLastEmail,
+          server: serverWithLastNickname,
           status: openStatus,
           onServerUpdated: (_) async {},
         ),
@@ -112,7 +113,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('realm1@herrcht.io'), findsOneWidget);
+    expect(find.text('RealmOneCommander'), findsOneWidget);
 
     await tester.tap(find.text('Register'));
     await tester.pumpAndSettle();
@@ -124,9 +125,12 @@ void main() {
   test('HerrchtApiClient executes login, fetchMe with X-Auth-Token and logout',
       () async {
     String? receivedAuthHeader;
+    Map<String, dynamic>? receivedLoginBody;
 
     final mockHttp = MockClient((request) async {
       if (request.url.path == '/api/auth/login') {
+        receivedLoginBody =
+            jsonDecode(request.body) as Map<String, dynamic>;
         return http.Response(
           jsonEncode({
             'id': 'user-123',
@@ -162,10 +166,14 @@ void main() {
     final api = HerrchtApiClient(mockHttp);
     final token = await api.login(
       baseUrl: 'http://localhost:8080',
-      email: 'imp@herrcht.io',
-      password: 'password123',
+      nickname: 'Imperador',
+      password: 'password12345',
     );
     expect(token, 'tok-abc-999');
+    expect(receivedLoginBody, {
+      'nickname': 'Imperador',
+      'password': 'password12345',
+    });
 
     final profile = await api.fetchMe(
       baseUrl: 'http://localhost:8080',

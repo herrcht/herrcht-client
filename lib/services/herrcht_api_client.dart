@@ -77,17 +77,20 @@ class HerrchtApiClient {
   Future<void> register({
     required String baseUrl,
     required String nickname,
-    required String email,
+    String? email,
     required String password,
   }) async {
     final uri = Uri.parse('$baseUrl/api/auth/register');
+    final cleanEmail = email?.trim();
     final response = await _client
         .post(
           uri,
           headers: _headers(),
           body: jsonEncode({
             'nickname': nickname.trim(),
-            'email': email.trim(),
+            'email': (cleanEmail != null && cleanEmail.isNotEmpty)
+                ? cleanEmail
+                : null,
             'password': password,
           }),
         )
@@ -101,7 +104,7 @@ class HerrchtApiClient {
   /// Autentica na instância via POST /api/auth/login e retorna o X-Auth-Token.
   Future<String> login({
     required String baseUrl,
-    required String email,
+    required String nickname,
     required String password,
   }) async {
     final uri = Uri.parse('$baseUrl/api/auth/login');
@@ -109,7 +112,10 @@ class HerrchtApiClient {
         .post(
           uri,
           headers: _headers(),
-          body: jsonEncode({'email': email.trim(), 'password': password}),
+          body: jsonEncode({
+            'nickname': nickname.trim(),
+            'password': password,
+          }),
         )
         .timeout(_timeout);
 
@@ -122,7 +128,8 @@ class HerrchtApiClient {
       throw const ApiProblem(
         status: 500,
         title: 'Missing Session Token',
-        detail: 'The server authenticated the request but did not return the X-Auth-Token header.',
+        detail:
+            'The server authenticated the request but did not return the X-Auth-Token header.',
       );
     }
     return token.trim();
@@ -1266,39 +1273,6 @@ class HerrchtApiClient {
     );
   }
 
-  Future<UserProfile> createIamUser({
-    required String baseUrl,
-    required String authToken,
-    required String nickname,
-    required String email,
-    required String password,
-    String? roleId,
-  }) async {
-    final uri = Uri.parse('$baseUrl/api/iam/users');
-    final response = await _client
-        .post(
-          uri,
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'X-Auth-Token': authToken,
-          },
-          body: jsonEncode({
-            'nickname': nickname.trim(),
-            'email': email.trim().toLowerCase(),
-            'password': password,
-            if (roleId != null && roleId.isNotEmpty) 'roleId': roleId,
-          }),
-        )
-        .timeout(_timeout);
-
-    if (response.statusCode == 201 || response.statusCode == 200) {
-      final json = jsonDecode(response.body) as Map<String, dynamic>;
-      return UserProfile.fromJson(json);
-    }
-    throw ApiProblem.fromResponseBody(response.statusCode, response.body);
-  }
-
   Future<UserProfile> assignUserRole({
     required String baseUrl,
     required String authToken,
@@ -1457,6 +1431,42 @@ class HerrchtApiClient {
           .whereType<Map<String, dynamic>>()
           .map(NicknameHistoryEntry.fromJson)
           .toList();
+    }
+    throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+  }
+
+  Future<UserProfile> createIamUser({
+    required String baseUrl,
+    required String authToken,
+    required String nickname,
+    String? email,
+    required String password,
+    String? roleId,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/iam/users');
+    final cleanEmail = email?.trim().toLowerCase();
+    final response = await _client
+        .post(
+          uri,
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-Auth-Token': authToken,
+          },
+          body: jsonEncode({
+            'nickname': nickname.trim(),
+            'email': (cleanEmail != null && cleanEmail.isNotEmpty)
+                ? cleanEmail
+                : null,
+            'password': password,
+            if (roleId != null && roleId.isNotEmpty) 'roleId': roleId,
+          }),
+        )
+        .timeout(_timeout);
+
+    if (response.statusCode == 201 || response.statusCode == 200) {
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      return UserProfile.fromJson(json);
     }
     throw ApiProblem.fromResponseBody(response.statusCode, response.body);
   }

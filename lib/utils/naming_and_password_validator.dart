@@ -66,6 +66,13 @@ class InputValidators {
     return trimmed.isNotEmpty && _emailPattern.hasMatch(trimmed);
   }
 
+  /// E-mail opcional: vazio é válido; se preenchido, exige formato válido.
+  static bool isValidOptionalEmail(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return true;
+    return _emailPattern.hasMatch(trimmed);
+  }
+
   /// Mirrors the server's ValidPassword rule: 12..128 characters and no
   /// ISO control characters. Composition requirements are intentionally not
   /// added because the server does not enforce them.

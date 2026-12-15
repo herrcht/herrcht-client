@@ -171,7 +171,8 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final isNickValid = InputValidators.isValidNickname(nickCtrl.text);
-          final isEmailValid = InputValidators.isValidEmail(emailCtrl.text);
+          final isEmailValid =
+              InputValidators.isValidOptionalEmail(emailCtrl.text);
           final isPassValid = InputValidators.isValidPassword(passCtrl.text);
           final canSubmit =
               isNickValid && isEmailValid && isPassValid && !saving;
@@ -202,7 +203,7 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                     enabled: !saving,
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
-                      labelText: l10n.emailLabel,
+                      labelText: l10n.emailOptionalLabel,
                       border: const OutlineInputBorder(),
                       errorText: emailCtrl.text.isNotEmpty && !isEmailValid
                           ? l10n.emailInvalidError
@@ -1083,7 +1084,9 @@ class _IamStaffScreenState extends State<IamStaffScreen> {
                               ),
                             ],
                           ),
-                          subtitle: Text(user.email),
+                          subtitle: user.email.trim().isNotEmpty
+                              ? Text(user.email)
+                              : null,
                           trailing: PopupMenuButton<String>(
                             onSelected: (action) {
                               switch (action) {

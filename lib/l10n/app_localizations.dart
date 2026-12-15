@@ -536,6 +536,48 @@ abstract class AppLocalizations {
   /// **'Could not open browser for: {url}'**
   String openBrowserFailedError(String url);
 
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @emailOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get emailOptionalLabel;
+
+  /// No description provided for @emailNotProvidedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No email provided'**
+  String get emailNotProvidedLabel;
+
+  /// No description provided for @invalidEmailError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get invalidEmailError;
+
+  /// No description provided for @emailAlreadyInUseError.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address is already in use.'**
+  String get emailAlreadyInUseError;
+
+  /// No description provided for @registrationDisabledError.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration is currently disabled on this server.'**
+  String get registrationDisabledError;
+
+  /// No description provided for @invalidCredentialsError.
+  ///
+  /// In en, this message translates to:
+  /// **'The nickname or password is incorrect.'**
+  String get invalidCredentialsError;
+
   /// No description provided for @loginOrRegisterButton.
   ///
   /// In en, this message translates to:
@@ -577,36 +619,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This nickname is already in use.'**
   String get nicknameAlreadyInUseError;
-
-  /// No description provided for @emailLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Email'**
-  String get emailLabel;
-
-  /// No description provided for @invalidEmailError.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid email address.'**
-  String get invalidEmailError;
-
-  /// No description provided for @emailAlreadyInUseError.
-  ///
-  /// In en, this message translates to:
-  /// **'This email address is already in use.'**
-  String get emailAlreadyInUseError;
-
-  /// No description provided for @registrationDisabledError.
-  ///
-  /// In en, this message translates to:
-  /// **'Registration is currently disabled on this server.'**
-  String get registrationDisabledError;
-
-  /// No description provided for @invalidCredentialsError.
-  ///
-  /// In en, this message translates to:
-  /// **'The email or password is incorrect.'**
-  String get invalidCredentialsError;
 
   /// No description provided for @accountSuspendedError.
   ///

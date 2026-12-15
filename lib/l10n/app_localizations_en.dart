@@ -263,6 +263,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get emailOptionalLabel => 'Email (optional)';
+
+  @override
+  String get emailNotProvidedLabel => 'No email provided';
+
+  @override
+  String get invalidEmailError => 'Please enter a valid email address.';
+
+  @override
+  String get emailAlreadyInUseError => 'This email address is already in use.';
+
+  @override
+  String get registrationDisabledError =>
+      'Registration is currently disabled on this server.';
+
+  @override
+  String get invalidCredentialsError =>
+      'The nickname or password is incorrect.';
+
+  @override
   String get loginOrRegisterButton => 'Sign In / Register';
 
   @override
@@ -284,22 +307,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nicknameAlreadyInUseError => 'This nickname is already in use.';
-
-  @override
-  String get emailLabel => 'Email';
-
-  @override
-  String get invalidEmailError => 'Please enter a valid email address.';
-
-  @override
-  String get emailAlreadyInUseError => 'This email address is already in use.';
-
-  @override
-  String get registrationDisabledError =>
-      'Registration is currently disabled on this server.';
-
-  @override
-  String get invalidCredentialsError => 'The email or password is incorrect.';
 
   @override
   String get accountSuspendedError => 'Your account is suspended.';

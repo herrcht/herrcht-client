@@ -73,6 +73,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         authToken: token,
       );
 
+      final normalizedEmail =
+          profile.email.trim().isEmpty ? null : profile.email.trim();
+      if (widget.server.lastLoginNickname != profile.nickname ||
+          widget.server.lastLoginEmail != normalizedEmail) {
+        await widget.onServerUpdated(
+          widget.server.copyWith(
+            lastLoginNickname: profile.nickname,
+            lastLoginEmail: normalizedEmail,
+          ),
+        );
+      }
+
       if (widget.server.lastLoginEmail != profile.email) {
         await widget.onServerUpdated(
           widget.server.copyWith(lastLoginEmail: profile.email),
@@ -125,6 +137,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
 
     if (updatedProfile == null || !mounted) return;
+
+    await widget.onServerUpdated(
+      widget.server.copyWith(lastLoginNickname: updatedProfile.nickname),
+    );
+    if (!mounted) return;
 
     setState(() {
       _profile = updatedProfile;
@@ -364,12 +381,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(height: 2),
+                                       const SizedBox(height: 2),
                                         Padding(
                                           padding:
                                               const EdgeInsets.only(left: 4),
                                           child: Text(
-                                            _profile!.email,
+                                            _profile!.email.trim().isNotEmpty
+                                                ? _profile!.email
+                                                : l10n.emailNotProvidedLabel,
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .bodyMedium,
