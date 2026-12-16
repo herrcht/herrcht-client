@@ -18,12 +18,25 @@ class RemoteVersionInfo {
     required this.packageName,
   });
 
+  String get fullVersionTag =>
+      buildNumber > 0 ? '$version+$buildNumber' : version;
+
   factory RemoteVersionInfo.fromJson(Map<String, dynamic> json) {
-    final rawBuild = json['build_number']?.toString() ?? '0';
+    final rawVersion = (json['version'] as String? ?? '0.0.0').trim();
+    final versionParts = rawVersion.split('+');
+    final cleanVersion = versionParts.first;
+    final inlineBuild =
+        versionParts.length > 1 ? int.tryParse(versionParts[1]) : null;
+
+    final rawBuild = json['build_number']?.toString().trim();
+    final parsedBuild = (rawBuild != null && rawBuild.isNotEmpty)
+        ? int.tryParse(rawBuild)
+        : null;
+
     return RemoteVersionInfo(
       appName: (json['app_name'] as String?) ?? 'herrcht_client',
-      version: (json['version'] as String?) ?? '0.0.0',
-      buildNumber: int.tryParse(rawBuild) ?? 0,
+      version: cleanVersion.isEmpty ? '0.0.0' : cleanVersion,
+      buildNumber: parsedBuild ?? inlineBuild ?? 0,
       packageName: (json['package_name'] as String?) ?? 'herrcht_client',
     );
   }
@@ -46,6 +59,9 @@ class UpdateCheckService {
 
   Timer? _webPollingTimer;
   bool _nativeChecked = false;
+  bool _inFlight = false;
+  PackageInfo? _cachedLocalInfo;
+  String? _lastTriggeredWebTag;
 
   UpdateCheckService({
     http.Client? client,
@@ -59,10 +75,6 @@ class UpdateCheckService {
         packageInfoLoader =
             packageInfoLoaderOverride ?? PackageInfo.fromPlatform;
 
-  /// Inicia a verificação conforme a plataforma:
-  /// - Web: verifica periodicamente e recarrega a página se houver versão mais nova.
-  /// - Nativo (Linux/Windows/Mobile): verifica uma única vez ao abrir o app e
-  ///   aciona [onNativeUpdateAvailable] para exibir o modal.
   void start({
     required void Function(RemoteVersionInfo remote, String currentVersion)
         onNativeUpdateAvailable,
@@ -85,14 +97,23 @@ class UpdateCheckService {
     _webPollingTimer?.cancel();
   }
 
+  Future<PackageInfo> _getLocalInfo() async {
+    return _cachedLocalInfo ??= await packageInfoLoader();
+  }
+
   Future<void> _checkForWeb() async {
+    if (_inFlight) return;
+    _inFlight = true;
     try {
       final result = await checkOnce();
-      if (result != null) {
+      if (result != null && _lastTriggeredWebTag != result.fullVersionTag) {
+        _lastTriggeredWebTag = result.fullVersionTag;
         onWebReload();
       }
     } catch (_) {
       // Falha silenciosa em caso de offline/rede instável.
+    } finally {
+      _inFlight = false;
     }
   }
 
@@ -100,24 +121,30 @@ class UpdateCheckService {
     void Function(RemoteVersionInfo remote, String currentVersion)
         onNativeUpdateAvailable,
   ) async {
+    if (_inFlight) return;
+    _inFlight = true;
     try {
-      final local = await packageInfoLoader();
+      final local = await _getLocalInfo();
       final remote = await checkOnce(localInfo: local);
       if (remote != null) {
         onNativeUpdateAvailable(remote, local.version);
       }
     } catch (_) {
       // Falha silenciosa em caso de offline/rede instável.
+    } finally {
+      _inFlight = false;
     }
   }
 
-  /// Retorna [RemoteVersionInfo] apenas se a versão remota for estritamente
-  /// superior à local; caso contrário retorna `null`.
   Future<RemoteVersionInfo?> checkOnce({PackageInfo? localInfo}) async {
-    final local = localInfo ?? await packageInfoLoader();
+    final local = localInfo ?? await _getLocalInfo();
     final cacheBuster = DateTime.now().millisecondsSinceEpoch;
-    final uri = Uri.parse(versionUrl).replace(
-      queryParameters: {'t': cacheBuster.toString()},
+    final baseUri = Uri.parse(versionUrl);
+    final uri = baseUri.replace(
+      queryParameters: {
+        ...baseUri.queryParameters,
+        't': cacheBuster.toString(),
+      },
     );
 
     final response = await _client.get(
@@ -161,18 +188,16 @@ class UpdateCheckService {
   }
 
   static int _compareSemver(String a, String b) {
-    final partsA = a
-        .split('+')[0]
-        .split('-')[0]
-        .split('.')
-        .map((e) => int.tryParse(e) ?? 0)
-        .toList();
-    final partsB = b
-        .split('+')[0]
-        .split('-')[0]
-        .split('.')
-        .map((e) => int.tryParse(e) ?? 0)
-        .toList();
+    final noBuildA = a.split('+')[0].trim();
+    final noBuildB = b.split('+')[0].trim();
+
+    final splitPreA = noBuildA.split('-');
+    final splitPreB = noBuildB.split('-');
+
+    final partsA =
+        splitPreA[0].split('.').map((e) => int.tryParse(e) ?? 0).toList();
+    final partsB =
+        splitPreB[0].split('.').map((e) => int.tryParse(e) ?? 0).toList();
 
     final maxLen =
         partsA.length > partsB.length ? partsA.length : partsB.length;
@@ -181,6 +206,12 @@ class UpdateCheckService {
       final valB = i < partsB.length ? partsB[i] : 0;
       if (valA != valB) return valA.compareTo(valB);
     }
-    return 0;
+
+    // SemVer: versão estável (sem '-') é maior que pre-release (com '-')
+    final preA = splitPreA.length > 1 ? splitPreA.sublist(1).join('-') : '';
+    final preB = splitPreB.length > 1 ? splitPreB.sublist(1).join('-') : '';
+    if (preA.isEmpty && preB.isNotEmpty) return 1;
+    if (preA.isNotEmpty && preB.isEmpty) return -1;
+    return preA.compareTo(preB);
   }
 }

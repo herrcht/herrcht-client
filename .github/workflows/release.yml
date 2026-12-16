@@ -18,10 +18,28 @@ jobs:
   build-and-test:
     name: Analyze, test and build Web
     runs-on: ubuntu-latest
+    outputs:
+      build_name: ${{ steps.version.outputs.build_name }}
+      build_number: ${{ steps.version.outputs.build_number }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+
+      - name: Resolve release version & build number from tag
+        id: version
+        shell: bash
+        run: |
+          RAW_TAG="${GITHUB_REF_NAME#v}"
+          BUILD_NAME="${RAW_TAG%%+*}"
+          if [[ "$RAW_TAG" == *"+"* ]]; then
+            BUILD_NUMBER="${RAW_TAG#*+}"
+          else
+            BUILD_NUMBER="${{ github.run_number }}"
+          fi
+          echo "build_name=$BUILD_NAME" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Resolved release version: $BUILD_NAME+$BUILD_NUMBER"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -43,7 +61,22 @@ jobs:
         run: flutter test
 
       - name: Build Flutter Web
-        run: flutter build web --release --base-href "/"
+        run: >
+          flutter build web --release --base-href "/"
+          --build-name="${{ steps.version.outputs.build_name }}"
+          --build-number="${{ steps.version.outputs.build_number }}"
+
+      - name: Write deterministic build/web/version.json
+        shell: bash
+        run: |
+          cat <<EOF > build/web/version.json
+          {
+            "app_name": "herrcht_client",
+            "version": "${{ steps.version.outputs.build_name }}",
+            "build_number": "${{ steps.version.outputs.build_number }}",
+            "package_name": "herrcht_client"
+          }
+          EOF
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -117,7 +150,10 @@ jobs:
           flutter gen-l10n
 
       - name: Build Linux release
-        run: flutter build linux --release
+        run: >
+          flutter build linux --release
+          --build-name="${{ needs.build-and-test.outputs.build_name }}"
+          --build-number="${{ needs.build-and-test.outputs.build_number }}"
 
       - name: Package Linux bundle
         run: |
@@ -180,7 +216,10 @@ jobs:
           flutter gen-l10n
 
       - name: Build Windows release
-        run: flutter build windows --release
+        run: >
+          flutter build windows --release
+          --build-name="${{ needs.build-and-test.outputs.build_name }}"
+          --build-number="${{ needs.build-and-test.outputs.build_number }}"
 
       - name: Package Windows bundle
         shell: pwsh
