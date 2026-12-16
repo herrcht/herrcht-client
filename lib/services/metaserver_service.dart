@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 import 'package:http/http.dart' as http;
 import '../models/directory_server.dart';
 
@@ -16,23 +17,38 @@ class MetaserverService {
     this.directoryUrl = defaultDirectoryUrl,
   }) : _client = client ?? http.Client();
 
-  Future<List<DirectoryServerEntry>> fetchPublicDirectory() async {
+  Future<List<DirectoryServerEntry>> fetchPublicDirectory({
+    Locale? locale,
+  }) async {
     final uri = Uri.parse(directoryUrl);
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      if (locale != null)
+        'Accept-Language':
+            (locale.countryCode != null && locale.countryCode!.isNotEmpty)
+                ? '${locale.languageCode}-${locale.countryCode}, ${locale.languageCode};q=0.9, en;q=0.8'
+                : '${locale.languageCode}, en;q=0.8',
+    };
+
     final response = await _client
-        .get(uri, headers: {'Accept': 'application/json'})
+        .get(uri, headers: headers)
         .timeout(const Duration(seconds: 10));
 
     if (response.statusCode != 200) {
-      throw Exception('Failed to load metaserver directory (HTTP ${response.statusCode})');
+      throw Exception(
+        'Failed to load metaserver directory (HTTP ${response.statusCode})',
+      );
     }
 
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final serversJson = decoded['servers'] as List<dynamic>? ?? const [];
 
-    return serversJson
-        .whereType<Map<String, dynamic>>()
-        .map(DirectoryServerEntry.fromJson)
-        .toList();
+   return serversJson
+    .whereType<Map<String, dynamic>>()
+    .map(DirectoryServerEntry.fromJson)
+    .toList();
+        
   }
 
   /// Mede a latência real chamando GET {baseUrl}/api/v1/ping
@@ -40,7 +56,10 @@ class MetaserverService {
     final stopwatch = Stopwatch()..start();
     try {
       final response = await _client
-          .get(Uri.parse('$baseUrl/api/v1/ping'), headers: {'Accept': 'application/json'})
+          .get(
+            Uri.parse('$baseUrl/api/v1/ping'),
+            headers: {'Accept': 'application/json'},
+          )
           .timeout(const Duration(seconds: 6));
       stopwatch.stop();
       if (response.statusCode == 200) {
@@ -60,6 +79,7 @@ class ServerDirectoryFilterHelper {
     String? selectedLanguage,
     String searchQuery = '',
     ServerSortOption sortBy = ServerSortOption.ping,
+    Locale? locale,
   }) {
     final query = searchQuery.trim().toLowerCase();
 
@@ -74,15 +94,22 @@ class ServerDirectoryFilterHelper {
 
       if (selectedLanguage != null &&
           selectedLanguage.isNotEmpty &&
-          !entry.languages.any((lang) => lang.toLowerCase() == selectedLanguage.toLowerCase())) {
+          !entry.languages.any(
+            (lang) => lang.toLowerCase() == selectedLanguage.toLowerCase(),
+          )) {
         return false;
       }
 
       if (query.isNotEmpty) {
         final matchName = entry.name.toLowerCase().contains(query);
-        final matchDesc = (entry.description ?? '').toLowerCase().contains(query);
+        final localizedDesc =
+            (entry.localizedDescription(locale) ?? '').toLowerCase();
+        final matchLocalizedDesc = localizedDesc.contains(query);
+        final matchAnyDesc = entry.descriptions.values.any(
+          (d) => d.toLowerCase().contains(query),
+        );
         final matchTags = entry.tags.any((t) => t.toLowerCase().contains(query));
-        if (!matchName && !matchDesc && !matchTags) {
+        if (!matchName && !matchLocalizedDesc && !matchAnyDesc && !matchTags) {
           return false;
         }
       }
@@ -91,12 +118,10 @@ class ServerDirectoryFilterHelper {
     }).toList();
 
     filtered.sort((a, b) {
-      // Oficiais sempre no topo quando os demais critérios empatam
       if (sortBy == ServerSortOption.alphabetical) {
         return a.entry.name.toLowerCase().compareTo(b.entry.name.toLowerCase());
       }
 
-      // Ordenação por Ping: online primeiro (menor ms), depois verificando, depois offline
       final aPing = a.latencyMs;
       final bPing = b.latencyMs;
       if (aPing != null && bPing != null) {

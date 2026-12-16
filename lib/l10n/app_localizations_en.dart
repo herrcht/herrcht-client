@@ -47,6 +47,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSystemDefaultSubtitle => 'Automatic fallback: English';
 
   @override
+  String get regionNameNA => 'North America';
+
+  @override
+  String get regionNameSA => 'South America';
+
+  @override
+  String get regionNameEU => 'Europe';
+
+  @override
+  String get regionNameAS => 'Asia';
+
+  @override
+  String get regionNameOC => 'Oceania';
+
+  @override
+  String get regionNameAF => 'Africa';
+
+  @override
+  String get regionNameME => 'Middle East';
+
+  @override
+  String get regionNameGLOBAL => 'Global';
+
+  @override
+  String get tagOfficial => 'Official';
+
+  @override
+  String get tagStandard => 'Standard';
+
+  @override
+  String get tagCommunity => 'Community';
+
+  @override
   String get serversScreenTitle => 'Herrcht — Instances';
 
   @override

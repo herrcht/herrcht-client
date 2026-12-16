@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
+import '../models/directory_server.dart';
 import '../models/server_status.dart';
+import '../utils/directory_l10n.dart';
 import '../utils/server_compatibility.dart';
 import 'external_link_dialog.dart';
-import '../models/directory_server.dart';
 
 class DiscoveredServerCard extends StatelessWidget {
   final DiscoveredServerItem item;
@@ -30,8 +31,18 @@ class DiscoveredServerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final activeLocale = Localizations.maybeLocaleOf(context);
     final entry = item.entry;
-    final description = entry.description ?? '';
+    final description = entry.localizedDescription(activeLocale) ?? '';
+    final regionLabel =
+        DirectoryLocalizationHelper.regionLabel(l10n, entry.region);
+
+    // Evita repetir a tag "official" caso o badge oficial já esteja no cabeçalho
+    final visibleTags = entry.tags
+        .where(
+          (tag) => !(entry.official && tag.trim().toLowerCase() == 'official'),
+        )
+        .toList();
 
     final isStarting = publicStatus != null && !publicStatus!.online;
     final isOnline = item.isOnline && !isStarting;
@@ -97,7 +108,7 @@ class DiscoveredServerCard extends StatelessWidget {
                   const SizedBox(width: 6),
                 ],
                 _CardBadgeChip(
-                  label: entry.region,
+                  label: regionLabel,
                   color: Colors.deepPurple,
                 ),
               ],
@@ -110,6 +121,21 @@ class DiscoveredServerCard extends StatelessWidget {
             if (description.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(description, style: const TextStyle(fontSize: 13)),
+            ],
+            if (visibleTags.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: visibleTags
+                    .map(
+                      (tag) => _CardBadgeChip(
+                        label: DirectoryLocalizationHelper.tagLabel(l10n, tag),
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                    )
+                    .toList(),
+              ),
             ],
             if (publicStatus != null &&
                 (publicStatus!.links.homepageUrl != null ||

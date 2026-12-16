@@ -170,6 +170,72 @@ abstract class AppLocalizations {
   /// **'Automatic fallback: English'**
   String get languageSystemDefaultSubtitle;
 
+  /// No description provided for @regionNameNA.
+  ///
+  /// In en, this message translates to:
+  /// **'North America'**
+  String get regionNameNA;
+
+  /// No description provided for @regionNameSA.
+  ///
+  /// In en, this message translates to:
+  /// **'South America'**
+  String get regionNameSA;
+
+  /// No description provided for @regionNameEU.
+  ///
+  /// In en, this message translates to:
+  /// **'Europe'**
+  String get regionNameEU;
+
+  /// No description provided for @regionNameAS.
+  ///
+  /// In en, this message translates to:
+  /// **'Asia'**
+  String get regionNameAS;
+
+  /// No description provided for @regionNameOC.
+  ///
+  /// In en, this message translates to:
+  /// **'Oceania'**
+  String get regionNameOC;
+
+  /// No description provided for @regionNameAF.
+  ///
+  /// In en, this message translates to:
+  /// **'Africa'**
+  String get regionNameAF;
+
+  /// No description provided for @regionNameME.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle East'**
+  String get regionNameME;
+
+  /// No description provided for @regionNameGLOBAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get regionNameGLOBAL;
+
+  /// No description provided for @tagOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Official'**
+  String get tagOfficial;
+
+  /// No description provided for @tagStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get tagStandard;
+
+  /// No description provided for @tagCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get tagCommunity;
+
   /// No description provided for @serversScreenTitle.
   ///
   /// In en, this message translates to:

@@ -9,15 +9,16 @@ import '../models/server_status.dart';
 import '../services/herrcht_api_client.dart';
 import '../services/metaserver_service.dart';
 import '../services/server_storage.dart';
+import '../utils/directory_l10n.dart';
 import '../utils/safe_markdown.dart';
 import '../utils/server_compatibility.dart';
 import '../utils/server_url_policy.dart';
+import '../widgets/discovered_server_card.dart';
 import '../widgets/external_link_dialog.dart';
 import 'auth_screen.dart';
 import 'colony_screen.dart';
 import 'server_doc_screen.dart';
 import 'settings_screen.dart';
-import '../widgets/discovered_server_card.dart';
 
 class ServersScreen extends StatefulWidget {
   final LocaleController? localeController;
@@ -36,13 +37,12 @@ class ServersScreen extends StatefulWidget {
 }
 
 class _ServersScreenState extends State<ServersScreen> {
-  String get _activeLanguageCode {
-    final selected = widget.localeController?.selectedLocale;
-    if (selected != null) {
-      return selected.toLanguageTag();
-    }
-    return Localizations.localeOf(context).toLanguageTag();
+  Locale get _activeLocale {
+    return widget.localeController?.selectedLocale ??
+        Localizations.localeOf(context);
   }
+
+  String get _activeLanguageCode => _activeLocale.toLanguageTag();
 
   final _storage = ServerStorage();
   late final HerrchtApiClient _api = widget.apiClient ?? HerrchtApiClient();
@@ -198,7 +198,9 @@ class _ServersScreenState extends State<ServersScreen> {
     });
 
     try {
-      final entries = await _metaserver.fetchPublicDirectory();
+      final entries = await _metaserver.fetchPublicDirectory(
+        locale: _activeLocale,
+      );
       if (!mounted) return;
 
       final items = entries
@@ -841,6 +843,7 @@ class _ServersScreenState extends State<ServersScreen> {
       selectedRegion: _selectedRegion,
       selectedLanguage: _selectedLanguage,
       sortBy: _sortBy,
+      locale: _activeLocale,
     );
 
     final availableRegions = _discoveredServers
@@ -999,7 +1002,14 @@ class _ServersScreenState extends State<ServersScreen> {
                           ...availableRegions.map(
                             (r) => DropdownMenuItem<String?>(
                               value: r,
-                              child: Text(l10n.filterRegionLabel(r)),
+                              child: Text(
+                                l10n.filterRegionLabel(
+                                  DirectoryLocalizationHelper.regionLabel(
+                                    l10n,
+                                    r,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -1091,7 +1101,7 @@ class _ServersScreenState extends State<ServersScreen> {
     );
   }
 
- Widget _buildMyServerCard(AppLocalizations l10n, ServerEntry server) {
+  Widget _buildMyServerCard(AppLocalizations l10n, ServerEntry server) {
     final status = _statuses[server.id];
     final myCompat = _myCompatibilities[server.id];
     final isChecking = _checkingIds.contains(server.id);
@@ -1167,14 +1177,14 @@ class _ServersScreenState extends State<ServersScreen> {
     );
   }
 
- Widget _buildDiscoveredServerCard(
-  AppLocalizations l10n,
-  DiscoveredServerItem item,
-) {
-  final entry = item.entry;
-  final publicStatus = _publicStatuses[entry.id];
-  final compat = _publicCompatibilities[entry.id];
-  final normalizedUrl = _safeNormalizeUrl(entry.baseUrl);
+  Widget _buildDiscoveredServerCard(
+    AppLocalizations l10n,
+    DiscoveredServerItem item,
+  ) {
+    final entry = item.entry;
+    final publicStatus = _publicStatuses[entry.id];
+    final compat = _publicCompatibilities[entry.id];
+    final normalizedUrl = _safeNormalizeUrl(entry.baseUrl);
     return DiscoveredServerCard(
       item: item,
       publicStatus: publicStatus,

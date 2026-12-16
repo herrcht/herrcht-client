@@ -47,6 +47,39 @@ class AppLocalizationsPt extends AppLocalizations {
   String get languageSystemDefaultSubtitle => 'Fallback automático: Inglês';
 
   @override
+  String get regionNameNA => 'América do Norte';
+
+  @override
+  String get regionNameSA => 'América do Sul';
+
+  @override
+  String get regionNameEU => 'Europa';
+
+  @override
+  String get regionNameAS => 'Ásia';
+
+  @override
+  String get regionNameOC => 'Oceania';
+
+  @override
+  String get regionNameAF => 'África';
+
+  @override
+  String get regionNameME => 'Oriente Médio';
+
+  @override
+  String get regionNameGLOBAL => 'Global';
+
+  @override
+  String get tagOfficial => 'Oficial';
+
+  @override
+  String get tagStandard => 'Padrão';
+
+  @override
+  String get tagCommunity => 'Comunidade';
+
+  @override
   String get serversScreenTitle => 'Herrcht — Instâncias';
 
   @override
