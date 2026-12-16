@@ -64,6 +64,20 @@ services:
       HERRCHT_SERVER_LINKS_TERMS_OF_SERVICE_URL: ${HERRCHT_SERVER_LINKS_TERMS_OF_SERVICE_URL:-https://example.org/herrcht-realm/terms}
       HERRCHT_SERVER_LINKS_CODE_OF_CONDUCT_URL: ${HERRCHT_SERVER_LINKS_CODE_OF_CONDUCT_URL:-https://example.org/herrcht-realm/conduct}
 
+      # MAIL
+      HERRCHT_MAIL_PROVIDER: smtp
+      HERRCHT_MAIL_SMTP_HOST: mailpit
+      HERRCHT_MAIL_SMTP_PORT: 1025
+      HERRCHT_MAIL_SMTP_USERNAME: dev
+      HERRCHT_MAIL_SMTP_PASSWORD: dev
+      HERRCHT_MAIL_SMTP_AUTH: false
+      HERRCHT_MAIL_SMTP_STARTTLS: false
+      HERRCHT_MAIL_SMTP_SSL: false
+      HERRCHT_MAIL_FROM_ADDRESS: noreply@herrcht.local
+      HERRCHT_MAIL_FROM_NAME: Herrcht Dev
+      HERRCHT_MAIL_REPLY_TO: support@herrcht.local
+
+
       # CORS
       HERRCHT_CORS_ALLOWED_ORIGINS: ${HERRCHT_CORS_ALLOWED_ORIGINS:-http://localhost:3000/,https://herrcht.fgd-sys.site/}
     volumes:
