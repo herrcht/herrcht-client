@@ -78,6 +78,8 @@ services:
       HERRCHT_MAIL_FROM_NAME: Herrcht Dev
       HERRCHT_MAIL_REPLY_TO: support@herrcht.local
 
+      HERRCHT_PUBLIC_BASE_URL: http:localhost:8081/
+
 
       # CORS
       HERRCHT_CORS_ALLOWED_ORIGINS: ${HERRCHT_CORS_ALLOWED_ORIGINS:-http://localhost:3000/,https://herrcht.fgd-sys.site/}
