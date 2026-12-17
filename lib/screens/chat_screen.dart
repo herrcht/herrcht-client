@@ -5,6 +5,8 @@ import '../models/chat_models.dart';
 import '../services/herrcht_api_client.dart';
 import '../services/social_session_controller.dart';
 import '../widgets/report_player_dialog.dart';
+import 'chat/chat_message_tile.dart';
+import 'chat/chat_player_profile_dialog.dart';
 
 class ChatScreen extends StatefulWidget {
   final SocialSessionController socialController;
@@ -113,23 +115,9 @@ class _ChatScreenState extends State<ChatScreen> {
     AppLocalizations l10n,
     ChatMessageEvent message,
   ) async {
-    final shouldReport = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.chatPlayerProfileTitle(message.senderNickname)),
-        content: Text(message.senderNickname),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancelButton),
-          ),
-          FilledButton.icon(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            icon: const Icon(Icons.flag_outlined),
-            label: Text(l10n.chatActionReportPlayer),
-          ),
-        ],
-      ),
+    final shouldReport = await ChatPlayerProfileDialog.show(
+      context,
+      message.senderNickname,
     );
     if (shouldReport == true && mounted) {
       final reported = await ReportPlayerDialog.show(
@@ -237,97 +225,13 @@ class _ChatScreenState extends State<ChatScreen> {
                     itemBuilder: (context, index) {
                       final msg = messages[index];
                       final isMine = msg.senderUserId == widget.currentUserId;
-                      final time = msg.sentAt.toLocal().toString().substring(
-                        11,
-                        16,
-                      );
 
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '[$time] ',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            if (!isMine)
-                              PopupMenuButton<String>(
-                                tooltip: l10n.chatPlayerActionsTooltip,
-                                onSelected: (action) {
-                                  if (action == 'dm') {
-                                    widget.onOpenDirectMessage?.call(
-                                      msg.senderNickname,
-                                    );
-                                  } else if (action == 'profile') {
-                                    _openPlayerProfile(l10n, msg);
-                                  } else if (action == 'report') {
-                                    _openReportDialog(l10n, msg);
-                                  }
-                                },
-                                itemBuilder: (_) => [
-                                  PopupMenuItem(
-                                    value: 'profile',
-                                    child: ListTile(
-                                      dense: true,
-                                      leading: const Icon(Icons.person_outline),
-                                      title: Text(
-                                        l10n.chatActionViewPlayerProfile,
-                                      ),
-                                    ),
-                                  ),
-                                  if (widget.onOpenDirectMessage != null)
-                                    PopupMenuItem(
-                                      value: 'dm',
-                                      child: ListTile(
-                                        dense: true,
-                                        leading: const Icon(Icons.mail_outline),
-                                        title: Text(
-                                          l10n.chatActionSendDirectMessage,
-                                        ),
-                                      ),
-                                    ),
-                                  PopupMenuItem(
-                                    value: 'report',
-                                    child: ListTile(
-                                      dense: true,
-                                      leading: const Icon(Icons.flag_outlined),
-                                      title: Text(l10n.chatActionReportPlayer),
-                                    ),
-                                  ),
-                                ],
-                                child: Text(
-                                  '${msg.senderNickname}: ',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primary,
-                                  ),
-                                ),
-                              )
-                            else
-                              Text(
-                                '${msg.senderNickname}: ',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            Expanded(child: Text(msg.content)),
-                            if (!isMine)
-                              IconButton(
-                                tooltip: l10n.chatActionReportPlayer,
-                                visualDensity: VisualDensity.compact,
-                                constraints: const BoxConstraints.tightFor(
-                                  width: 36,
-                                  height: 36,
-                                ),
-                                padding: EdgeInsets.zero,
-                                onPressed: () => _openReportDialog(l10n, msg),
-                                icon: const Icon(Icons.flag_outlined, size: 18),
-                              ),
-                          ],
-                        ),
+                      return ChatMessageTile(
+                        message: msg,
+                        isMine: isMine,
+                        onOpenProfile: () => _openPlayerProfile(l10n, msg),
+                        onOpenReport: () => _openReportDialog(l10n, msg),
+                        onOpenDirectMessage: widget.onOpenDirectMessage,
                       );
                     },
                   ),

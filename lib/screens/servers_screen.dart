@@ -1,7 +1,7 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
+
 import '../controllers/locale_controller.dart';
+import '../controllers/servers_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../models/directory_server.dart';
 import '../models/server_entry.dart';
@@ -10,14 +10,15 @@ import '../services/herrcht_api_client.dart';
 import '../services/metaserver_service.dart';
 import '../services/server_storage.dart';
 import '../utils/directory_l10n.dart';
-import '../utils/safe_markdown.dart';
 import '../utils/server_compatibility.dart';
-import '../utils/server_url_policy.dart';
 import '../widgets/discovered_server_card.dart';
-import '../widgets/external_link_dialog.dart';
 import 'auth_screen.dart';
 import 'colony_screen.dart';
 import 'server_doc_screen.dart';
+import 'servers/add_server_dialog.dart';
+import 'servers/my_server_card.dart';
+import 'servers/server_details_sheet.dart';
+import 'servers/server_version_chip.dart';
 import 'settings_screen.dart';
 
 class ServersScreen extends StatefulWidget {
@@ -48,276 +49,48 @@ class _ServersScreenState extends State<ServersScreen> {
   late final HerrchtApiClient _api = widget.apiClient ?? HerrchtApiClient();
   late final MetaserverService _metaserver =
       widget.metaserverService ?? MetaserverService();
-
-  List<ServerEntry> _myServers = [];
-  final Map<String, ServerStatus> _statuses = {};
-  final Map<String, ServerCompatibilityResult> _myCompatibilities = {};
-  final Set<String> _checkingIds = {};
-  bool _loadingMyServers = true;
-
-  List<DiscoveredServerItem> _discoveredServers = [];
-  final Map<String, ServerStatus> _publicStatuses = {};
-  final Map<String, ServerCompatibilityResult> _publicCompatibilities = {};
-
-  bool _loadingDirectory = false;
-  String? _directoryError;
-  String? _selectedRegion;
-  String? _selectedLanguage;
-  ServerSortOption _sortBy = ServerSortOption.ping;
-
-  bool _autoRefreshEnabled = true;
-  Timer? _pollingTimer;
+  late final ServersController _controller;
 
   @override
   void initState() {
     super.initState();
-    _loadAll();
-    _startPolling();
-  }
-
-  void _startPolling() {
-    _pollingTimer?.cancel();
-    _pollingTimer = Timer.periodic(
-      const Duration(seconds: 15),
-      (_) {
-        if (_autoRefreshEnabled) {
-          _refreshAllMyServersStatus();
-        }
-      },
-    );
+    _controller = ServersController(
+      apiClient: _api,
+      metaserverService: _metaserver,
+      serverStorage: _storage,
+      localeResolver: () => _activeLocale,
+      languageCodeResolver: () => _activeLanguageCode,
+    )..addListener(_onControllerChanged);
+    _controller.start();
   }
 
   @override
   void dispose() {
-    _pollingTimer?.cancel();
+    _controller
+      ..removeListener(_onControllerChanged)
+      ..dispose();
     super.dispose();
   }
 
-  String _safeNormalizeUrl(String raw) {
-    try {
-      return ServerUrlPolicy.normalizeAndValidate(raw);
-    } catch (_) {
-      var trimmed = raw.trim();
-      while (trimmed.endsWith('/')) {
-        trimmed = trimmed.substring(0, trimmed.length - 1);
-      }
-      return trimmed;
-    }
-  }
-
-  Future<void> _loadAll() async {
-    await _loadMyServers();
-    await _loadPublicDirectory();
-  }
-
-  Future<void> _loadMyServers() async {
-    final loaded = await _storage.loadServers();
-    if (!mounted) return;
-    setState(() {
-      _myServers = loaded;
-      _loadingMyServers = false;
-    });
-    await _refreshAllMyServersStatus();
-  }
-
-  Future<void> _reloadSavedServersOnly() async {
-    final loaded = await _storage.loadServers();
-    if (!mounted) return;
-    setState(() {
-      _myServers = loaded;
-    });
-  }
-
-  Future<void> _refreshAllMyServersStatus() async {
-    for (final server in List<ServerEntry>.from(_myServers)) {
-      await _checkMyServerStatus(server);
-    }
-  }
-
-  Future<void> _checkMyServerStatus(ServerEntry server) async {
-    if (!mounted) return;
-    setState(() => _checkingIds.add(server.id));
-
-    try {
-      final normalized = _safeNormalizeUrl(server.baseUrl);
-      final status = await _api.fetchServerStatus(
-        normalized,
-        language: _activeLanguageCode,
-      );
-      final rawVersion = status.pingMs != null
-          ? await _api.fetchServerVersion(normalized)
-          : null;
-      final compat = ServerCompatibilityPolicy.evaluate(rawVersion);
-
-      if (!mounted) return;
-      setState(() {
-        _statuses[server.id] = status;
-        _myCompatibilities[server.id] = compat;
-      });
-
-      if (server.cachedName != status.serverName) {
-        final updated = server.copyWith(cachedName: status.serverName);
-        await _storage.upsertServer(updated);
-        if (mounted) {
-          setState(() {
-            final idx = _myServers.indexWhere((s) => s.id == server.id);
-            if (idx >= 0) _myServers[idx] = updated;
-          });
-        }
-      }
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _statuses[server.id] = ServerStatus(
-          serverName: server.cachedName ?? server.baseUrl,
-          online: false,
-          registrationEnabled: false,
-          links: const ServerLinks(),
-          docs: const ServerDocs(welcome: '', motd: '', rules: ''),
-          checkedAt: DateTime.now(),
-        );
-        _myCompatibilities.remove(server.id);
-      });
-    } finally {
-      if (mounted) {
-        setState(() => _checkingIds.remove(server.id));
-      }
-    }
-  }
-
-  bool _isUrlSavedManually(String rawUrl) {
-    final normalized = _safeNormalizeUrl(rawUrl);
-    return _myServers.any((s) => _safeNormalizeUrl(s.baseUrl) == normalized);
-  }
-
-  Future<void> _loadPublicDirectory() async {
-    if (!mounted) return;
-    setState(() {
-      _loadingDirectory = true;
-      _directoryError = null;
-    });
-
-    try {
-      final entries = await _metaserver.fetchPublicDirectory(
-        locale: _activeLocale,
-      );
-      if (!mounted) return;
-
-      final items = entries
-          .map(
-            (e) => DiscoveredServerItem(
-              entry: e,
-              isChecking: true,
-              isSavedManually: _isUrlSavedManually(e.baseUrl),
-            ),
-          )
-          .toList();
-
-      setState(() {
-        _discoveredServers = items;
-        _loadingDirectory = false;
-      });
-
-      for (final entry in entries) {
-        unawaited(_pingDiscoveredServer(entry));
-      }
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loadingDirectory = false;
-        _directoryError = e.toString();
-      });
-    }
-  }
-
-  Future<void> _pingDiscoveredServer(DirectoryServerEntry entry) async {
-    final normalized = _safeNormalizeUrl(entry.baseUrl);
-    try {
-      final status = await _api.fetchServerStatus(
-        normalized,
-        language: _activeLanguageCode,
-      );
-      final rawVersion = status.pingMs != null
-          ? await _api.fetchServerVersion(normalized)
-          : null;
-      final compat = ServerCompatibilityPolicy.evaluate(rawVersion);
-
-      if (!mounted) return;
-      setState(() {
-        _publicStatuses[entry.id] = status;
-        _publicCompatibilities[entry.id] = compat;
-        final idx = _discoveredServers.indexWhere((i) => i.entry.id == entry.id);
-        if (idx >= 0) {
-          _discoveredServers[idx] = _discoveredServers[idx].copyWith(
-            isChecking: false,
-            isOnline: status.online,
-            latencyMs: status.pingMs,
-            clearLatency: status.pingMs == null,
-            registrationEnabled: status.registrationEnabled,
-            isSavedManually: _isUrlSavedManually(entry.baseUrl),
-          );
-        }
-      });
-    } catch (_) {
-      final latency = await _metaserver.measurePingMs(normalized);
-      final rawVersion =
-          latency != null ? await _api.fetchServerVersion(normalized) : null;
-      final compat = ServerCompatibilityPolicy.evaluate(rawVersion);
-
-      if (!mounted) return;
-      setState(() {
-        if (latency != null) {
-          _publicCompatibilities[entry.id] = compat;
-        } else {
-          _publicCompatibilities.remove(entry.id);
-        }
-        final idx = _discoveredServers.indexWhere((i) => i.entry.id == entry.id);
-        if (idx >= 0) {
-          _discoveredServers[idx] = _discoveredServers[idx].copyWith(
-            isChecking: false,
-            isOnline: latency != null,
-            latencyMs: latency,
-            clearLatency: latency == null,
-            isSavedManually: _isUrlSavedManually(entry.baseUrl),
-          );
-        }
-      });
-    }
+  void _onControllerChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _saveDiscoveredToMyServers(DirectoryServerEntry entry) async {
     final l10n = AppLocalizations.of(context);
-    final normalized = _safeNormalizeUrl(entry.baseUrl);
+    final result = await _controller.saveDiscoveredToMyServers(entry);
+    if (!mounted) return;
 
-    if (_isUrlSavedManually(normalized)) {
+    if (result == SaveDiscoveredResult.duplicate) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.duplicateServerError)),
       );
       return;
     }
 
-    final newEntry = ServerEntry(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      baseUrl: normalized,
-      cachedName: entry.name,
-    );
-
-    await _storage.upsertServer(newEntry);
-    await _reloadSavedServersOnly();
-
-    if (!mounted) return;
-    setState(() {
-      final idx = _discoveredServers.indexWhere((i) => i.entry.id == entry.id);
-      if (idx >= 0) {
-        _discoveredServers[idx] =
-            _discoveredServers[idx].copyWith(isSavedManually: true);
-      }
-    });
-
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.savedToMyServersSnack(entry.name))),
     );
-    await _checkMyServerStatus(newEntry);
   }
 
   bool _ensureServerCompatible(ServerCompatibilityResult? compat) {
@@ -368,11 +141,9 @@ class _ServersScreenState extends State<ServersScreen> {
   ) async {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    final clearedServer = server.copyWith(clearAuthToken: true);
-    await _storage.upsertServer(clearedServer);
-    await _reloadSavedServersOnly();
+    final clearedServer = await _controller.clearAuthAndReload(server);
+    if (!mounted || clearedServer == null) return;
 
-    if (!mounted) return;
     await showDialog<void>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
@@ -396,8 +167,7 @@ class _ServersScreenState extends State<ServersScreen> {
           server: clearedServer,
           status: status,
           onServerUpdated: (updated) async {
-            await _storage.upsertServer(updated);
-            await _reloadSavedServersOnly();
+            await _controller.upsertAndReload(updated);
           },
         ),
       ),
@@ -418,8 +188,7 @@ class _ServersScreenState extends State<ServersScreen> {
           builder: (_) => ColonyScreen(
             server: server,
             onServerUpdated: (updated) async {
-              await _storage.upsertServer(updated);
-              await _reloadSavedServersOnly();
+              await _controller.upsertAndReload(updated);
             },
             onSessionExpired: () {
               _showSessionExpiredModalAndRedirect(server, status);
@@ -435,8 +204,7 @@ class _ServersScreenState extends State<ServersScreen> {
             server: server,
             status: status,
             onServerUpdated: (updated) async {
-              await _storage.upsertServer(updated);
-              await _reloadSavedServersOnly();
+              await _controller.upsertAndReload(updated);
             },
           ),
         ),
@@ -446,180 +214,60 @@ class _ServersScreenState extends State<ServersScreen> {
 
   Future<void> _connectToPublicServer(DirectoryServerEntry entry) async {
     final l10n = AppLocalizations.of(context);
-    final normalized = _safeNormalizeUrl(entry.baseUrl);
-    final existingIdx = _myServers.indexWhere((s) => s.baseUrl == normalized);
+    final outcome = await _controller.preparePublicConnection(entry);
+    if (!mounted) return;
 
-    final targetEntry = existingIdx >= 0
-        ? _myServers[existingIdx]
-        : ServerEntry(
-            id: 'public_${entry.id}',
-            baseUrl: normalized,
-            cachedName: entry.name,
-          );
-
-    try {
-      final status = _publicStatuses[entry.id] ??
-          await _api.fetchServerStatus(
-            normalized,
-            language: _activeLanguageCode,
-          );
-      if (!mounted) return;
-
-      if (!status.online) {
+    switch (outcome.status) {
+      case PublicConnectStatus.cancelled:
+        return;
+      case PublicConnectStatus.offline:
+        final status = outcome.serverStatus!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.serverUnavailableConnectSnack(status.serverName)),
           ),
         );
         return;
-      }
-
-      var compat = _publicCompatibilities[entry.id];
-      if (compat == null && status.pingMs != null) {
-        final rawVersion = await _api.fetchServerVersion(normalized);
-        compat = ServerCompatibilityPolicy.evaluate(rawVersion);
-        if (mounted) {
-          setState(() => _publicCompatibilities[entry.id] = compat!);
+      case PublicConnectStatus.failed:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.connectFailedSnack(entry.name, outcome.error.toString()),
+            ),
+          ),
+        );
+        return;
+      case PublicConnectStatus.ready:
+        try {
+          await _enterServerFlow(
+            outcome.server!,
+            outcome.serverStatus!,
+            outcome.compatibility,
+          );
+        } catch (e) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.connectFailedSnack(entry.name, e.toString())),
+            ),
+          );
         }
-      }
-      if (!mounted) return;
-      await _enterServerFlow(targetEntry, status, compat);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.connectFailedSnack(entry.name, e.toString())),
-        ),
-      );
+        return;
     }
   }
 
   Future<void> _promptAddServer() async {
     final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    final rawUrl = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.addServerDialogTitle),
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: Colors.amber.withValues(alpha: 0.45),
-                  ),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.warning_amber_rounded,
-                      color: Colors.amber,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.addServerTrustWarning,
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: controller,
-                decoration: InputDecoration(
-                  labelText: l10n.serverUrlLabel,
-                  hintText: l10n.serverUrlHint,
-                  border: const OutlineInputBorder(),
-                ),
-                autofocus: true,
-                keyboardType: TextInputType.url,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return l10n.invalidUrlError;
-                  }
-                  try {
-                    ServerUrlPolicy.normalizeAndValidate(value);
-                    return null;
-                  } on FormatException catch (e) {
-                    return e.message;
-                  }
-                },
-                onFieldSubmitted: (_) {
-                  if (formKey.currentState?.validate() ?? false) {
-                    Navigator.pop(ctx, controller.text);
-                  }
-                },
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancelButton),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState?.validate() ?? false) {
-                Navigator.pop(ctx, controller.text);
-              }
-            },
-            child: Text(l10n.addButton),
-          ),
-        ],
-      ),
-    );
-
+    final rawUrl = await AddServerDialog.show(context);
     if (rawUrl == null || rawUrl.trim().isEmpty) return;
 
-    final normalized = ServerUrlPolicy.normalizeAndValidate(rawUrl);
-    if (_myServers.any((s) => s.baseUrl == normalized)) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.duplicateServerError)),
-        );
-      }
-      return;
-    }
-
-    final entry = ServerEntry(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      baseUrl: normalized,
-    );
-
-    await _storage.upsertServer(entry);
-    await _reloadSavedServersOnly();
-    await _checkMyServerStatus(entry);
-  }
-
-  Future<void> _removeMyServer(ServerEntry server) async {
-    await _storage.removeServer(server.id);
+    final result = await _controller.addServerUrl(rawUrl);
     if (!mounted) return;
-    setState(() {
-      _myServers.removeWhere((s) => s.id == server.id);
-      _statuses.remove(server.id);
-      _myCompatibilities.remove(server.id);
-      for (var i = 0; i < _discoveredServers.length; i++) {
-        final item = _discoveredServers[i];
-        if (_safeNormalizeUrl(item.entry.baseUrl) ==
-            _safeNormalizeUrl(server.baseUrl)) {
-          _discoveredServers[i] = item.copyWith(isSavedManually: false);
-        }
-      }
-    });
+    if (result == AddServerResult.duplicate) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.duplicateServerError)),
+      );
+    }
   }
 
   void _openDocScreen(String serverName, String title, String markdown) {
@@ -640,244 +288,49 @@ class _ServersScreenState extends State<ServersScreen> {
     ServerStatus status,
     ServerCompatibilityResult? compat,
   ) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final preparedMotd = SafeMarkdown.prepareForRendering(status.docs.motd);
-    final hasAnyLink = status.links.homepageUrl != null ||
-        status.links.termsOfServiceUrl != null ||
-        status.links.codeOfConductUrl != null;
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetCtx) => DraggableScrollableSheet(
-        initialChildSize: 0.72,
-        minChildSize: 0.45,
-        maxChildSize: 0.92,
-        expand: false,
-        builder: (_, scrollController) => ListView(
-          controller: scrollController,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    status.serverName,
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                ),
-                if (compat != null) _buildVersionChip(l10n, compat),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${server.baseUrl}${status.pingMs != null ? " • ${status.pingMs} ms" : ""}',
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 14),
-            FilledButton.icon(
-              onPressed: status.online
-                  ? () {
-                      Navigator.pop(sheetCtx);
-                      _enterServerFlow(server, status, compat);
-                    }
-                  : null,
-              icon: Icon(
-                !status.online
-                    ? Icons.hourglass_top_rounded
-                    : (server.isAuthenticated ? Icons.public : Icons.login),
-              ),
-              label: Text(
-                !status.online
-                    ? l10n.serverStartingStatus
-                    : (server.isAuthenticated
-                        ? l10n.enterColonyButton
-                        : l10n.loginOrRegisterButton),
-              ),
-            ),
-            if (preparedMotd.trim().isNotEmpty) ...[
-              const Divider(height: 24),
-              Row(
-                children: [
-                  const Icon(Icons.campaign_outlined, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    l10n.docMotdTitle,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest
-                      .withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: theme.colorScheme.outlineVariant),
-                ),
-                child: MarkdownBody(
-                  data: preparedMotd,
-                  selectable: true,
-                  onTapLink: (text, href, title) {
-                    if (href != null && href.isNotEmpty) {
-                      confirmAndLaunchExternalUrl(
-                        sheetCtx,
-                        label: text.isNotEmpty
-                            ? text
-                            : l10n.documentLinkFallbackLabel,
-                        rawUrl: href,
-                      );
-                    }
-                  },
-                ),
-              ),
-            ],
-            const Divider(height: 24),
-            if (status.docs.welcome.trim().isNotEmpty)
-              _DocNavigationTile(
-                icon: Icons.waving_hand_outlined,
-                title: l10n.docWelcomeTitle,
-                subtitle: l10n.docWelcomeSubtitle,
-                onTap: () => _openDocScreen(
-                  status.serverName,
-                  l10n.docWelcomeTitle,
-                  status.docs.welcome,
-                ),
-              ),
-            if (status.docs.rules.trim().isNotEmpty)
-              _DocNavigationTile(
-                icon: Icons.rule_folder_outlined,
-                title: l10n.docRulesTitle,
-                subtitle: l10n.docRulesSubtitle,
-                onTap: () => _openDocScreen(
-                  status.serverName,
-                  l10n.docRulesTitle,
-                  status.docs.rules,
-                ),
-              ),
-            if (hasAnyLink) ...[
-              const Divider(height: 24),
-              Text(
-                l10n.externalLinksSectionTitle,
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              if (status.links.homepageUrl != null)
-                _ExternalLinkTile(
-                  icon: Icons.public,
-                  label: l10n.linkHomepageLabel,
-                  url: status.links.homepageUrl!,
-                  onTap: () => confirmAndLaunchExternalUrl(
-                    sheetCtx,
-                    label: l10n.linkHomepageLabel,
-                    rawUrl: status.links.homepageUrl!,
-                  ),
-                ),
-              if (status.links.termsOfServiceUrl != null)
-                _ExternalLinkTile(
-                  icon: Icons.description_outlined,
-                  label: l10n.linkTermsLabel,
-                  url: status.links.termsOfServiceUrl!,
-                  onTap: () => confirmAndLaunchExternalUrl(
-                    sheetCtx,
-                    label: l10n.linkTermsLabel,
-                    rawUrl: status.links.termsOfServiceUrl!,
-                  ),
-                ),
-              if (status.links.codeOfConductUrl != null)
-                _ExternalLinkTile(
-                  icon: Icons.gavel_outlined,
-                  label: l10n.linkConductLabel,
-                  url: status.links.codeOfConductUrl!,
-                  onTap: () => confirmAndLaunchExternalUrl(
-                    sheetCtx,
-                    label: l10n.linkConductLabel,
-                    rawUrl: status.links.codeOfConductUrl!,
-                  ),
-                ),
-            ],
-          ],
-        ),
-      ),
+    showServerDetailsSheet(
+      context,
+      server: server,
+      status: status,
+      compatibility: compat,
+      onEnterServer: () {
+        _enterServerFlow(server, status, compat);
+      },
+      onOpenDoc: (title, markdown) {
+        _openDocScreen(status.serverName, title, markdown);
+      },
     );
-  }
-
-  Widget _buildVersionChip(
-    AppLocalizations l10n,
-    ServerCompatibilityResult compat,
-  ) {
-    switch (compat.status) {
-      case ServerCompatibilityStatus.experimental:
-        return _StatusChip(
-          label: l10n.serverVersionExperimentalBadge,
-          color: Colors.amber,
-        );
-      case ServerCompatibilityStatus.compatible:
-        return _StatusChip(
-          label: l10n.serverVersionBadge(compat.serverVersion!),
-          color: Colors.blue,
-        );
-      case ServerCompatibilityStatus.outdatedServer:
-      case ServerCompatibilityStatus.outdatedClient:
-        return _StatusChip(
-          label: '${l10n.serverIncompatibleBadge} (v${compat.serverVersion})',
-          color: Colors.red,
-        );
-      case ServerCompatibilityStatus.unknown:
-        return _StatusChip(
-          label: l10n.serverIncompatibleBadge,
-          color: Colors.red,
-        );
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final filteredPublic = ServerDirectoryFilterHelper.apply(
-      items: _discoveredServers,
-      selectedRegion: _selectedRegion,
-      selectedLanguage: _selectedLanguage,
-      sortBy: _sortBy,
-      locale: _activeLocale,
-    );
-
-    final availableRegions = _discoveredServers
-        .map((e) => e.entry.region)
-        .toSet()
-        .toList()
-      ..sort();
-    final availableLanguages = _discoveredServers
-        .expand((e) => e.entry.languages)
-        .toSet()
-        .toList()
-      ..sort();
+    final myServers = _controller.myServers;
+    final filteredPublic = _controller.filteredDiscoveredServers(_activeLocale);
+    final availableRegions = _controller.availableRegions;
+    final availableLanguages = _controller.availableLanguages;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.serversScreenTitle),
         actions: [
           IconButton(
-            tooltip: _autoRefreshEnabled
+            tooltip: _controller.autoRefreshEnabled
                 ? l10n.pauseAutoRefreshTooltip
                 : l10n.enableAutoRefreshTooltip,
             icon: Icon(
-              _autoRefreshEnabled ? Icons.sync : Icons.sync_disabled,
+              _controller.autoRefreshEnabled
+                  ? Icons.sync
+                  : Icons.sync_disabled,
             ),
-            onPressed: () {
-              setState(() => _autoRefreshEnabled = !_autoRefreshEnabled);
-            },
+            onPressed: _controller.toggleAutoRefresh,
           ),
           IconButton(
             tooltip: l10n.refreshAllTooltip,
             icon: const Icon(Icons.refresh),
             onPressed: () {
-              _refreshAllMyServersStatus();
-              _loadPublicDirectory();
+              _controller.refreshAllMyServersStatus();
+              _controller.loadPublicDirectory();
             },
           ),
           if (widget.localeController != null)
@@ -894,8 +347,8 @@ class _ServersScreenState extends State<ServersScreen> {
                   ),
                 );
                 if (!mounted) return;
-                _refreshAllMyServersStatus();
-                _loadPublicDirectory();
+                _controller.refreshAllMyServersStatus();
+                _controller.loadPublicDirectory();
               },
             ),
         ],
@@ -927,7 +380,7 @@ class _ServersScreenState extends State<ServersScreen> {
           ),
           Expanded(
             child: RefreshIndicator(
-              onRefresh: _loadAll,
+              onRefresh: _controller.loadAll,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
                 children: [
@@ -936,7 +389,7 @@ class _ServersScreenState extends State<ServersScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        l10n.myServersSection(_myServers.length),
+                        l10n.myServersSection(myServers.length),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       TextButton.icon(
@@ -947,14 +400,14 @@ class _ServersScreenState extends State<ServersScreen> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  if (_loadingMyServers)
+                  if (_controller.loadingMyServers)
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.all(16),
                         child: CircularProgressIndicator(),
                       ),
                     )
-                  else if (_myServers.isEmpty)
+                  else if (myServers.isEmpty)
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(18),
@@ -965,9 +418,7 @@ class _ServersScreenState extends State<ServersScreen> {
                       ),
                     )
                   else
-                    ..._myServers.map(
-                      (server) => _buildMyServerCard(l10n, server),
-                    ),
+                    ...myServers.map(_buildMyServerCard),
 
                   const Divider(height: 32),
 
@@ -982,7 +433,7 @@ class _ServersScreenState extends State<ServersScreen> {
                       IconButton(
                         tooltip: l10n.reloadPublicDirectoryTooltip,
                         icon: const Icon(Icons.refresh, size: 20),
-                        onPressed: _loadPublicDirectory,
+                        onPressed: _controller.loadPublicDirectory,
                       ),
                     ],
                   ),
@@ -992,7 +443,7 @@ class _ServersScreenState extends State<ServersScreen> {
                     runSpacing: 8,
                     children: [
                       DropdownButton<String?>(
-                        value: _selectedRegion,
+                        value: _controller.selectedRegion,
                         hint: Text(l10n.filterRegionAll),
                         items: [
                           DropdownMenuItem<String?>(
@@ -1013,11 +464,10 @@ class _ServersScreenState extends State<ServersScreen> {
                             ),
                           ),
                         ],
-                        onChanged: (val) =>
-                            setState(() => _selectedRegion = val),
+                        onChanged: _controller.setSelectedRegion,
                       ),
                       DropdownButton<String?>(
-                        value: _selectedLanguage,
+                        value: _controller.selectedLanguage,
                         hint: Text(l10n.filterLanguageAll),
                         items: [
                           DropdownMenuItem<String?>(
@@ -1031,8 +481,7 @@ class _ServersScreenState extends State<ServersScreen> {
                             ),
                           ),
                         ],
-                        onChanged: (val) =>
-                            setState(() => _selectedLanguage = val),
+                        onChanged: _controller.setSelectedLanguage,
                       ),
                       SegmentedButton<ServerSortOption>(
                         segments: [
@@ -1045,33 +494,35 @@ class _ServersScreenState extends State<ServersScreen> {
                             label: Text(l10n.sortAlphabetical),
                           ),
                         ],
-                        selected: {_sortBy},
+                        selected: {_controller.sortBy},
                         onSelectionChanged: (sel) =>
-                            setState(() => _sortBy = sel.first),
+                            _controller.setSortBy(sel.first),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  if (_loadingDirectory)
+                  if (_controller.loadingDirectory)
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.all(24),
                         child: CircularProgressIndicator(),
                       ),
                     )
-                  else if (_directoryError != null)
+                  else if (_controller.directoryError != null)
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
                           children: [
                             Text(
-                              l10n.directoryLoadError(_directoryError!),
+                              l10n.directoryLoadError(
+                                _controller.directoryError!,
+                              ),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 10),
                             OutlinedButton(
-                              onPressed: _loadPublicDirectory,
+                              onPressed: _controller.loadPublicDirectory,
                               child: Text(l10n.retryButton),
                             ),
                           ],
@@ -1101,79 +552,18 @@ class _ServersScreenState extends State<ServersScreen> {
     );
   }
 
-  Widget _buildMyServerCard(AppLocalizations l10n, ServerEntry server) {
-    final status = _statuses[server.id];
-    final myCompat = _myCompatibilities[server.id];
-    final isChecking = _checkingIds.contains(server.id);
-    final isOnline = status?.online ?? false;
-    final isStarting = status != null && !status.online;
-
-    final statusLabel = isOnline
-        ? (status?.pingMs != null
-            ? l10n.onlineWithPing(status!.pingMs!)
-            : l10n.onlineStatus)
-        : isStarting
-            ? l10n.serverStartingStatus
-            : l10n.offlineStatus;
-
-    final Color statusColor = isOnline
-        ? Colors.greenAccent
-        : (isStarting ? Colors.amber : Colors.redAccent);
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: isChecking
-            ? const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
-              )
-            : Icon(
-                isOnline ? Icons.dns : Icons.dns_outlined,
-                color: statusColor,
-              ),
-        title: Text(
-          status?.serverName ?? server.cachedName ?? server.baseUrl,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(server.baseUrl),
-            const SizedBox(height: 2),
-            Text(
-              '$statusLabel${server.isAuthenticated ? l10n.activeSessionTag : ""}',
-            ),
-            if (isOnline && myCompat != null) ...[
-              const SizedBox(height: 4),
-              _buildVersionChip(l10n, myCompat),
-            ],
-          ],
-        ),
-        isThreeLine: true,
-        onTap: isOnline
-            ? () => _enterServerFlow(server, status!, myCompat)
-            : isStarting
-                ? () => _showServerDetails(server, status, myCompat)
-                : () => _checkMyServerStatus(server),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isOnline || isStarting)
-              IconButton(
-                tooltip: l10n.serverInfoTooltip,
-                icon: const Icon(Icons.info_outline),
-                onPressed: () => _showServerDetails(server, status!, myCompat),
-              ),
-            IconButton(
-              tooltip: l10n.removeFromMyServersTooltip,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _removeMyServer(server),
-            ),
-          ],
-        ),
-      ),
+  Widget _buildMyServerCard(ServerEntry server) {
+    final status = _controller.statusFor(server.id);
+    final myCompat = _controller.compatibilityFor(server.id);
+    return MyServerCard(
+      server: server,
+      status: status,
+      compatibility: myCompat,
+      isChecking: _controller.isChecking(server.id),
+      onEnter: () => _enterServerFlow(server, status!, myCompat),
+      onCheck: () => _controller.checkMyServerStatus(server),
+      onShowDetails: () => _showServerDetails(server, status!, myCompat),
+      onRemove: () => _controller.removeMyServer(server),
     );
   }
 
@@ -1182,15 +572,16 @@ class _ServersScreenState extends State<ServersScreen> {
     DiscoveredServerItem item,
   ) {
     final entry = item.entry;
-    final publicStatus = _publicStatuses[entry.id];
-    final compat = _publicCompatibilities[entry.id];
-    final normalizedUrl = _safeNormalizeUrl(entry.baseUrl);
+    final publicStatus = _controller.publicStatusFor(entry.id);
+    final compat = _controller.publicCompatibilityFor(entry.id);
+    final normalizedUrl = ServersController.safeNormalizeUrl(entry.baseUrl);
     return DiscoveredServerCard(
       item: item,
       publicStatus: publicStatus,
       compatibility: compat,
       normalizedUrl: normalizedUrl,
-      versionChip: compat != null ? _buildVersionChip(l10n, compat) : null,
+      versionChip:
+          compat != null ? ServerVersionChip(l10n: l10n, compat: compat) : null,
       onShowDetails: () => _showServerDetails(
         ServerEntry(
           id: 'public_${entry.id}',
@@ -1202,90 +593,6 @@ class _ServersScreenState extends State<ServersScreen> {
       ),
       onSaveToMyServers: () => _saveDiscoveredToMyServers(entry),
       onConnect: () => _connectToPublicServer(entry),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  final String label;
-  final Color color;
-
-  const _StatusChip({required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
-
-class _DocNavigationTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _DocNavigationTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: Icon(icon),
-        title: Text(title),
-        subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-class _ExternalLinkTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String url;
-  final VoidCallback onTap;
-
-  const _ExternalLinkTile({
-    required this.icon,
-    required this.label,
-    required this.url,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon),
-      title: Text(label),
-      subtitle: Text(
-        url,
-        style: TextStyle(
-          fontSize: 12,
-          color: Theme.of(context).colorScheme.primary,
-          decoration: TextDecoration.underline,
-        ),
-      ),
-      trailing: const Icon(Icons.open_in_new, size: 18),
-      onTap: onTap,
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../controllers/inbox_controller.dart';
 import '../l10n/app_localizations.dart';
-import '../models/api_problem.dart';
 import '../models/messaging_models.dart';
 import '../services/herrcht_api_client.dart';
 import '../services/social_session_controller.dart';
@@ -30,67 +30,38 @@ class InboxScreen extends StatefulWidget {
 }
 
 class _InboxScreenState extends State<InboxScreen> {
-  // 0: All, 1: DIRECT, 2: SYSTEM, 3: Archived
-  int _selectedFilterIndex = 0;
-  List<MessageThreadSummary> _threads = const [];
-  bool _loading = true;
-  String? _error;
+  late final InboxController _controller;
 
   @override
   void initState() {
     super.initState();
-    _loadInbox().then((_) {
-      if (mounted &&
-          widget.initialDirectRecipientNickname != null &&
-          widget.initialDirectRecipientNickname!.trim().isNotEmpty) {
-        _openNewDirectMessageDialog(
-          initialRecipient: widget.initialDirectRecipientNickname,
-        );
-      }
-    });
+    _controller = InboxController(
+      apiClient: widget.apiClient,
+      baseUrl: widget.baseUrl,
+      authToken: widget.authToken,
+      onUnreadStateChanged: widget.socialController?.refreshUnreadCount,
+    )..addListener(_onControllerChanged);
+    _loadInitialInbox();
   }
 
-  Future<void> _loadInbox() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  @override
+  void dispose() {
+    _controller
+      ..removeListener(_onControllerChanged)
+      ..dispose();
+    super.dispose();
+  }
 
-    final String? channel = switch (_selectedFilterIndex) {
-      1 => 'DIRECT',
-      2 => 'SYSTEM',
-      _ => null,
-    };
-    final bool archived = _selectedFilterIndex == 3;
+  void _onControllerChanged() {
+    if (mounted) setState(() {});
+  }
 
-    try {
-      final page = await widget.apiClient.fetchInbox(
-        baseUrl: widget.baseUrl,
-        authToken: widget.authToken,
-        channel: channel,
-        archived: archived,
-        size: 50,
-      );
-      if (!mounted) return;
-      setState(() {
-        _threads = page.content;
-        _loading = false;
-      });
-      widget.socialController?.refreshUnreadCount();
-    } on ApiProblem catch (problem) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _error = problem.displayMessage;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _error = e.toString();
-        });
-      }
+  Future<void> _loadInitialInbox() async {
+    await _controller.loadInbox();
+    if (!mounted) return;
+    final initialRecipient = widget.initialDirectRecipientNickname;
+    if (initialRecipient != null && initialRecipient.trim().isNotEmpty) {
+      _openNewDirectMessageDialog(initialRecipient: initialRecipient);
     }
   }
 
@@ -104,7 +75,7 @@ class _InboxScreenState extends State<InboxScreen> {
     );
     if (created != null && mounted) {
       await _openThread(created.thread.id, initialDetail: created);
-      _loadInbox();
+      _controller.loadInbox();
     }
   }
 
@@ -128,7 +99,7 @@ class _InboxScreenState extends State<InboxScreen> {
       ),
     );
     if (mounted) {
-      _loadInbox();
+      _controller.loadInbox();
     }
   }
 
@@ -136,32 +107,18 @@ class _InboxScreenState extends State<InboxScreen> {
     AppLocalizations l10n,
     MessageThreadSummary thread,
   ) async {
-    final bool targetArchived = _selectedFilterIndex != 3;
-    try {
-      await widget.apiClient.archiveThread(
-        baseUrl: widget.baseUrl,
-        authToken: widget.authToken,
-        threadId: thread.id,
-        archived: targetArchived,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            targetArchived
-                ? l10n.inboxThreadArchivedSnackBar
-                : l10n.inboxThreadUnarchivedSnackBar,
-          ),
-        ),
-      );
-      _loadInbox();
-    } on ApiProblem catch (problem) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(problem.displayMessage)),
-        );
-      }
-    }
+    final bool targetArchived = !_controller.isArchivedView;
+    final success = await _controller.toggleArchive(thread);
+    if (!mounted) return;
+    final message = success
+        ? (targetArchived
+            ? l10n.inboxThreadArchivedSnackBar
+            : l10n.inboxThreadUnarchivedSnackBar)
+        : (_controller.actionError ?? '');
+    if (message.isEmpty) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   String _channelTag(AppLocalizations l10n, String channelType) {
@@ -181,6 +138,10 @@ class _InboxScreenState extends State<InboxScreen> {
       l10n.inboxTabSystem,
       l10n.inboxTabArchived,
     ];
+    final threads = _controller.threads;
+    final loading = _controller.loading;
+    final error = _controller.error;
+    final selectedFilterIndex = _controller.selectedFilterIndex;
 
     return Scaffold(
       appBar: AppBar(
@@ -189,7 +150,7 @@ class _InboxScreenState extends State<InboxScreen> {
           IconButton(
             tooltip: l10n.refreshDataTooltip,
             icon: const Icon(Icons.refresh),
-            onPressed: _loading ? null : _loadInbox,
+            onPressed: loading ? null : _controller.loadInbox,
           ),
         ],
       ),
@@ -210,45 +171,40 @@ class _InboxScreenState extends State<InboxScreen> {
               itemBuilder: (context, index) {
                 return ChoiceChip(
                   label: Text(filters[index]),
-                  selected: _selectedFilterIndex == index,
-                  onSelected: (_) {
-                    if (_selectedFilterIndex != index) {
-                      setState(() => _selectedFilterIndex = index);
-                      _loadInbox();
-                    }
-                  },
+                  selected: selectedFilterIndex == index,
+                  onSelected: (_) => _controller.selectFilter(index),
                 );
               },
             ),
           ),
           Expanded(
-            child: _loading
+            child: loading
                 ? const Center(child: CircularProgressIndicator())
-                : _error != null
+                : error != null
                     ? Center(
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(_error!, textAlign: TextAlign.center),
+                              Text(error, textAlign: TextAlign.center),
                               const SizedBox(height: 12),
                               FilledButton(
-                                onPressed: _loadInbox,
+                                onPressed: _controller.loadInbox,
                                 child: Text(l10n.inboxRetryButton),
                               ),
                             ],
                           ),
                         ),
                       )
-                    : _threads.isEmpty
+                    : threads.isEmpty
                         ? Center(child: Text(l10n.inboxEmptyState))
                         : ListView.separated(
-                            itemCount: _threads.length,
+                            itemCount: threads.length,
                             separatorBuilder: (_, _) =>
                                 const Divider(height: 1),
                             itemBuilder: (context, index) {
-                              final thread = _threads[index];
+                              final thread = threads[index];
                               final others = thread.participants
                                   .where(
                                     (p) => p.userId != widget.currentUserId,
@@ -284,11 +240,11 @@ class _InboxScreenState extends State<InboxScreen> {
                                   '${thread.status == 'CLOSED' ? ' • ${l10n.inboxThreadClosedBadge}' : ''}',
                                 ),
                                 trailing: IconButton(
-                                  tooltip: _selectedFilterIndex == 3
+                                  tooltip: selectedFilterIndex == 3
                                       ? l10n.inboxUnarchiveTooltip
                                       : l10n.inboxArchiveTooltip,
                                   icon: Icon(
-                                    _selectedFilterIndex == 3
+                                    selectedFilterIndex == 3
                                         ? Icons.unarchive_outlined
                                         : Icons.archive_outlined,
                                   ),

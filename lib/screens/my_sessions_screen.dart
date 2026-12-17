@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../controllers/my_sessions_controller.dart';
 import '../l10n/app_localizations.dart';
-import '../models/api_problem.dart';
 import '../models/session_info.dart';
 import '../services/herrcht_api_client.dart';
 
@@ -24,49 +24,29 @@ class MySessionsScreen extends StatefulWidget {
 }
 
 class _MySessionsScreenState extends State<MySessionsScreen> {
-  List<SessionInfo> _sessions = const [];
-  bool _loading = true;
-  bool _working = false;
-  String? _error;
+  late final MySessionsController _controller;
 
   @override
   void initState() {
     super.initState();
-    _loadSessions();
+    _controller = MySessionsController(
+      apiClient: widget.apiClient,
+      baseUrl: widget.baseUrl,
+      authToken: widget.authToken,
+    )..addListener(_onControllerChanged);
+    _controller.loadSessions();
   }
 
-  Future<void> _loadSessions() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final sessions = await widget.apiClient.fetchOwnSessions(
-        baseUrl: widget.baseUrl,
-        authToken: widget.authToken,
-      );
-      if (!mounted) return;
-      sessions.sort((a, b) => b.lastAccessedTime.compareTo(a.lastAccessedTime));
-      setState(() {
-        _sessions = sessions;
-        _loading = false;
-        _working = false;
-      });
-    } on ApiProblem catch (problem) {
-      if (!mounted) return;
-      setState(() {
-        _error = problem.displayMessage;
-        _loading = false;
-        _working = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = error.toString();
-        _loading = false;
-        _working = false;
-      });
-    }
+  @override
+  void dispose() {
+    _controller
+      ..removeListener(_onControllerChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onControllerChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<bool> _confirm({
@@ -102,23 +82,16 @@ class _MySessionsScreenState extends State<MySessionsScreen> {
     )) {
       return;
     }
-    setState(() => _working = true);
-    try {
-      final result = await widget.apiClient.revokeAllOtherOwnSessions(
-        baseUrl: widget.baseUrl,
-        authToken: widget.authToken,
-      );
-      if (!mounted) return;
+    final revokedCount = await _controller.revokeOtherSessions();
+    if (!mounted) return;
+    if (revokedCount != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.sessionsRevokedOthersSnack(result.revokedCount)),
+          content: Text(l10n.sessionsRevokedOthersSnack(revokedCount)),
         ),
       );
-      await _loadSessions();
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _working = false);
-      _showError(error);
+    } else {
+      _showActionError();
     }
   }
 
@@ -131,34 +104,25 @@ class _MySessionsScreenState extends State<MySessionsScreen> {
           : l10n.sessionsRevokeOtherConfirm,
     );
     if (!confirmed) return;
-    setState(() => _working = true);
-    try {
-      await widget.apiClient.revokeOwnSession(
-        baseUrl: widget.baseUrl,
-        authToken: widget.authToken,
-        sessionId: session.sessionId,
-      );
-      if (session.current) {
+    final outcome = await _controller.revokeSession(session);
+    if (!mounted) return;
+    switch (outcome) {
+      case RevokeSessionOutcome.currentSessionRevoked:
         await widget.onCurrentSessionRevoked();
-        return;
-      }
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.sessionsRevokedSingleSnack)));
-      await _loadSessions();
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _working = false);
-      _showError(error);
+      case RevokeSessionOutcome.revoked:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.sessionsRevokedSingleSnack)),
+        );
+      case RevokeSessionOutcome.failed:
+        _showActionError();
     }
   }
 
-  void _showError(Object error) {
+  void _showActionError() {
+    final message = _controller.actionError;
+    if (message == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(error is ApiProblem ? error.displayMessage : error.toString()),
-      ),
+      SnackBar(content: Text(message)),
     );
   }
 
@@ -167,82 +131,90 @@ class _MySessionsScreenState extends State<MySessionsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final sessions = _controller.sessions;
+    final loading = _controller.loading;
+    final working = _controller.working;
+    final error = _controller.error;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.sessionsScreenTitle),
         actions: [
           IconButton(
             tooltip: l10n.refreshDataTooltip,
-            onPressed: _loading || _working ? null : _loadSessions,
+            onPressed: loading || working ? null : _controller.loadSessions,
             icon: const Icon(Icons.refresh),
           ),
         ],
       ),
-      body: _loading
+      body: loading
           ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(_error!, textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: _loadSessions,
-                    child: Text(l10n.retryButton),
+          : error != null
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(error, textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: _controller.loadSessions,
+                        child: Text(l10n.retryButton),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            )
-          : _sessions.isEmpty
-          ? Center(child: Text(l10n.sessionsEmptyMessage))
-          : RefreshIndicator(
-              onRefresh: _loadSessions,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: _working ? null : _revokeOthers,
-                    icon: const Icon(Icons.devices_other),
-                    label: Text(l10n.sessionsRevokeOthersButton),
-                  ),
-                  const SizedBox(height: 12),
-                  for (final session in _sessions)
-                    Card(
-                      child: ListTile(
-                        leading: Icon(
-                          session.current ? Icons.phone_android : Icons.devices,
-                        ),
-                        title: Text(
-                          session.current
-                              ? l10n.sessionsCurrentBadge
-                              : session.sessionId,
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${l10n.sessionsCreatedLabel}: ${_date(session.creationTime)}',
+                )
+              : sessions.isEmpty
+                  ? Center(child: Text(l10n.sessionsEmptyMessage))
+                  : RefreshIndicator(
+                      onRefresh: _controller.loadSessions,
+                      child: ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: working ? null : _revokeOthers,
+                            icon: const Icon(Icons.devices_other),
+                            label: Text(l10n.sessionsRevokeOthersButton),
+                          ),
+                          const SizedBox(height: 12),
+                          for (final session in sessions)
+                            Card(
+                              child: ListTile(
+                                leading: Icon(
+                                  session.current
+                                      ? Icons.phone_android
+                                      : Icons.devices,
+                                ),
+                                title: Text(
+                                  session.current
+                                      ? l10n.sessionsCurrentBadge
+                                      : session.sessionId,
+                                ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${l10n.sessionsCreatedLabel}: ${_date(session.creationTime)}',
+                                    ),
+                                    Text(
+                                      '${l10n.sessionsLastAccessLabel}: ${_date(session.lastAccessedTime)}',
+                                    ),
+                                    Text(
+                                      '${l10n.sessionsExpiresLabel}: ${_date(session.expiresAt)}',
+                                    ),
+                                  ],
+                                ),
+                                isThreeLine: true,
+                                trailing: IconButton(
+                                  tooltip: l10n.sessionsRevokeAction,
+                                  onPressed: working
+                                      ? null
+                                      : () => _revoke(session),
+                                  icon: const Icon(Icons.logout),
+                                ),
+                              ),
                             ),
-                            Text(
-                              '${l10n.sessionsLastAccessLabel}: ${_date(session.lastAccessedTime)}',
-                            ),
-                            Text(
-                              '${l10n.sessionsExpiresLabel}: ${_date(session.expiresAt)}',
-                            ),
-                          ],
-                        ),
-                        isThreeLine: true,
-                        trailing: IconButton(
-                          tooltip: l10n.sessionsRevokeAction,
-                          onPressed: _working ? null : () => _revoke(session),
-                          icon: const Icon(Icons.logout),
-                        ),
+                        ],
                       ),
                     ),
-                ],
-              ),
-            ),
     );
   }
 }
