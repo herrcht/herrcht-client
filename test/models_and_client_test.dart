@@ -31,6 +31,7 @@ void main() {
               'serverName': 'Alpha Realm',
               'online': true,
               'registrationEnabled': false,
+              'mailEnabled': true,
               'links': {
                 'homepageUrl': 'https://herrcht.org',
                 'termsOfServiceUrl': null,
@@ -65,6 +66,7 @@ void main() {
       expect(status.serverName, 'Alpha Realm');
       expect(status.online, isTrue);
       expect(status.registrationEnabled, isFalse);
+      expect(status.mailEnabled, isTrue);
       expect(status.links.homepageUrl, 'https://herrcht.org');
       expect(status.links.termsOfServiceUrl, isNull);
       expect(status.links.codeOfConductUrl, 'https://herrcht.org/coc');

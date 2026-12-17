@@ -2461,6 +2461,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not change your nickname. Please try again.'**
   String get nicknameChangeFailedError;
+
+  /// No description provided for @forgotPasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordButton;
+
+  /// No description provided for @passwordRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover password'**
+  String get passwordRecoveryTitle;
+
+  /// No description provided for @passwordRecoveryNeutralMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account with that email is registered and verified, a recovery code has been sent. Enter it below.'**
+  String get passwordRecoveryNeutralMessage;
+
+  /// No description provided for @sendRecoveryCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send recovery code'**
+  String get sendRecoveryCodeButton;
+
+  /// No description provided for @securityCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Security code'**
+  String get securityCodeLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @passwordResetCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated'**
+  String get passwordResetCompleteTitle;
+
+  /// No description provided for @passwordResetCompleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password was reset. You can now sign in with the new password.'**
+  String get passwordResetCompleteMessage;
+
+  /// No description provided for @resetPasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPasswordButton;
+
+  /// No description provided for @accountSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and security'**
+  String get accountSecurityTitle;
+
+  /// No description provided for @emailAccountSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailAccountSectionTitle;
+
+  /// No description provided for @emailVerifiedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified email'**
+  String get emailVerifiedStatus;
+
+  /// No description provided for @emailNotVerifiedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not verified'**
+  String get emailNotVerifiedStatus;
+
+  /// No description provided for @newEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an email address'**
+  String get newEmailHint;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @requestEmailChangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Request email change'**
+  String get requestEmailChangeButton;
+
+  /// No description provided for @linkEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add or change email'**
+  String get linkEmailButton;
+
+  /// No description provided for @resendCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendCodeButton;
+
+  /// No description provided for @confirmEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm email'**
+  String get confirmEmailButton;
+
+  /// No description provided for @securityCodeRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the security code.'**
+  String get securityCodeRequiredError;
+
+  /// No description provided for @verificationCodeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'A verification code was sent to {email}.'**
+  String verificationCodeSentTo(String email);
+
+  /// No description provided for @verificationCodeSentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A verification code was sent. Check your email.'**
+  String get verificationCodeSentMessage;
+
+  /// No description provided for @emailVerifiedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address verified.'**
+  String get emailVerifiedMessage;
+
+  /// No description provided for @emailUnlinkedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address removed from your account.'**
+  String get emailUnlinkedMessage;
+
+  /// No description provided for @unlinkEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove email address'**
+  String get unlinkEmailButton;
+
+  /// No description provided for @resendCooldownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait before requesting another code.'**
+  String get resendCooldownError;
+
+  /// No description provided for @noPendingEmailVerificationError.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no pending email verification.'**
+  String get noPendingEmailVerificationError;
+
+  /// No description provided for @noEmailLinkedError.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no email address linked to this account.'**
+  String get noEmailLinkedError;
+
+  /// No description provided for @verifiedEmailRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'A verified email address is required for this action.'**
+  String get verifiedEmailRequiredError;
+
+  /// No description provided for @passwordVerificationCodeRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code sent to your verified email to change your password.'**
+  String get passwordVerificationCodeRequiredError;
+
+  /// No description provided for @passwordUnchangedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password different from your current password.'**
+  String get passwordUnchangedError;
+
+  /// No description provided for @invalidSecurityCodeError.
+  ///
+  /// In en, this message translates to:
+  /// **'That security code is invalid.'**
+  String get invalidSecurityCodeError;
+
+  /// No description provided for @securityCodeExpiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'That security code has expired. Request a new one.'**
+  String get securityCodeExpiredError;
+
+  /// No description provided for @securityCodeAttemptsExceededError.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many failed attempts. Request a new code.'**
+  String get securityCodeAttemptsExceededError;
+
+  /// No description provided for @mailDeliveryDisabledError.
+  ///
+  /// In en, this message translates to:
+  /// **'Email delivery is disabled on this server.'**
+  String get mailDeliveryDisabledError;
+
+  /// No description provided for @securityRequestFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the request. Please try again.'**
+  String get securityRequestFailedError;
+
+  /// No description provided for @passwordChangeWithoutEmailCodeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Email delivery is unavailable, so you can change your password with your current password.'**
+  String get passwordChangeWithoutEmailCodeMessage;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @sendPasswordCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send confirmation code'**
+  String get sendPasswordCodeButton;
+
+  /// No description provided for @changePasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update password'**
+  String get changePasswordButton;
+
+  /// No description provided for @accountLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email and account language'**
+  String get accountLanguageTitle;
+
+  /// No description provided for @accountLanguageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the language used for account emails and security pages.'**
+  String get accountLanguageSubtitle;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languagePortuguese.
+  ///
+  /// In en, this message translates to:
+  /// **'Português (Brasil)'**
+  String get languagePortuguese;
+
+  /// No description provided for @accountLanguageUpdatedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Account language updated.'**
+  String get accountLanguageUpdatedMessage;
+
+  /// No description provided for @unlinkEmailConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove linked email?'**
+  String get unlinkEmailConfirmTitle;
+
+  /// No description provided for @unlinkEmailConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing this email disables email based account recovery until a verified address is linked again.'**
+  String get unlinkEmailConfirmMessage;
+
+  /// No description provided for @profileChangeEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get profileChangeEmailButton;
+
+  /// No description provided for @profileChangePasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get profileChangePasswordButton;
+
+  /// No description provided for @emailVerificationWarningMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email is not verified. Verify it to protect your account and use email recovery.'**
+  String get emailVerificationWarningMessage;
+
+  /// No description provided for @sendVerificationEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send verification email'**
+  String get sendVerificationEmailButton;
 }
 
 class _AppLocalizationsDelegate

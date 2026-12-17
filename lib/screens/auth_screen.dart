@@ -75,7 +75,9 @@ class _AuthScreenState extends State<AuthScreen> {
       if (_registerNicknameCtrl.text.isEmpty && defaults.nickname.isNotEmpty) {
         _registerNicknameCtrl.text = defaults.nickname;
       }
-      if (_registerEmailCtrl.text.isEmpty && defaults.email.isNotEmpty) {
+      if (widget.status.mailEnabled &&
+          _registerEmailCtrl.text.isEmpty &&
+          defaults.email.isNotEmpty) {
         _registerEmailCtrl.text = defaults.email;
       }
     });
@@ -117,8 +119,11 @@ class _AuthScreenState extends State<AuthScreen> {
 
       if (!InputValidators.isValidNickname(nickname)) return false;
       if (_isRegisterNicknameTaken) return false;
-      if (!InputValidators.isValidOptionalEmail(email)) return false;
-      if (_isRegisterEmailTaken) return false;
+      if (widget.status.mailEnabled &&
+          !InputValidators.isValidOptionalEmail(email)) {
+        return false;
+      }
+      if (widget.status.mailEnabled && _isRegisterEmailTaken) return false;
       if (!InputValidators.isValidPassword(password)) return false;
       if (confirm.isEmpty || confirm != password) return false;
       return true;
@@ -144,7 +149,9 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       if (_isRegisterMode && widget.status.registrationEnabled) {
         final nickname = _registerNicknameCtrl.text.trim();
-        final email = _registerEmailCtrl.text.trim();
+        final email = widget.status.mailEnabled
+            ? _registerEmailCtrl.text.trim()
+            : '';
         final password = _registerPasswordCtrl.text;
 
         await _api.register(
@@ -152,6 +159,7 @@ class _AuthScreenState extends State<AuthScreen> {
           nickname: nickname,
           email: email.isEmpty ? null : email,
           password: password,
+          preferredLanguage: Localizations.localeOf(context).toLanguageTag(),
         );
 
         await _storage.saveGlobalIdentityDefaults(
@@ -274,6 +282,20 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  Future<void> _showPasswordRecoveryDialog() async {
+    final initialEmail = _registerEmailCtrl.text.trim().isNotEmpty
+        ? _registerEmailCtrl.text.trim()
+        : widget.server.lastLoginEmail ?? '';
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _PasswordRecoveryDialog(
+        api: _api,
+        baseUrl: widget.server.baseUrl,
+        initialEmail: initialEmail,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -368,39 +390,41 @@ class _AuthScreenState extends State<AuthScreen> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _registerEmailCtrl,
-                        enabled: !_submitting,
-                        autofillHints: const [AutofillHints.email],
-                        decoration: InputDecoration(
-                          labelText: l10n.emailOptionalLabel,
-                          border: const OutlineInputBorder(),
-                          prefixIcon: const Icon(Icons.email_outlined),
-                        ),
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        onChanged: (value) {
-                          setState(() {
-                            if (_takenEmailNormalized != null &&
-                                _normalizeEmail(value) !=
-                                    _takenEmailNormalized) {
-                              _takenEmailNormalized = null;
+                      if (widget.status.mailEnabled) ...[
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _registerEmailCtrl,
+                          enabled: !_submitting,
+                          autofillHints: const [AutofillHints.email],
+                          decoration: InputDecoration(
+                            labelText: l10n.emailOptionalLabel,
+                            border: const OutlineInputBorder(),
+                            prefixIcon: const Icon(Icons.email_outlined),
+                          ),
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          onChanged: (value) {
+                            setState(() {
+                              if (_takenEmailNormalized != null &&
+                                  _normalizeEmail(value) !=
+                                      _takenEmailNormalized) {
+                                _takenEmailNormalized = null;
+                              }
+                            });
+                          },
+                          validator: (value) {
+                            if (!InputValidators.isValidOptionalEmail(
+                              value ?? '',
+                            )) {
+                              return l10n.invalidEmailError;
                             }
-                          });
-                        },
-                        validator: (value) {
-                          if (!InputValidators.isValidOptionalEmail(
-                            value ?? '',
-                          )) {
-                            return l10n.invalidEmailError;
-                          }
-                          if (_isRegisterEmailTaken) {
-                            return l10n.emailAlreadyInUseError;
-                          }
-                          return null;
-                        },
-                      ),
+                            if (_isRegisterEmailTaken) {
+                              return l10n.emailAlreadyInUseError;
+                            }
+                            return null;
+                          },
+                        ),
+                      ],
                       const SizedBox(height: 14),
                       HoldToPeekPasswordField(
                         controller: _registerPasswordCtrl,
@@ -485,6 +509,16 @@ class _AuthScreenState extends State<AuthScreen> {
                           return null;
                         },
                       ),
+                      if (widget.status.mailEnabled)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _submitting
+                                ? null
+                                : _showPasswordRecoveryDialog,
+                            child: Text(l10n.forgotPasswordButton),
+                          ),
+                        ),
                     ],
                     if (_errorMessage != null) ...[
                       const SizedBox(height: 14),
@@ -531,6 +565,207 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PasswordRecoveryDialog extends StatefulWidget {
+  final HerrchtApiClient api;
+  final String baseUrl;
+  final String initialEmail;
+
+  const _PasswordRecoveryDialog({
+    required this.api,
+    required this.baseUrl,
+    required this.initialEmail,
+  });
+
+  @override
+  State<_PasswordRecoveryDialog> createState() =>
+      _PasswordRecoveryDialogState();
+}
+
+class _PasswordRecoveryDialogState extends State<_PasswordRecoveryDialog> {
+  late final TextEditingController _emailCtrl;
+  final _codeCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  final _confirmCtrl = TextEditingController();
+  bool _codeRequested = false;
+  bool _busy = false;
+  bool _completed = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailCtrl = TextEditingController(text: widget.initialEmail);
+  }
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _codeCtrl.dispose();
+    _passwordCtrl.dispose();
+    _confirmCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _requestCode() async {
+    final l10n = AppLocalizations.of(context);
+    if (!InputValidators.isValidEmail(_emailCtrl.text)) {
+      setState(() => _error = l10n.invalidEmailError);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.api.requestPasswordReset(
+        baseUrl: widget.baseUrl,
+        email: _emailCtrl.text,
+      );
+      if (!mounted) return;
+      setState(() => _codeRequested = true);
+    } on ApiProblem catch (e) {
+      if (mounted) setState(() => _error = _recoveryError(e, l10n));
+    } catch (_) {
+      if (mounted) setState(() => _error = l10n.securityRequestFailedError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _resetPassword() async {
+    final l10n = AppLocalizations.of(context);
+    if (_codeCtrl.text.trim().isEmpty) {
+      setState(() => _error = l10n.securityCodeRequiredError);
+      return;
+    }
+    if (!InputValidators.isValidPassword(_passwordCtrl.text)) {
+      setState(() => _error = l10n.passwordLengthError);
+      return;
+    }
+    if (_passwordCtrl.text != _confirmCtrl.text) {
+      setState(() => _error = l10n.passwordsDoNotMatchError);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.api.resetPassword(
+        baseUrl: widget.baseUrl,
+        email: _emailCtrl.text,
+        code: _codeCtrl.text,
+        newPassword: _passwordCtrl.text,
+      );
+      if (!mounted) return;
+      setState(() => _completed = true);
+    } on ApiProblem catch (e) {
+      if (mounted) setState(() => _error = _recoveryError(e, l10n));
+    } catch (_) {
+      if (mounted) setState(() => _error = l10n.securityRequestFailedError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _recoveryError(ApiProblem problem, AppLocalizations l10n) {
+    switch (problem.code) {
+      case 'INVALID_SECURITY_TOKEN':
+        return l10n.invalidSecurityCodeError;
+      case 'SECURITY_TOKEN_EXPIRED':
+        return l10n.securityCodeExpiredError;
+      case 'SECURITY_TOKEN_EXHAUSTED':
+        return l10n.securityCodeAttemptsExceededError;
+      case 'VALIDATION_ERROR':
+        return l10n.requestValidationError;
+      default:
+        return l10n.securityRequestFailedError;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(_completed
+          ? l10n.passwordResetCompleteTitle
+          : l10n.passwordRecoveryTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_completed)
+              Text(l10n.passwordResetCompleteMessage)
+            else ...[
+              TextField(
+                controller: _emailCtrl,
+                enabled: !_busy && !_codeRequested,
+                keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(
+                  labelText: l10n.emailLabel,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              if (_codeRequested) ...[
+                const SizedBox(height: 12),
+                Text(l10n.passwordRecoveryNeutralMessage),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _codeCtrl,
+                  enabled: !_busy,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.securityCodeLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                HoldToPeekPasswordField(
+                  controller: _passwordCtrl,
+                  labelText: l10n.newPasswordLabel,
+                  autofillHints: const [AutofillHints.newPassword],
+                ),
+                const SizedBox(height: 12),
+                HoldToPeekPasswordField(
+                  controller: _confirmCtrl,
+                  labelText: l10n.confirmPasswordLabel,
+                  autofillHints: const [AutofillHints.newPassword],
+                ),
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+              ],
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.pop(context),
+          child: Text(_completed ? l10n.closeButton : l10n.cancelButton),
+        ),
+        if (!_completed)
+          FilledButton(
+            onPressed: _busy
+                ? null
+                : (_codeRequested ? _resetPassword : _requestCode),
+            child: _busy
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(_codeRequested
+                    ? l10n.resetPasswordButton
+                    : l10n.sendRecoveryCodeButton),
+          ),
+      ],
     );
   }
 }

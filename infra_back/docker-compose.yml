@@ -47,6 +47,7 @@ services:
       - "8081:8080"
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      HERRCHT_SWAGGER_ENABLED: true
       
       # Banco de Dados (Spring Datasource)
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-herrcht}

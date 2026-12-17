@@ -8,6 +8,9 @@ class UserProfile {
   final String id;
   final String nickname;
   final String email;
+  final bool emailVerified;
+  final DateTime? emailVerifiedAt;
+  final String preferredLanguage;
   final String role;
   final List<String> permissions;
   final DateTime? nextNicknameChangeAt;
@@ -17,6 +20,9 @@ class UserProfile {
     required this.id,
     required this.nickname,
     required this.email,
+    this.emailVerified = false,
+    this.emailVerifiedAt,
+    this.preferredLanguage = 'en',
     this.role = 'PLAYER',
     this.permissions = const [],
     this.nextNicknameChangeAt,
@@ -84,6 +90,11 @@ class UserProfile {
       id: json['id']?.toString() ?? '',
       nickname: json['nickname']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
+      emailVerified: json['emailVerified'] == true,
+      emailVerifiedAt: json['emailVerifiedAt'] != null
+          ? DateTime.tryParse(json['emailVerifiedAt'].toString())
+          : null,
+      preferredLanguage: json['preferredLanguage']?.toString() ?? 'en',
       role: json['role']?.toString() ?? 'PLAYER',
       permissions: parsedPerms,
       nextNicknameChangeAt: json['nextNicknameChangeAt'] != null

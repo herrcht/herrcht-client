@@ -1368,4 +1368,175 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get nicknameChangeFailedError =>
       'Não foi possível alterar seu nickname. Tente novamente.';
+
+  @override
+  String get forgotPasswordButton => 'Esqueci minha senha';
+
+  @override
+  String get passwordRecoveryTitle => 'Recuperar senha';
+
+  @override
+  String get passwordRecoveryNeutralMessage =>
+      'Se houver uma conta cadastrada e verificada com este e-mail, um código de recuperação foi enviado. Informe-o abaixo.';
+
+  @override
+  String get sendRecoveryCodeButton => 'Enviar código de recuperação';
+
+  @override
+  String get securityCodeLabel => 'Código de segurança';
+
+  @override
+  String get newPasswordLabel => 'Nova senha';
+
+  @override
+  String get passwordResetCompleteTitle => 'Senha alterada';
+
+  @override
+  String get passwordResetCompleteMessage =>
+      'Sua senha foi redefinida. Agora você pode entrar com a nova senha.';
+
+  @override
+  String get resetPasswordButton => 'Redefinir senha';
+
+  @override
+  String get accountSecurityTitle => 'Conta e segurança';
+
+  @override
+  String get emailAccountSectionTitle => 'Endereço de e-mail';
+
+  @override
+  String get emailVerifiedStatus => 'E-mail verificado';
+
+  @override
+  String get emailNotVerifiedStatus => 'E-mail não verificado';
+
+  @override
+  String get newEmailHint => 'Informe um endereço de e-mail';
+
+  @override
+  String get currentPasswordLabel => 'Senha atual';
+
+  @override
+  String get requestEmailChangeButton => 'Solicitar troca de e-mail';
+
+  @override
+  String get linkEmailButton => 'Adicionar ou alterar e-mail';
+
+  @override
+  String get resendCodeButton => 'Reenviar código';
+
+  @override
+  String get confirmEmailButton => 'Confirmar e-mail';
+
+  @override
+  String get securityCodeRequiredError => 'Informe o código de segurança.';
+
+  @override
+  String verificationCodeSentTo(String email) {
+    return 'Um código de verificação foi enviado para $email.';
+  }
+
+  @override
+  String get verificationCodeSentMessage =>
+      'Um código de verificação foi enviado. Confira seu e-mail.';
+
+  @override
+  String get emailVerifiedMessage => 'Endereço de e-mail verificado.';
+
+  @override
+  String get emailUnlinkedMessage => 'Endereço de e-mail removido da conta.';
+
+  @override
+  String get unlinkEmailButton => 'Remover endereço de e-mail';
+
+  @override
+  String get resendCooldownError => 'Aguarde antes de solicitar outro código.';
+
+  @override
+  String get noPendingEmailVerificationError =>
+      'Não há verificação de e-mail pendente.';
+
+  @override
+  String get noEmailLinkedError =>
+      'Não há endereço de e-mail vinculado a esta conta.';
+
+  @override
+  String get verifiedEmailRequiredError =>
+      'Esta ação exige um endereço de e-mail verificado.';
+
+  @override
+  String get passwordVerificationCodeRequiredError =>
+      'Informe o código enviado ao seu e-mail verificado para trocar a senha.';
+
+  @override
+  String get passwordUnchangedError =>
+      'Escolha uma senha diferente da senha atual.';
+
+  @override
+  String get invalidSecurityCodeError => 'O código de segurança é inválido.';
+
+  @override
+  String get securityCodeExpiredError =>
+      'O código de segurança expirou. Solicite outro.';
+
+  @override
+  String get securityCodeAttemptsExceededError =>
+      'Muitas tentativas inválidas. Solicite outro código.';
+
+  @override
+  String get mailDeliveryDisabledError =>
+      'O envio de e-mails está desativado neste servidor.';
+
+  @override
+  String get securityRequestFailedError =>
+      'Não foi possível concluir a solicitação. Tente novamente.';
+
+  @override
+  String get passwordChangeWithoutEmailCodeMessage =>
+      'O envio de e-mails está indisponível; você pode trocar a senha informando a senha atual.';
+
+  @override
+  String get changePasswordTitle => 'Alterar senha';
+
+  @override
+  String get sendPasswordCodeButton => 'Enviar código de confirmação';
+
+  @override
+  String get changePasswordButton => 'Atualizar senha';
+
+  @override
+  String get accountLanguageTitle => 'Idioma da conta e dos e-mails';
+
+  @override
+  String get accountLanguageSubtitle =>
+      'Escolha o idioma usado nos e-mails da conta e nas páginas de segurança.';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languagePortuguese => 'Português (Brasil)';
+
+  @override
+  String get accountLanguageUpdatedMessage => 'Idioma da conta atualizado.';
+
+  @override
+  String get unlinkEmailConfirmTitle => 'Remover o e-mail vinculado?';
+
+  @override
+  String get unlinkEmailConfirmMessage =>
+      'A remoção desativa a recuperação da conta por e-mail até que outro endereço verificado seja vinculado.';
+
+  @override
+  String get profileChangeEmailButton => 'Alterar e-mail';
+
+  @override
+  String get profileChangePasswordButton => 'Alterar senha';
+
+  @override
+  String get emailVerificationWarningMessage =>
+      'Seu e-mail não está verificado. Verifique-o para proteger a conta e habilitar a recuperação por e-mail.';
+
+  @override
+  String get sendVerificationEmailButton => 'Enviar e-mail de verificação';
 }

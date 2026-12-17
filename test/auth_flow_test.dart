@@ -59,6 +59,7 @@ void main() {
       serverName: 'Open Realm',
       online: true,
       registrationEnabled: true,
+      mailEnabled: true,
       links: const ServerLinks(),
       docs: const ServerDocs(welcome: '', motd: '', rules: ''),
       checkedAt: DateTime.now(),
@@ -97,6 +98,7 @@ void main() {
       serverName: 'Realm One',
       online: true,
       registrationEnabled: true,
+      mailEnabled: true,
       links: const ServerLinks(),
       docs: const ServerDocs(welcome: '', motd: '', rules: ''),
       checkedAt: DateTime.now(),
@@ -120,6 +122,34 @@ void main() {
 
     expect(find.text('GlobalNick'), findsOneWidget);
     expect(find.text('global@herrcht.io'), findsOneWidget);
+  });
+
+  testWidgets('Hides registration email field when mail delivery is disabled',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final status = ServerStatus(
+      serverName: 'Realm without mail',
+      online: true,
+      registrationEnabled: true,
+      links: const ServerLinks(),
+      docs: const ServerDocs(welcome: '', motd: '', rules: ''),
+      checkedAt: DateTime.now(),
+    );
+
+    await tester.pumpWidget(
+      _wrapWithL10n(
+        AuthScreen(
+          server: sampleServer,
+          status: status,
+          onServerUpdated: (_) async {},
+        ),
+      ),
+    );
+    expect(find.text('Forgot password?'), findsNothing);
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Email (optional)'), findsNothing);
   });
 
   test('HerrchtApiClient executes login, fetchMe with X-Auth-Token and logout',

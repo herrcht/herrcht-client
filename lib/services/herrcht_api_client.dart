@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/api_problem.dart';
+import '../models/account_security_models.dart';
 import '../models/game_models.dart';
 import '../models/iam_models.dart';
 import '../models/messaging_models.dart';
@@ -79,6 +80,7 @@ class HerrchtApiClient {
     required String nickname,
     String? email,
     required String password,
+    String? preferredLanguage,
   }) async {
     final uri = Uri.parse('$baseUrl/api/auth/register');
     final cleanEmail = email?.trim();
@@ -92,6 +94,8 @@ class HerrchtApiClient {
                 ? cleanEmail
                 : null,
             'password': password,
+            if (preferredLanguage != null && preferredLanguage.isNotEmpty)
+              'preferredLanguage': preferredLanguage,
           }),
         )
         .timeout(_timeout);
@@ -151,6 +155,182 @@ class HerrchtApiClient {
 
     final json = jsonDecode(response.body) as Map<String, dynamic>;
     return UserProfile.fromJson(json);
+  }
+
+  Future<UserProfile> updatePreferredLanguage({
+    required String baseUrl,
+    required String authToken,
+    required String preferredLanguage,
+  }) async {
+    final response = await _client
+        .patch(
+          Uri.parse('$baseUrl/api/auth/me/language'),
+          headers: _headers(authToken: authToken),
+          body: jsonEncode({'preferredLanguage': preferredLanguage}),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
+    return UserProfile.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  Future<EmailActionResponse> updateEmail({
+    required String baseUrl,
+    required String authToken,
+    required String email,
+    String? currentPassword,
+  }) async {
+    final response = await _client
+        .put(
+          Uri.parse('$baseUrl/api/auth/me/email'),
+          headers: _headers(authToken: authToken),
+          body: jsonEncode({
+            'email': email.trim(),
+            if (currentPassword != null && currentPassword.isNotEmpty)
+              'currentPassword': currentPassword,
+          }),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
+    return EmailActionResponse.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<EmailActionResponse> resendEmailVerification({
+    required String baseUrl,
+    required String authToken,
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse('$baseUrl/api/auth/me/email/resend'),
+          headers: _headers(authToken: authToken),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
+    return EmailActionResponse.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<UserProfile> confirmEmailVerification({
+    required String baseUrl,
+    required String authToken,
+    required String code,
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse('$baseUrl/api/auth/me/email/confirm'),
+          headers: _headers(authToken: authToken),
+          body: jsonEncode({'code': code.trim()}),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
+    return UserProfile.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  Future<UserProfile> unlinkEmail({
+    required String baseUrl,
+    required String authToken,
+    String? currentPassword,
+  }) async {
+    final response = await _client
+        .delete(
+          Uri.parse('$baseUrl/api/auth/me/email'),
+          headers: _headers(authToken: authToken),
+          body: currentPassword == null || currentPassword.isEmpty
+              ? null
+              : jsonEncode({'currentPassword': currentPassword}),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
+    return UserProfile.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  Future<void> requestPasswordChangeCode({
+    required String baseUrl,
+    required String authToken,
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse('$baseUrl/api/auth/me/password/request-code'),
+          headers: _headers(authToken: authToken),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
+  }
+
+  Future<void> changePassword({
+    required String baseUrl,
+    required String authToken,
+    required String currentPassword,
+    required String newPassword,
+    String? verificationCode,
+  }) async {
+    final response = await _client
+        .put(
+          Uri.parse('$baseUrl/api/auth/me/password'),
+          headers: _headers(authToken: authToken),
+          body: jsonEncode({
+            'currentPassword': currentPassword,
+            'newPassword': newPassword,
+            if (verificationCode != null && verificationCode.isNotEmpty)
+              'verificationCode': verificationCode.trim(),
+          }),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 204 && response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
+  }
+
+  Future<void> requestPasswordReset({
+    required String baseUrl,
+    required String email,
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse('$baseUrl/api/auth/password/forgot'),
+          headers: _headers(),
+          body: jsonEncode({'email': email.trim()}),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
+  }
+
+  Future<void> resetPassword({
+    required String baseUrl,
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse('$baseUrl/api/auth/password/reset'),
+          headers: _headers(),
+          body: jsonEncode({
+            'email': email.trim(),
+            'code': code.trim(),
+            'newPassword': newPassword,
+          }),
+        )
+        .timeout(_timeout);
+    if (response.statusCode != 204 && response.statusCode != 200) {
+      throw ApiProblem.fromResponseBody(response.statusCode, response.body);
+    }
   }
 
   /// Revoga a sessão atual via POST /api/auth/logout.

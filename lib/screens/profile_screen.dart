@@ -4,6 +4,7 @@ import '../models/api_problem.dart';
 import '../models/server_entry.dart';
 import '../models/user_profile.dart';
 import '../services/herrcht_api_client.dart';
+import 'account_security_screen.dart';
 import '../utils/naming_and_password_validator.dart';
 import '../widgets/nickname_history_dialog.dart';
 import '../widgets/player_avatar.dart';
@@ -35,6 +36,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _loading = true;
   bool _loggingOut = false;
   bool _initialized = false;
+  bool _mailEnabled = false;
+  bool _emailActionBusy = false;
 
   @override
   void initState() {
@@ -68,10 +71,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         );
       }
 
+      final mailEnabledFuture = _api
+          .fetchServerStatus(
+            widget.server.baseUrl,
+            includePing: false,
+          )
+          .then((status) => status.mailEnabled)
+          .catchError((_) => false);
       final profile = await _api.fetchMe(
         baseUrl: widget.server.baseUrl,
         authToken: token,
       );
+      final mailEnabled = await mailEnabledFuture;
 
       final normalizedEmail =
           profile.email.trim().isEmpty ? null : profile.email.trim();
@@ -94,6 +105,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() {
         _profile = profile;
+        _mailEnabled = mailEnabled;
         _loading = false;
       });
     } on ApiProblem catch (e) {
@@ -201,6 +213,141 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openAccountSecurity(AccountSecuritySection section) async {
+    final profile = _profile;
+    if (profile == null || widget.server.authToken == null) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AccountSecurityScreen(
+          server: widget.server,
+          profile: profile,
+          apiClient: _api,
+          mailEnabled: _mailEnabled,
+          section: section,
+          onProfileUpdated: (updated) async {
+            await widget.onServerUpdated(
+              widget.server.copyWith(
+                lastLoginEmail:
+                    updated.email.trim().isEmpty ? null : updated.email.trim(),
+              ),
+            );
+            if (mounted) setState(() => _profile = updated);
+          },
+          onPasswordChanged: _logout,
+        ),
+      ),
+    );
+  }
+
+  String _emailActionError(ApiProblem problem, AppLocalizations l10n) {
+    switch (problem.code) {
+      case 'RESEND_COOLDOWN_ACTIVE':
+        return l10n.resendCooldownError;
+      case 'NO_PENDING_EMAIL_VERIFICATION':
+        return l10n.noPendingEmailVerificationError;
+      case 'INVALID_SECURITY_TOKEN':
+        return l10n.invalidSecurityCodeError;
+      case 'SECURITY_TOKEN_EXPIRED':
+        return l10n.securityCodeExpiredError;
+      case 'SECURITY_TOKEN_EXHAUSTED':
+        return l10n.securityCodeAttemptsExceededError;
+      default:
+        return l10n.securityRequestFailedError;
+    }
+  }
+
+  void _showEmailActionMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _sendEmailVerification() async {
+    final token = widget.server.authToken;
+    if (!_mailEnabled || token == null || token.isEmpty || _emailActionBusy) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    setState(() => _emailActionBusy = true);
+    try {
+      await _api.resendEmailVerification(
+        baseUrl: widget.server.baseUrl,
+        authToken: token,
+      );
+      _showEmailActionMessage(l10n.verificationCodeSentMessage);
+    } on ApiProblem catch (e) {
+      _showEmailActionMessage(_emailActionError(e, l10n));
+    } catch (_) {
+      _showEmailActionMessage(l10n.securityRequestFailedError);
+    } finally {
+      if (mounted) setState(() => _emailActionBusy = false);
+    }
+  }
+
+  Future<void> _confirmEmailVerification() async {
+    final token = widget.server.authToken;
+    if (!_mailEnabled || token == null || token.isEmpty || _emailActionBusy) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final codeController = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.confirmEmailButton),
+        content: TextField(
+          controller: codeController,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            labelText: l10n.securityCodeLabel,
+            border: const OutlineInputBorder(),
+          ),
+          onSubmitted: (value) => Navigator.pop(dialogContext, value.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(
+              dialogContext,
+              codeController.text.trim(),
+            ),
+            child: Text(l10n.confirmEmailButton),
+          ),
+        ],
+      ),
+    );
+    codeController.dispose();
+    if (code == null || code.isEmpty || !mounted) return;
+
+    setState(() => _emailActionBusy = true);
+    try {
+      final updated = await _api.confirmEmailVerification(
+        baseUrl: widget.server.baseUrl,
+        authToken: token,
+        code: code,
+      );
+      await widget.onServerUpdated(
+        widget.server.copyWith(lastLoginEmail: updated.email),
+      );
+      if (!mounted) return;
+      setState(() => _profile = updated);
+      _showEmailActionMessage(l10n.emailVerifiedMessage);
+    } on ApiProblem catch (e) {
+      _showEmailActionMessage(_emailActionError(e, l10n));
+    } catch (_) {
+      _showEmailActionMessage(l10n.securityRequestFailedError);
+    } finally {
+      if (mounted) setState(() => _emailActionBusy = false);
+    }
   }
 
   void _openStaffModeration() {
@@ -394,11 +541,69 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                 .bodyMedium,
                                           ),
                                         ),
+                                        if (_profile!.email.isNotEmpty)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              left: 4,
+                                              top: 4,
+                                            ),
+                                            child: Text(
+                                              _profile!.emailVerified
+                                                  ? l10n.emailVerifiedStatus
+                                                  : l10n.emailNotVerifiedStatus,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall,
+                                            ),
+                                          ),
                                       ],
                                     ),
                                   ),
                                 ],
                               ),
+                              if (_mailEnabled &&
+                                  _profile!.email.isNotEmpty &&
+                                  !_profile!.emailVerified) ...[
+                                const SizedBox(height: 16),
+                                Card(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .secondaryContainer,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(12),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(l10n.emailVerificationWarningMessage),
+                                        const SizedBox(height: 8),
+                                        Wrap(
+                                          spacing: 8,
+                                          runSpacing: 4,
+                                          children: [
+                                            FilledButton.tonal(
+                                              onPressed: _emailActionBusy
+                                                  ? null
+                                                  : _sendEmailVerification,
+                                              child: Text(
+                                                l10n.sendVerificationEmailButton,
+                                              ),
+                                            ),
+                                            OutlinedButton(
+                                              onPressed: _emailActionBusy
+                                                  ? null
+                                                  : _confirmEmailVerification,
+                                              child: Text(
+                                                l10n.confirmEmailButton,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                               const Divider(height: 32),
                               _ProfileField(
                                 label: l10n.accountIdLabel,
@@ -430,6 +635,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 title: Text(l10n.profileNicknameHistoryButton),
                                 trailing: const Icon(Icons.chevron_right),
                                 onTap: _openNicknameHistory,
+                              ),
+                              if (_mailEnabled)
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: const Icon(Icons.alternate_email),
+                                  title: Text(l10n.profileChangeEmailButton),
+                                  subtitle: Text(
+                                    _profile!.emailVerified
+                                        ? l10n.emailVerifiedStatus
+                                        : _profile!.email.isNotEmpty
+                                            ? l10n.emailNotVerifiedStatus
+                                            : l10n.emailNotProvidedLabel,
+                                  ),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () => _openAccountSecurity(
+                                    AccountSecuritySection.email,
+                                  ),
+                                ),
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.lock_reset),
+                                title: Text(l10n.profileChangePasswordButton),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => _openAccountSecurity(
+                                  AccountSecuritySection.password,
+                                ),
                               ),
                               ListTile(
                                 contentPadding: EdgeInsets.zero,

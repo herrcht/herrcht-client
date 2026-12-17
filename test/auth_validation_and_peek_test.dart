@@ -95,6 +95,7 @@ void main() {
       serverName: 'Primus Realm',
       online: true,
       registrationEnabled: true,
+      mailEnabled: true,
       links: const ServerLinks(),
       docs: const ServerDocs(welcome: '', motd: '', rules: ''),
       pingMs: 18,

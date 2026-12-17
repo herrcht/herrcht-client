@@ -46,6 +46,7 @@ class ServerStatus {
   final String serverName;
   final bool online;
   final bool registrationEnabled;
+  final bool mailEnabled;
   final ServerLinks links;
   final ServerDocs docs;
   final int? pingMs;
@@ -55,6 +56,7 @@ class ServerStatus {
     required this.serverName,
     required this.online,
     required this.registrationEnabled,
+    this.mailEnabled = false,
     required this.links,
     required this.docs,
     this.pingMs,
@@ -66,6 +68,7 @@ class ServerStatus {
       serverName: (json['serverName'] as String?) ?? 'Herrcht Server',
       online: (json['online'] as bool?) ?? true,
       registrationEnabled: (json['registrationEnabled'] as bool?) ?? true,
+      mailEnabled: (json['mailEnabled'] as bool?) ?? false,
       links: ServerLinks.fromJson(json['links'] as Map<String, dynamic>?),
       docs: ServerDocs.fromJson(json['docs'] as Map<String, dynamic>?),
       pingMs: pingMs,
