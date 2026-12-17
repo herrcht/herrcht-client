@@ -15,29 +15,26 @@ enum BuildingType {
   final String apiValue;
   const BuildingType(this.apiValue);
 
-  static BuildingType fromApi(String raw) {
-    return BuildingType.values.firstWhere(
-      (e) => e.apiValue == raw,
-      orElse: () => BuildingType.administrativeCenter,
-    );
-  }
+  static BuildingType fromApi(String raw) => BuildingType.values.firstWhere(
+        (value) => value.apiValue == raw,
+        orElse: () => BuildingType.administrativeCenter,
+      );
 }
 
 enum ResourceType {
   food('FOOD'),
   water('WATER'),
-  constructionMaterials('CONSTRUCTION_MATERIALS'),
-  minerals('MINERALS');
+  materials('MATERIALS'),
+  minerals('MINERALS'),
+  manufacturedProducts('MANUFACTURED_PRODUCTS');
 
   final String apiValue;
   const ResourceType(this.apiValue);
 
-  static ResourceType fromApi(String raw) {
-    return ResourceType.values.firstWhere(
-      (e) => e.apiValue == raw,
-      orElse: () => ResourceType.food,
-    );
-  }
+  static ResourceType fromApi(String raw) => ResourceType.values.firstWhere(
+        (value) => value.apiValue == raw,
+        orElse: () => ResourceType.food,
+      );
 }
 
 class CivilizationSummary {
@@ -51,13 +48,12 @@ class CivilizationSummary {
     required this.capitalPlanetId,
   });
 
-  factory CivilizationSummary.fromJson(Map<String, dynamic> json) {
-    return CivilizationSummary(
-      userId: json['userId'] as String,
-      credits: (json['credits'] as num).toDouble(),
-      capitalPlanetId: json['capitalPlanetId'] as String,
-    );
-  }
+  factory CivilizationSummary.fromJson(Map<String, dynamic> json) =>
+      CivilizationSummary(
+        userId: json['userId'] as String,
+        credits: (json['credits'] as num).toDouble(),
+        capitalPlanetId: json['capitalPlanetId'] as String,
+      );
 }
 
 class PlanetInfo {
@@ -79,17 +75,15 @@ class PlanetInfo {
     required this.lastUpdatedAt,
   });
 
-  factory PlanetInfo.fromJson(Map<String, dynamic> json) {
-    return PlanetInfo(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      isCapital: (json['isCapital'] as bool?) ?? false,
-      population: (json['population'] as num).toDouble(),
-      morale: (json['morale'] as num).toDouble(),
-      corruption: (json['corruption'] as num).toDouble(),
-      lastUpdatedAt: DateTime.parse(json['lastUpdatedAt'] as String),
-    );
-  }
+  factory PlanetInfo.fromJson(Map<String, dynamic> json) => PlanetInfo(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        isCapital: json['isCapital'] as bool? ?? false,
+        population: (json['population'] as num).toDouble(),
+        morale: (json['morale'] as num).toDouble(),
+        corruption: (json['corruption'] as num).toDouble(),
+        lastUpdatedAt: DateTime.parse(json['lastUpdatedAt'] as String),
+      );
 }
 
 class EnergyBalance {
@@ -105,14 +99,32 @@ class EnergyBalance {
     required this.efficiency,
   });
 
-  factory EnergyBalance.fromJson(Map<String, dynamic> json) {
-    return EnergyBalance(
-      production: (json['production'] as num).toDouble(),
-      consumption: (json['consumption'] as num).toDouble(),
-      net: (json['net'] as num).toDouble(),
-      efficiency: (json['efficiency'] as num).toDouble(),
-    );
-  }
+  factory EnergyBalance.fromJson(Map<String, dynamic> json) =>
+      EnergyBalance(
+        production: (json['production'] as num).toDouble(),
+        consumption: (json['consumption'] as num).toDouble(),
+        net: (json['net'] as num).toDouble(),
+        efficiency: (json['efficiency'] as num).toDouble(),
+      );
+}
+
+class AdministrativeInfo {
+  final double capacity;
+  final double complexity;
+  final double efficiency;
+
+  const AdministrativeInfo({
+    required this.capacity,
+    required this.complexity,
+    required this.efficiency,
+  });
+
+  factory AdministrativeInfo.fromJson(Map<String, dynamic> json) =>
+      AdministrativeInfo(
+        capacity: (json['capacity'] as num).toDouble(),
+        complexity: (json['complexity'] as num).toDouble(),
+        efficiency: (json['efficiency'] as num).toDouble(),
+      );
 }
 
 class WorkforceInfo {
@@ -132,51 +144,55 @@ class WorkforceInfo {
     required this.netCreditsPerHour,
   });
 
-  factory WorkforceInfo.fromJson(Map<String, dynamic> json) {
-    return WorkforceInfo(
-      housingCapacity: (json['housingCapacity'] as num).toDouble(),
-      totalJobSlots: (json['totalJobSlots'] as num).toDouble(),
-      employedPopulation: (json['employedPopulation'] as num).toDouble(),
-      employmentRate: (json['employmentRate'] as num).toDouble(),
-      grossCreditsPerHour: (json['grossCreditsPerHour'] as num).toDouble(),
-      netCreditsPerHour: (json['netCreditsPerHour'] as num).toDouble(),
-    );
-  }
+  factory WorkforceInfo.fromJson(Map<String, dynamic> json) =>
+      WorkforceInfo(
+        housingCapacity: (json['housingCapacity'] as num).toDouble(),
+        totalJobSlots: (json['totalJobSlots'] as num).toDouble(),
+        employedPopulation: (json['employedPopulation'] as num).toDouble(),
+        employmentRate: (json['employmentRate'] as num).toDouble(),
+        grossCreditsPerHour: (json['grossCreditsPerHour'] as num).toDouble(),
+        netCreditsPerHour: (json['netCreditsPerHour'] as num).toDouble(),
+      );
 }
 
 class PlanetResource {
   final ResourceType type;
   final double amount;
   final double productionPerHour;
+  final double effectiveProductionPerHour;
   final double consumptionPerHour;
   final double netPerHour;
+  final double supplyRatio;
   final double storageCapacity;
 
   const PlanetResource({
     required this.type,
     required this.amount,
     required this.productionPerHour,
+    required this.effectiveProductionPerHour,
     required this.consumptionPerHour,
     required this.netPerHour,
+    required this.supplyRatio,
     required this.storageCapacity,
   });
 
   double projectAmount(double elapsedSeconds, double acceleration) {
     final delta = (netPerHour * acceleration / 3600.0) * elapsedSeconds;
-    final raw = amount + delta;
-    return raw.clamp(0.0, storageCapacity).toDouble();
+    return (amount + delta).clamp(0.0, storageCapacity).toDouble();
   }
 
-  factory PlanetResource.fromJson(Map<String, dynamic> json) {
-    return PlanetResource(
-      type: ResourceType.fromApi(json['type'] as String),
-      amount: (json['amount'] as num).toDouble(),
-      productionPerHour: (json['productionPerHour'] as num).toDouble(),
-      consumptionPerHour: (json['consumptionPerHour'] as num).toDouble(),
-      netPerHour: (json['netPerHour'] as num).toDouble(),
-      storageCapacity: (json['storageCapacity'] as num).toDouble(),
-    );
-  }
+  factory PlanetResource.fromJson(Map<String, dynamic> json) =>
+      PlanetResource(
+        type: ResourceType.fromApi(json['type'] as String),
+        amount: (json['amount'] as num).toDouble(),
+        productionPerHour: (json['productionPerHour'] as num).toDouble(),
+        effectiveProductionPerHour:
+            (json['effectiveProductionPerHour'] as num).toDouble(),
+        consumptionPerHour: (json['consumptionPerHour'] as num).toDouble(),
+        netPerHour: (json['netPerHour'] as num).toDouble(),
+        supplyRatio: (json['supplyRatio'] as num).toDouble(),
+        storageCapacity: (json['storageCapacity'] as num).toDouble(),
+      );
 }
 
 class BuildingInfo {
@@ -198,11 +214,12 @@ class BuildingInfo {
 
   factory BuildingInfo.fromJson(Map<String, dynamic> json) {
     final rawCosts =
-        (json['upgradeResourceCosts'] as Map<String, dynamic>?) ?? const {};
+        json['upgradeResourceCosts'] as Map<String, dynamic>? ?? const {};
     final parsedCosts = <ResourceType, double>{};
+
     for (final entry in rawCosts.entries) {
-      parsedCosts[ResourceType.fromApi(entry.key)] = (entry.value as num)
-          .toDouble();
+      parsedCosts[ResourceType.fromApi(entry.key)] =
+          (entry.value as num).toDouble();
     }
 
     return BuildingInfo(
@@ -211,7 +228,8 @@ class BuildingInfo {
       nextLevel: (json['nextLevel'] as num).toInt(),
       upgradeCreditCost: (json['upgradeCreditCost'] as num).toDouble(),
       upgradeResourceCosts: parsedCosts,
-      upgradeDurationSeconds: (json['upgradeDurationSeconds'] as num).toInt(),
+      upgradeDurationSeconds:
+          (json['upgradeDurationSeconds'] as num).toInt(),
     );
   }
 }
@@ -230,22 +248,25 @@ class PendingGameEvent {
   });
 
   BuildingType? get buildingType {
-    final raw = payload['buildingType'] as String?;
-    return raw != null ? BuildingType.fromApi(raw) : null;
+    final raw = payload['buildingType'];
+    return raw is String ? BuildingType.fromApi(raw) : null;
   }
 
   int? get targetLevel => (payload['targetLevel'] as num?)?.toInt();
 
   factory PendingGameEvent.fromJson(Map<String, dynamic> json) {
-    Map<String, dynamic> parsedPayload = const {};
+    var parsedPayload = <String, dynamic>{};
     final rawPayload = json['payload'];
+
     if (rawPayload is String && rawPayload.isNotEmpty) {
       try {
         final decoded = jsonDecode(rawPayload);
         if (decoded is Map<String, dynamic>) {
           parsedPayload = decoded;
         }
-      } catch (_) {}
+      } on FormatException {
+        // Mantém payload vazio quando o servidor enviar uma string inválida.
+      }
     } else if (rawPayload is Map<String, dynamic>) {
       parsedPayload = rawPayload;
     }
@@ -263,22 +284,25 @@ class PlanetState {
   final CivilizationSummary civilization;
   final PlanetInfo planet;
   final double acceleration;
+  final double productionFactor;
   final EnergyBalance energy;
+  final AdministrativeInfo administrative;
   final WorkforceInfo workforce;
   final List<PlanetResource> resources;
   final List<BuildingInfo> buildings;
   final List<PendingGameEvent> pendingEvents;
   final DateTime serverNow;
 
-  /// Relógio local no momento em que o payload foi recebido, usado para
-  /// calcular o `elapsedSeconds` sem sofrer distorções de fuso/relógio entre cliente e servidor.
+  /// Relógio local no recebimento do payload, usado para projetar valores.
   final DateTime receivedAtLocal;
 
   PlanetState({
     required this.civilization,
     required this.planet,
     required this.acceleration,
+    required this.productionFactor,
     required this.energy,
+    required this.administrative,
     required this.workforce,
     required this.resources,
     required this.buildings,
@@ -288,8 +312,8 @@ class PlanetState {
   }) : receivedAtLocal = receivedAtLocal ?? DateTime.now();
 
   double currentCreditsAt(DateTime nowLocal) {
-    final elapsedSeconds =
-        nowLocal.difference(receivedAtLocal).inMilliseconds / 1000.0;
+    final elapsedSeconds = nowLocal.difference(receivedAtLocal).inMilliseconds /
+        1000.0;
     final safeElapsed = elapsedSeconds < 0 ? 0.0 : elapsedSeconds;
     final delta =
         (workforce.netCreditsPerHour * acceleration / 3600.0) * safeElapsed;
@@ -298,62 +322,76 @@ class PlanetState {
   }
 
   double currentResourceAmountAt(ResourceType type, DateTime nowLocal) {
-    final elapsedSeconds =
-        nowLocal.difference(receivedAtLocal).inMilliseconds / 1000.0;
+    final elapsedSeconds = nowLocal.difference(receivedAtLocal).inMilliseconds /
+        1000.0;
     final safeElapsed = elapsedSeconds < 0 ? 0.0 : elapsedSeconds;
-    final res = resources.firstWhere(
-      (r) => r.type == type,
+
+    final resource = resources.firstWhere(
+      (item) => item.type == type,
       orElse: () => PlanetResource(
         type: type,
         amount: 0,
         productionPerHour: 0,
+        effectiveProductionPerHour: 0,
         consumptionPerHour: 0,
         netPerHour: 0,
+        supplyRatio: 0,
         storageCapacity: 0,
       ),
     );
-    return res.projectAmount(safeElapsed, acceleration);
+
+    return resource.projectAmount(safeElapsed, acceleration);
   }
 
   PendingGameEvent? get activeBuildingEvent {
-    for (final ev in pendingEvents) {
-      if (ev.eventType == 'BUILDING_COMPLETE') return ev;
+    for (final event in pendingEvents) {
+      if (event.eventType == 'BUILDING_COMPLETE') return event;
     }
     return null;
   }
 
-  /// Tempo restante em segundos para concluir a construção ativa,
-  /// usando `serverNow` como referência para evitar dessincronia de relógio.
+  /// Tempo restante para concluir a construção, usando serverNow como base.
   Duration remainingBuildTimeAt(DateTime nowLocal) {
-    final ev = activeBuildingEvent;
-    if (ev == null) return Duration.zero;
-    final totalDuration = ev.executeAt.difference(serverNow);
+    final event = activeBuildingEvent;
+    if (event == null) return Duration.zero;
+
+    final totalDuration = event.executeAt.difference(serverNow);
     final elapsedLocal = nowLocal.difference(receivedAtLocal);
     final remaining = totalDuration - elapsedLocal;
     return remaining.isNegative ? Duration.zero : remaining;
   }
 
-  factory PlanetState.fromJson(Map<String, dynamic> json) {
-    return PlanetState(
-      civilization: CivilizationSummary.fromJson(
-        json['civilization'] as Map<String, dynamic>,
-      ),
-      planet: PlanetInfo.fromJson(json['planet'] as Map<String, dynamic>),
-      acceleration: (json['acceleration'] as num?)?.toDouble() ?? 1.0,
-      energy: EnergyBalance.fromJson(json['energy'] as Map<String, dynamic>),
-      workforce: WorkforceInfo.fromJson(
-        json['workforce'] as Map<String, dynamic>,
-      ),
-      resources: ((json['resources'] as List<dynamic>?) ?? const [])
-          .map((e) => PlanetResource.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      buildings: ((json['buildings'] as List<dynamic>?) ?? const [])
-          .map((e) => BuildingInfo.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      pendingEvents: ((json['pendingEvents'] as List<dynamic>?) ?? const [])
-          .map((e) => PendingGameEvent.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      serverNow: DateTime.parse(json['serverNow'] as String),
-    );
-  }
+  factory PlanetState.fromJson(Map<String, dynamic> json) => PlanetState(
+        civilization: CivilizationSummary.fromJson(
+          json['civilization'] as Map<String, dynamic>,
+        ),
+        planet: PlanetInfo.fromJson(
+          json['planet'] as Map<String, dynamic>,
+        ),
+        acceleration: (json['acceleration'] as num?)?.toDouble() ?? 1.0,
+        productionFactor:
+            (json['productionFactor'] as num?)?.toDouble() ?? 0.0,
+        energy: EnergyBalance.fromJson(
+          json['energy'] as Map<String, dynamic>,
+        ),
+        administrative: AdministrativeInfo.fromJson(
+          json['administrative'] as Map<String, dynamic>,
+        ),
+        workforce: WorkforceInfo.fromJson(
+          json['workforce'] as Map<String, dynamic>,
+        ),
+        resources: ((json['resources'] as List<dynamic>?) ?? const [])
+            .map((item) =>
+                PlanetResource.fromJson(item as Map<String, dynamic>))
+            .toList(),
+        buildings: ((json['buildings'] as List<dynamic>?) ?? const [])
+            .map((item) => BuildingInfo.fromJson(item as Map<String, dynamic>))
+            .toList(),
+        pendingEvents:
+            ((json['pendingEvents'] as List<dynamic>?) ?? const [])
+                .map((item) =>
+                    PendingGameEvent.fromJson(item as Map<String, dynamic>))
+                .toList(),
+        serverNow: DateTime.parse(json['serverNow'] as String),
+      );
 }

@@ -1,8 +1,9 @@
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/planet_state.dart';
-import 'colony_meta.dart';
+import '../../utils/number_formatter.dart';
 import 'colony_metric_badge.dart';
 
 class ColonyOverviewCard extends StatelessWidget {
@@ -19,7 +20,15 @@ class ColonyOverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final energyOk = state.energy.net >= 0;
+    final energy = state.energy;
+    final administrative = state.administrative;
+
+    final energyNet = energy.production - energy.consumption;
+    final administrativeBalance =
+        administrative.capacity - administrative.complexity;
+
+    final energyOk = energyNet >= 0;
+    final administrativeOk = administrativeBalance >= 0;
 
     return Card(
       child: Padding(
@@ -32,10 +41,18 @@ class ColonyOverviewCard extends StatelessWidget {
             ColonyMetricBadge(
               icon: Icons.monetization_on_outlined,
               label: l10n.colonyCreditsLabel,
-              value: liveCredits.floor().toString(),
+              value: formatCredits(
+                liveCredits,
+                trillion: l10n.colonyScaleTrillion,
+                quadrillion: l10n.colonyScaleQuadrillion,
+                quintillion: l10n.colonyScaleQuintillion,
+                sextillion: l10n.colonyScaleSextillion,
+                septillion: l10n.colonyScaleSeptillion,
+              ),
               subValue: l10n.colonyPerHourSuffix(
                 formatRate(
-                  state.workforce.netCreditsPerHour * state.acceleration,
+                  state.workforce.netCreditsPerHour *
+                      state.acceleration,
                 ),
               ),
               valueColor: Colors.amberAccent,
@@ -44,7 +61,21 @@ class ColonyOverviewCard extends StatelessWidget {
               icon: Icons.groups_outlined,
               label: l10n.colonyPopulationLabel,
               value:
-                  '${state.planet.population.floor()} / ${state.workforce.housingCapacity.floor()}',
+                  '${formatPopulation(
+                state.planet.population,
+                billion: l10n.colonyScaleBillion,
+                trillion: l10n.colonyScaleTrillion,
+                quadrillion: l10n.colonyScaleQuadrillion,
+                quintillion: l10n.colonyScaleQuintillion,
+                sextillion: l10n.colonyScaleSextillion,
+              )} / ${formatPopulation(
+                state.workforce.housingCapacity,
+                billion: l10n.colonyScaleBillion,
+                trillion: l10n.colonyScaleTrillion,
+                quadrillion: l10n.colonyScaleQuadrillion,
+                quintillion: l10n.colonyScaleQuintillion,
+                sextillion: l10n.colonyScaleSextillion,
+              )}',
               subValue:
                   '${(state.workforce.employmentRate * 100).round()}% emp.',
             ),
@@ -56,10 +87,38 @@ class ColonyOverviewCard extends StatelessWidget {
             ColonyMetricBadge(
               icon: Icons.bolt,
               label: l10n.colonyEnergyLabel,
-              value:
-                  '${state.energy.production.toInt()} / ${state.energy.consumption.toInt()}',
-              subValue: formatRate(state.energy.net),
-              valueColor: energyOk ? Colors.greenAccent : Colors.redAccent,
+              value: formatPercentage(energy.efficiency),
+              subValue:
+                  '${formatEnergy(energy.production)} / '
+                  '${formatEnergy(energy.consumption)} | '
+                  '${formatEnergy(energyNet)}',
+              valueColor:
+                  energyOk ? Colors.greenAccent : Colors.redAccent,
+            ),
+            ColonyMetricBadge(
+              icon: Icons.gavel_outlined,
+              label: l10n.colonyCorruptionLabel,
+              value: formatPercentage(state.planet.corruption),
+              valueColor: state.planet.corruption > 50
+                  ? Colors.redAccent
+                  : null,
+            ),
+            ColonyMetricBadge(
+              icon: Icons.factory_outlined,
+              label: l10n.colonyProductionFactorLabel,
+              value: formatPercentage(state.productionFactor),
+            ),
+            ColonyMetricBadge(
+              icon: Icons.account_balance_outlined,
+              label: l10n.colonyAdministrationLabel,
+              value: formatPercentage(administrative.efficiency),
+              subValue:
+                  '${formatAdministration(administrative.capacity)} / '
+                  '${formatAdministration(administrative.complexity)} | '
+                  '${formatAdministration(administrativeBalance)}',
+              valueColor: administrativeOk
+                  ? Colors.greenAccent
+                  : Colors.orangeAccent,
             ),
           ],
         ),

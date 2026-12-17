@@ -107,7 +107,7 @@ class EconomyCoefficients {
       BuildingType.administrativeCenter: BuildingSpec(
         type: BuildingType.administrativeCenter,
         baseResourceCosts: {
-          ResourceType.constructionMaterials: 120,
+          ResourceType.materials: 120,
           ResourceType.minerals: 40,
         },
         baseCreditCost: 100,
@@ -122,7 +122,7 @@ class EconomyCoefficients {
       BuildingType.housing: BuildingSpec(
         type: BuildingType.housing,
         baseResourceCosts: {
-          ResourceType.constructionMaterials: 60,
+          ResourceType.materials: 60,
           ResourceType.minerals: 10,
         },
         baseCreditCost: 40,
@@ -135,7 +135,7 @@ class EconomyCoefficients {
       BuildingType.powerPlant: BuildingSpec(
         type: BuildingType.powerPlant,
         baseResourceCosts: {
-          ResourceType.constructionMaterials: 70,
+          ResourceType.materials: 70,
           ResourceType.minerals: 30,
         },
         baseCreditCost: 50,
@@ -147,7 +147,7 @@ class EconomyCoefficients {
       BuildingType.waterTreatmentPlant: BuildingSpec(
         type: BuildingType.waterTreatmentPlant,
         baseResourceCosts: {
-          ResourceType.constructionMaterials: 65,
+          ResourceType.materials: 65,
           ResourceType.minerals: 20,
         },
         baseCreditCost: 45,
@@ -160,7 +160,7 @@ class EconomyCoefficients {
       BuildingType.hydroponicFarm: BuildingSpec(
         type: BuildingType.hydroponicFarm,
         baseResourceCosts: {
-          ResourceType.constructionMaterials: 75,
+          ResourceType.materials: 75,
           ResourceType.minerals: 15,
         },
         baseCreditCost: 50,
@@ -174,7 +174,7 @@ class EconomyCoefficients {
       BuildingType.miningComplex: BuildingSpec(
         type: BuildingType.miningComplex,
         baseResourceCosts: {
-          ResourceType.constructionMaterials: 80,
+          ResourceType.materials: 80,
           ResourceType.minerals: 25,
         },
         baseCreditCost: 60,
@@ -187,7 +187,7 @@ class EconomyCoefficients {
       BuildingType.materialFactory: BuildingSpec(
         type: BuildingType.materialFactory,
         baseResourceCosts: {
-          ResourceType.constructionMaterials: 90,
+          ResourceType.materials: 90,
           ResourceType.minerals: 35,
         },
         baseCreditCost: 70,
@@ -195,13 +195,13 @@ class EconomyCoefficients {
         costMultiplier: 1.45,
         timeMultiplier: 1.35,
         baseEnergyConsumption: 10,
-        baseProductionPerHour: {ResourceType.constructionMaterials: 45},
+        baseProductionPerHour: {ResourceType.materials: 45},
         baseConsumptionPerHour: {ResourceType.minerals: 20},
       ),
       BuildingType.warehouse: BuildingSpec(
         type: BuildingType.warehouse,
         baseResourceCosts: {
-          ResourceType.constructionMaterials: 85,
+          ResourceType.materials: 85,
           ResourceType.minerals: 20,
         },
         baseCreditCost: 50,
@@ -214,7 +214,7 @@ class EconomyCoefficients {
       BuildingType.market: BuildingSpec(
         type: BuildingType.market,
         baseResourceCosts: {
-          ResourceType.constructionMaterials: 100,
+          ResourceType.materials: 100,
           ResourceType.minerals: 20,
         },
         baseCreditCost: 120,
@@ -229,7 +229,7 @@ class EconomyCoefficients {
       BuildingType.industry: BuildingSpec(
         type: BuildingType.industry,
         baseResourceCosts: {
-          ResourceType.constructionMaterials: 140,
+          ResourceType.materials: 140,
           ResourceType.minerals: 60,
         },
         baseCreditCost: 150,

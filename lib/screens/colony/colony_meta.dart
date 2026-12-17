@@ -8,8 +8,9 @@ String resourceLabel(AppLocalizations l10n, ResourceType type) {
   return switch (type) {
     ResourceType.food => l10n.resourceFood,
     ResourceType.water => l10n.resourceWater,
-    ResourceType.constructionMaterials => l10n.resourceConstructionMaterials,
+    ResourceType.materials => l10n.resourceMaterials,
     ResourceType.minerals => l10n.resourceMinerals,
+    ResourceType.manufacturedProducts => l10n.resourceManufacturedProducts
   };
 }
 
@@ -17,8 +18,9 @@ IconData resourceIcon(ResourceType type) {
   return switch (type) {
     ResourceType.food => Icons.eco_outlined,
     ResourceType.water => Icons.water_drop_outlined,
-    ResourceType.constructionMaterials => Icons.architecture_outlined,
+    ResourceType.materials => Icons.architecture_outlined,
     ResourceType.minerals => Icons.diamond_outlined,
+    ResourceType.manufacturedProducts => Icons.eco_outlined
   };
 }
 
@@ -78,25 +80,6 @@ IconData resourceIcon(ResourceType type) {
         icon: Icons.precision_manufacturing_outlined,
       ),
   };
-}
-
-String formatDuration(Duration d) {
-  final totalSecs = d.inSeconds;
-  final hours = totalSecs ~/ 3600;
-  final mins = (totalSecs % 3600) ~/ 60;
-  final secs = totalSecs % 60;
-  if (hours > 0) {
-    return '${hours}h ${mins.toString().padLeft(2, '0')}m ${secs.toString().padLeft(2, '0')}s';
-  }
-  if (mins > 0) {
-    return '${mins}m ${secs.toString().padLeft(2, '0')}s';
-  }
-  return '${secs}s';
-}
-
-String formatRate(double rate) {
-  final sign = rate >= 0 ? '+' : '';
-  return '$sign${rate.toStringAsFixed(1)}';
 }
 
 String describeLevelImpact(

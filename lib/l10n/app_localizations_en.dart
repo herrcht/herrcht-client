@@ -526,10 +526,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resourceWater => 'Water';
 
   @override
-  String get resourceConstructionMaterials => 'Materials';
+  String get resourceMaterials => 'Materials';
 
   @override
   String get resourceMinerals => 'Minerals';
+
+  @override
+  String get resourceManufacturedProducts => 'Manufactured products';
+
+  @override
+  String get colonyCorruptionLabel => 'Corruption';
+
+  @override
+  String get colonyProductionFactorLabel => 'Production factor';
+
+  @override
+  String get colonyAdministrationLabel => 'Administration';
+
+  @override
+  String get colonyScaleBillion => 'bn';
+
+  @override
+  String get colonyScaleTrillion => 'tn';
+
+  @override
+  String get colonyScaleQuadrillion => 'qd';
+
+  @override
+  String get colonyScaleQuintillion => 'qn';
+
+  @override
+  String get colonyScaleSextillion => 'sx';
+
+  @override
+  String get colonyScaleSeptillion => 'sp';
 
   @override
   String get buildingAdministrativeCenter => 'Administrative Center';

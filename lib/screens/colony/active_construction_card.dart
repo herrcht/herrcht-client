@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/planet_state.dart';
+import '../../utils/number_formatter.dart';
 import 'colony_meta.dart';
 
 class ActiveConstructionCard extends StatelessWidget {

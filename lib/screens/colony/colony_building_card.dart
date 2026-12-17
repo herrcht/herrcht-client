@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/planet_state.dart';
 import 'colony_cost_pill.dart';
 import 'colony_meta.dart';
+import '../../utils/number_formatter.dart';
 
 class ColonyBuildingCard extends StatelessWidget {
   final AppLocalizations l10n;
@@ -107,7 +108,14 @@ class ColonyBuildingCard extends StatelessWidget {
                 children: [
                   ColonyCostPill(
                     icon: Icons.monetization_on_outlined,
-                    label: building.upgradeCreditCost.toInt().toString(),
+                    label: formatCredits(
+                      building.upgradeCreditCost,
+                      trillion: l10n.colonyScaleTrillion,
+                      quadrillion: l10n.colonyScaleQuadrillion,
+                      quintillion: l10n.colonyScaleQuintillion,
+                      sextillion: l10n.colonyScaleSextillion,
+                      septillion: l10n.colonyScaleSeptillion,
+                    ),
                     affordable: hasEnoughCredits,
                   ),
                   ...building.upgradeResourceCosts.entries.map((entry) {
@@ -116,7 +124,7 @@ class ColonyBuildingCard extends StatelessWidget {
                     return ColonyCostPill(
                       icon: resourceIcon(entry.key),
                       label:
-                          '${resourceLabel(l10n, entry.key)}: ${entry.value.toInt()}',
+                          '${resourceLabel(l10n, entry.key)}: ${formatResourceAmount(entry)}',
                       affordable: avail >= entry.value,
                     );
                   }),

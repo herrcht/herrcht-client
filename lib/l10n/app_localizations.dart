@@ -1016,17 +1016,77 @@ abstract class AppLocalizations {
   /// **'Water'**
   String get resourceWater;
 
-  /// No description provided for @resourceConstructionMaterials.
+  /// No description provided for @resourceMaterials.
   ///
   /// In en, this message translates to:
   /// **'Materials'**
-  String get resourceConstructionMaterials;
+  String get resourceMaterials;
 
   /// No description provided for @resourceMinerals.
   ///
   /// In en, this message translates to:
   /// **'Minerals'**
   String get resourceMinerals;
+
+  /// No description provided for @resourceManufacturedProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufactured products'**
+  String get resourceManufacturedProducts;
+
+  /// No description provided for @colonyCorruptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Corruption'**
+  String get colonyCorruptionLabel;
+
+  /// No description provided for @colonyProductionFactorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Production factor'**
+  String get colonyProductionFactorLabel;
+
+  /// No description provided for @colonyAdministrationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration'**
+  String get colonyAdministrationLabel;
+
+  /// No description provided for @colonyScaleBillion.
+  ///
+  /// In en, this message translates to:
+  /// **'bn'**
+  String get colonyScaleBillion;
+
+  /// No description provided for @colonyScaleTrillion.
+  ///
+  /// In en, this message translates to:
+  /// **'tn'**
+  String get colonyScaleTrillion;
+
+  /// No description provided for @colonyScaleQuadrillion.
+  ///
+  /// In en, this message translates to:
+  /// **'qd'**
+  String get colonyScaleQuadrillion;
+
+  /// No description provided for @colonyScaleQuintillion.
+  ///
+  /// In en, this message translates to:
+  /// **'qn'**
+  String get colonyScaleQuintillion;
+
+  /// No description provided for @colonyScaleSextillion.
+  ///
+  /// In en, this message translates to:
+  /// **'sx'**
+  String get colonyScaleSextillion;
+
+  /// No description provided for @colonyScaleSeptillion.
+  ///
+  /// In en, this message translates to:
+  /// **'sp'**
+  String get colonyScaleSeptillion;
 
   /// No description provided for @buildingAdministrativeCenter.
   ///

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import '../../utils/number_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/planet_state.dart';
 import 'colony_meta.dart';
@@ -20,15 +20,23 @@ class ColonyResourcesGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final crossAxisCount = constraints.maxWidth > 680 ? 4 : 2;
+        const spacing = 8.0;
+        const minCardWidth = 180.0;
+
+        final crossAxisCount = ((
+          constraints.maxWidth + spacing
+        ) / (minCardWidth + spacing))
+            .floor()
+            .clamp(1, state.resources.length);
+
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: state.resources.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
+            mainAxisSpacing: spacing,
+            crossAxisSpacing: spacing,
             childAspectRatio: 2.1,
           ),
           itemBuilder: (context, index) {
@@ -75,7 +83,7 @@ class ColonyResourcesGrid extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      '${current.floor()} / ${res.storageCapacity.floor()}',
+                      '${formatSI(current)} / ${formatSI(res.storageCapacity)}',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
