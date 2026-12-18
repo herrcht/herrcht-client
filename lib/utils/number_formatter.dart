@@ -136,3 +136,50 @@ String formatRate(double value, {String unit = ''}) {
 
   return '$sign$formatted ${prefixes[prefixIndex]}$unit'.trim();
 }
+
+String _withSignedPrefix(String formatted, double value) {
+  if (!value.isFinite || value == 0) return formatted;
+  final sign = value > 0 ? '+' : '-';
+  if (formatted.startsWith('+') || formatted.startsWith('-')) {
+    return formatted;
+  }
+  return '$sign$formatted';
+}
+
+String formatCreditsPerHour(
+  double value, {
+  required String trillion,
+  required String quadrillion,
+  required String quintillion,
+  required String sextillion,
+  required String septillion,
+}) {
+  final base = formatCredits(
+    value,
+    trillion: trillion,
+    quadrillion: quadrillion,
+    quintillion: quintillion,
+    sextillion: sextillion,
+    septillion: septillion,
+  );
+  return '${_withSignedPrefix(base, value)}/h';
+}
+
+String formatPopulationPerHour(
+  double value, {
+  required String billion,
+  required String trillion,
+  required String quadrillion,
+  required String quintillion,
+  required String sextillion,
+}) {
+  final base = formatPopulation(
+    value,
+    billion: billion,
+    trillion: trillion,
+    quadrillion: quadrillion,
+    quintillion: quintillion,
+    sextillion: sextillion,
+  );
+  return '${_withSignedPrefix(base, value)}/h';
+}

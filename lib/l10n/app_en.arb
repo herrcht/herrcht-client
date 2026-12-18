@@ -337,6 +337,89 @@
   "resourceMinerals": "Minerals",
   "resourceManufacturedProducts": "Manufactured products",
   "@_SECTION_BUILDINGS": "=== Buildings Catalog & 20-Level Projection ===",
+  "buildingLegendTitle": "Abbreviations legend",
+  "buildingLegendStorage": "Storage: maximum warehouse capacity",
+  "buildingLegendJobs": "Jobs: facility workforce slots",
+  "buildingLegendHousing": "Housing: population capacity",
+  "buildingLegendAdminCap": "Admin cap.: administrative capacity (reduces corruption)",
+  "buildingLegendAdminComp": "Admin comp.: administrative complexity (increases efficiency load)",
+  "buildingMetricStorage": "Storage",
+  "buildingMetricJobs": "Jobs",
+  "buildingMetricHousing": "Housing",
+  "buildingMetricAdminCap": "Admin cap.",
+  "buildingMetricAdminComp": "Admin comp.",
+  "buildingDetailsPageTitle": "{building} — Details",
+  "@buildingDetailsPageTitle": {
+    "placeholders": {
+      "building": {
+        "type": "String"
+      }
+    }
+  },
+  "buildingColEnergyAfter": "Energy (after)",
+  "buildingEnergyAfterSummary": "{after} (now {current})",
+  "@buildingEnergyAfterSummary": {
+    "placeholders": {
+      "after": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "buildingEnergyDeficitBadge": "Deficit {deficit}",
+  "@buildingEnergyDeficitBadge": {
+    "placeholders": {
+      "deficit": {
+        "type": "String"
+      }
+    }
+  },
+  "buildingCurrentLevelGainTitle": "Lv. {level} — Current gain",
+  "@buildingCurrentLevelGainTitle": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "buildingColDeltaPrevious": "Δ vs previous",
+  "buildingDeltaResourceRate": "Δ {delta}/h {resource}",
+  "@buildingDeltaResourceRate": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "resource": {
+        "type": "String"
+      }
+    }
+  },
+  "buildingDeltaStorage": "Δ {delta} cap.",
+  "@buildingDeltaStorage": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "buildingDeltaHousing": "Δ {delta} housing",
+  "@buildingDeltaHousing": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "buildingDeltaJobs": "Δ {delta} jobs",
+  "@buildingDeltaJobs": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
   "colonyCorruptionLabel": "Corruption",
   "colonyProductionFactorLabel": "Production factor",
   "colonyAdministrationLabel": "Administration",
@@ -369,7 +452,6 @@
   "buildingNext20LevelsTitle": "Next 20 Levels Projection",
   "buildingColLevel": "Lvl",
   "buildingColImpact": "Effect / Output",
-  "buildingColEnergy": "Energy",
   "buildingColCost": "Upgrade Cost",
   "buildingColTime": "Build Time",
   "buildingImpactStorage": "+{amount} Storage",
@@ -403,7 +485,7 @@
   "@buildingImpactEnergyProd": {
     "placeholders": {
       "amount": {
-        "type": "int"
+        "type": "String"
       }
     }
   },

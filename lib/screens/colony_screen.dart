@@ -9,7 +9,7 @@ import '../services/social_session_controller.dart';
 import '../widgets/player_avatar.dart';
 import 'chat_screen.dart';
 import 'colony/active_construction_card.dart';
-import 'colony/building_details_sheet.dart';
+import 'colony/building_details_page.dart';
 import 'colony/colony_building_card.dart';
 import 'colony/colony_overview_card.dart';
 import 'colony/colony_rename_dialog.dart';
@@ -373,9 +373,17 @@ class _ColonyScreenState extends State<ColonyScreen> {
             l10n: l10n,
             state: state,
             liveCredits: liveCredits,
+            rules: _controller.economyRules,
           ),
           const SizedBox(height: 12),
-          ColonyResourcesGrid(l10n: l10n, state: state, now: now),
+          ColonyResourcesGrid(
+            l10n: l10n,
+            state: state,
+            now: now,
+            rules: _controller.economyRules,
+            projectAmount: _controller.projectResourceAmount,
+            projectNetPerHour: _controller.estimatedResourceNetPerHour,
+          ),
           const SizedBox(height: 16),
           if (activeBuild != null) ...[
             ActiveConstructionCard(
@@ -412,11 +420,12 @@ class _ColonyScreenState extends State<ColonyScreen> {
               now: now,
               upgradingBuilding: _controller.upgradingBuilding,
               hasActiveBuild: activeBuild != null,
-              onTap: () => showBuildingDetailsSheet(
+              onTap: () => openBuildingDetailsPage(
                 context,
                 l10n: l10n,
                 state: state,
                 building: b,
+                coefficients: _controller.coefficients,
               ),
               onUpgrade: () => _handleUpgrade(b),
             ),

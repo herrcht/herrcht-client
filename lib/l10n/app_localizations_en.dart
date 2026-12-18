@@ -535,6 +535,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resourceManufacturedProducts => 'Manufactured products';
 
   @override
+  String get buildingLegendTitle => 'Abbreviations legend';
+
+  @override
+  String get buildingLegendStorage => 'Storage: maximum warehouse capacity';
+
+  @override
+  String get buildingLegendJobs => 'Jobs: facility workforce slots';
+
+  @override
+  String get buildingLegendHousing => 'Housing: population capacity';
+
+  @override
+  String get buildingLegendAdminCap =>
+      'Admin cap.: administrative capacity (reduces corruption)';
+
+  @override
+  String get buildingLegendAdminComp =>
+      'Admin comp.: administrative complexity (increases efficiency load)';
+
+  @override
+  String get buildingMetricStorage => 'Storage';
+
+  @override
+  String get buildingMetricJobs => 'Jobs';
+
+  @override
+  String get buildingMetricHousing => 'Housing';
+
+  @override
+  String get buildingMetricAdminCap => 'Admin cap.';
+
+  @override
+  String get buildingMetricAdminComp => 'Admin comp.';
+
+  @override
+  String buildingDetailsPageTitle(String building) {
+    return '$building — Details';
+  }
+
+  @override
+  String get buildingColEnergyAfter => 'Energy (after)';
+
+  @override
+  String buildingEnergyAfterSummary(String after, String current) {
+    return '$after (now $current)';
+  }
+
+  @override
+  String buildingEnergyDeficitBadge(String deficit) {
+    return 'Deficit $deficit';
+  }
+
+  @override
+  String buildingCurrentLevelGainTitle(int level) {
+    return 'Lv. $level — Current gain';
+  }
+
+  @override
+  String get buildingColDeltaPrevious => 'Δ vs previous';
+
+  @override
+  String buildingDeltaResourceRate(String delta, String resource) {
+    return 'Δ $delta/h $resource';
+  }
+
+  @override
+  String buildingDeltaStorage(String delta) {
+    return 'Δ $delta cap.';
+  }
+
+  @override
+  String buildingDeltaHousing(String delta) {
+    return 'Δ $delta housing';
+  }
+
+  @override
+  String buildingDeltaJobs(String delta) {
+    return 'Δ $delta jobs';
+  }
+
+  @override
   String get colonyCorruptionLabel => 'Corruption';
 
   @override
@@ -640,9 +721,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buildingColImpact => 'Effect / Output';
 
   @override
-  String get buildingColEnergy => 'Energy';
-
-  @override
   String get buildingColCost => 'Upgrade Cost';
 
   @override
@@ -664,7 +742,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String buildingImpactEnergyProd(int amount) {
+  String buildingImpactEnergyProd(String amount) {
     return '+$amount Energy';
   }
 

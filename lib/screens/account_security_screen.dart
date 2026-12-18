@@ -6,10 +6,10 @@ import '../models/api_problem.dart';
 import '../models/server_entry.dart';
 import '../models/user_profile.dart';
 import '../services/herrcht_api_client.dart';
-import 'account_security/account_language_card.dart';
 import 'account_security/email_security_card.dart';
 import 'account_security/password_security_card.dart';
 import 'account_security/unlink_email_dialog.dart';
+import '../utils/naming_and_password_validator.dart';
 
 enum AccountSecuritySection { email, password }
 
@@ -40,6 +40,7 @@ class AccountSecurityScreen extends StatefulWidget {
 class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
   late final AccountSecurityController _controller;
   late final TextEditingController _emailCtrl;
+  final _passwordFormKey = GlobalKey<FormState>();
   final _emailCurrentPasswordCtrl = TextEditingController();
   final _removePasswordCtrl = TextEditingController();
   final _emailCodeCtrl = TextEditingController();
@@ -47,6 +48,7 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
   final _newPasswordCtrl = TextEditingController();
   final _confirmNewPasswordCtrl = TextEditingController();
   final _passwordCodeCtrl = TextEditingController();
+  late PasswordStrengthResult _newPasswordStrength;
   String? _emailMessage;
   String? _emailError;
   String? _passwordMessage;
@@ -56,6 +58,7 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
   void initState() {
     super.initState();
     _emailCtrl = TextEditingController();
+    _newPasswordStrength = InputValidators.evaluatePasswordStrength('');
     _controller = AccountSecurityController(
       server: widget.server,
       api: widget.apiClient,
@@ -147,8 +150,6 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
       AccountSecurityNotice.emailUnlinked => l10n.emailUnlinkedMessage,
       AccountSecurityNotice.passwordChangeWithoutEmailCode =>
         l10n.passwordChangeWithoutEmailCodeMessage,
-      AccountSecurityNotice.languageUpdated =>
-        l10n.accountLanguageUpdatedMessage,
       null => null,
     };
   }
@@ -347,6 +348,7 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
   }
 
   Future<void> _changePassword() async {
+    if (!(_passwordFormKey.currentState?.validate() ?? false)) return;
     final l10n = AppLocalizations.of(context);
     final result = await _controller.changePassword(
       currentPassword: _currentPasswordCtrl.text,
@@ -382,91 +384,86 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
         return;
     }
   }
-
-  Future<void> _updateLanguage(String? value) async {
-    final l10n = AppLocalizations.of(context);
-    final result = await _controller.updateLanguage(value);
-    if (!mounted || result.status == AccountSecurityResultStatus.skipped) {
-      return;
-    }
-    final message = switch (result.status) {
-      AccountSecurityResultStatus.success => l10n.accountLanguageUpdatedMessage,
-      AccountSecurityResultStatus.problem =>
-        _localizeProblem(result.problem!, l10n),
-      AccountSecurityResultStatus.failure => l10n.securityRequestFailedError,
-      AccountSecurityResultStatus.validation =>
-        _validationMessage(result.validation!, l10n),
-      AccountSecurityResultStatus.skipped => '',
-    };
-    if (message.isEmpty) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
+  
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final profile = _controller.profile;
-    final language = profile.preferredLanguage.toLowerCase().startsWith('pt')
-        ? 'pt'
-        : 'en';
+    final canSubmitPassword =
+    _currentPasswordCtrl.text.isNotEmpty &&
+    InputValidators.isValidPassword(_newPasswordCtrl.text) &&
+    _confirmNewPasswordCtrl.text == _newPasswordCtrl.text;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.accountSecurityTitle)),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 620),
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              if (widget.mailEnabled &&
-                  widget.section == AccountSecuritySection.email)
-                EmailSecurityCard(
-                  l10n: l10n,
-                  profile: profile,
-                  emailController: _emailCtrl,
-                  currentPasswordController: _emailCurrentPasswordCtrl,
-                  codeController: _emailCodeCtrl,
-                  removePasswordController: _removePasswordCtrl,
-                  busy: _controller.emailBusy,
-                  codeAvailable: _controller.emailCodeAvailable,
-                  message: _emailMessage,
-                  error: _emailError,
-                  onRequestEmailChange: _requestEmailChange,
-                  onResendCode: _resendEmailCode,
-                  onConfirmEmail: _confirmEmail,
-                  onUnlinkEmail: _unlinkEmail,
-                ),
-              if (widget.section == AccountSecuritySection.password) ...[
-                const SizedBox(height: 16),
-                PasswordSecurityCard(
-                  l10n: l10n,
-                  profile: profile,
-                  mailEnabled: widget.mailEnabled,
-                  currentPasswordController: _currentPasswordCtrl,
-                  newPasswordController: _newPasswordCtrl,
-                  confirmNewPasswordController: _confirmNewPasswordCtrl,
-                  codeController: _passwordCodeCtrl,
-                  busy: _controller.passwordBusy,
-                  codeRequired: _controller.passwordCodeRequired,
-                  codeAvailable: _controller.passwordCodeAvailable,
-                  message: _passwordMessage,
-                  error: _passwordError,
-                  onRequestCode: _requestPasswordCode,
-                  onChangePassword: _changePassword,
-                ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 36),
+              children: [
+                if (widget.mailEnabled &&
+                    widget.section == AccountSecuritySection.email)
+                  EmailSecurityCard(
+                    l10n: l10n,
+                    profile: profile,
+                    emailController: _emailCtrl,
+                    currentPasswordController: _emailCurrentPasswordCtrl,
+                    codeController: _emailCodeCtrl,
+                    removePasswordController: _removePasswordCtrl,
+                    busy: _controller.emailBusy,
+                    codeAvailable: _controller.emailCodeAvailable,
+                    message: _emailMessage,
+                    error: _emailError,
+                    onRequestEmailChange: _requestEmailChange,
+                    onResendCode: _resendEmailCode,
+                    onConfirmEmail: _confirmEmail,
+                    onUnlinkEmail: _unlinkEmail,
+                  ),
+                if (widget.section == AccountSecuritySection.password)
+                  PasswordSecurityCard(
+                    l10n: l10n,
+                    profile: profile,
+                    mailEnabled: widget.mailEnabled,
+                    formKey: _passwordFormKey,
+                    currentPasswordController: _currentPasswordCtrl,
+                    newPasswordController: _newPasswordCtrl,
+                    confirmNewPasswordController: _confirmNewPasswordCtrl,
+                    codeController: _passwordCodeCtrl,
+                    passwordStrength: _newPasswordStrength,
+                    busy: _controller.passwordBusy,
+                    canSubmit: canSubmitPassword,
+                    codeRequired: _controller.passwordCodeRequired,
+                    codeAvailable: _controller.passwordCodeAvailable,
+                    message: _passwordMessage,
+                    error: _passwordError,
+                    onRequestCode: _requestPasswordCode,
+                    onChangePassword: _changePassword,
+                    onNewPasswordChanged: (value) {
+                      setState(() {
+                        _passwordError = null;
+                        _newPasswordStrength = InputValidators.evaluatePasswordStrength(value);
+                      });
+                    },
+                    onConfirmPasswordChanged: () {
+                      setState(() => _passwordError = null);
+                    },
+                    newPasswordValidator: (value) {
+                      final v = value ?? '';
+                      if (!InputValidators.isValidPassword(v)) {
+                        return l10n.passwordLengthError;
+                      }
+                      return null;
+                    },
+                    confirmPasswordValidator: (value) {
+                      final v = value ?? '';
+                      if (v.isEmpty) return l10n.passwordRequiredError;
+                      if (v != _newPasswordCtrl.text) return l10n.passwordsDoNotMatchError;
+                      return null;
+                    },
+                  )
               ],
-              if (widget.mailEnabled &&
-                  widget.section == AccountSecuritySection.email) ...[
-                const SizedBox(height: 16),
-                AccountLanguageCard(
-                  l10n: l10n,
-                  language: language,
-                  busy: _controller.emailBusy,
-                  onChanged: _updateLanguage,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

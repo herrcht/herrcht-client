@@ -40,29 +40,53 @@ class EmailSecurityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final statusColor = profile.emailVerified
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               l10n.emailAccountSectionTitle,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
-            Text(
-              profile.email.isEmpty
-                  ? l10n.emailNotProvidedLabel
-                  : profile.email,
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest
+                    .withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    profile.email.isEmpty
+                        ? l10n.emailNotProvidedLabel
+                        : profile.email,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    profile.emailVerified
+                        ? l10n.emailVerifiedStatus
+                        : l10n.emailNotVerifiedStatus,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: statusColor,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              profile.emailVerified
-                  ? l10n.emailVerifiedStatus
-                  : l10n.emailNotVerifiedStatus,
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             TextField(
               controller: emailController,
               enabled: !busy,
@@ -74,24 +98,29 @@ class EmailSecurityCard extends StatelessWidget {
               ),
             ),
             if (profile.emailVerified) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               HoldToPeekPasswordField(
                 controller: currentPasswordController,
                 labelText: l10n.currentPasswordLabel,
                 autofillHints: const [AutofillHints.password],
               ),
             ],
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: busy ? null : onRequestEmailChange,
-              child: Text(
-                profile.emailVerified
-                    ? l10n.requestEmailChangeButton
-                    : l10n.linkEmailButton,
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 44,
+              child: FilledButton(
+                onPressed: busy ? null : onRequestEmailChange,
+                child: Text(
+                  profile.emailVerified
+                      ? l10n.requestEmailChangeButton
+                      : l10n.linkEmailButton,
+                ),
               ),
             ),
             if (codeAvailable || profile.emailVerified) ...[
-              const Divider(height: 28),
+              const SizedBox(height: 24),
+              const Divider(height: 1),
+              const SizedBox(height: 20),
               TextField(
                 controller: codeController,
                 enabled: !busy,
@@ -101,10 +130,12 @@ class EmailSecurityCard extends StatelessWidget {
                   border: const OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Wrap(
                 alignment: WrapAlignment.end,
-                spacing: 8,
+                runAlignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
                 children: [
                   TextButton(
                     onPressed: busy ? null : onResendCode,
@@ -118,33 +149,42 @@ class EmailSecurityCard extends StatelessWidget {
               ),
             ],
             if (profile.email.isNotEmpty) ...[
-              const Divider(height: 28),
-              if (profile.emailVerified)
+              const SizedBox(height: 24),
+              const Divider(height: 1),
+              const SizedBox(height: 20),
+              if (profile.emailVerified) ...[
                 HoldToPeekPasswordField(
                   controller: removePasswordController,
                   labelText: l10n.currentPasswordLabel,
                   autofillHints: const [AutofillHints.password],
                 ),
-              OutlinedButton.icon(
-                onPressed: busy ? null : onUnlinkEmail,
-                icon: const Icon(Icons.link_off),
-                label: Text(l10n.unlinkEmailButton),
+                const SizedBox(height: 14),
+              ],
+              SizedBox(
+                height: 44,
+                child: OutlinedButton.icon(
+                  onPressed: busy ? null : onUnlinkEmail,
+                  icon: const Icon(Icons.link_off),
+                  label: Text(l10n.unlinkEmailButton),
+                ),
               ),
             ],
             if (message != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 16),
               Text(
                 message!,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.primary,
                 ),
               ),
             ],
             if (error != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Text(
                 error!,
-                style: const TextStyle(color: Colors.redAccent),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.redAccent,
+                ),
               ),
             ],
           ],

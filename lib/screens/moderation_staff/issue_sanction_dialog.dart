@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/api_problem.dart';
 import '../../models/moderation_models.dart';
+import '../../models/user_profile.dart';
 import '../../utils/moderation_messaging_validators.dart';
 import 'moderation_labels.dart';
 
@@ -15,15 +18,21 @@ typedef IssueSanctionCallback = Future<void> Function({
   required String reportId,
 });
 
+typedef SearchUsersCallback = Future<List<UserProfile>> Function(String query);
+
 class IssueSanctionDialog extends StatefulWidget {
   final String? prefillNickname;
   final String? prefillReportId;
+  final bool canSearchUsers;
+  final SearchUsersCallback? onSearchUsers;
   final IssueSanctionCallback onIssue;
 
   const IssueSanctionDialog({
     super.key,
     this.prefillNickname,
     this.prefillReportId,
+    this.canSearchUsers = false,
+    this.onSearchUsers,
     required this.onIssue,
   });
 
@@ -37,9 +46,18 @@ class _IssueSanctionDialogState extends State<IssueSanctionDialog> {
   final _reasonController = TextEditingController();
   final _internalNoteController = TextEditingController();
   late final TextEditingController _reportIdController;
+
   SanctionType _selectedType = SanctionType.warning;
   String? _dialogError;
   bool _saving = false;
+
+  Timer? _searchDebounce;
+  bool _searchingUsers = false;
+  String? _searchError;
+  List<UserProfile> _userResults = const [];
+
+  bool get _canUseUserSearch =>
+      widget.canSearchUsers && widget.onSearchUsers != null;
 
   @override
   void initState() {
@@ -54,12 +72,77 @@ class _IssueSanctionDialogState extends State<IssueSanctionDialog> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _nickController.dispose();
     _durationController.dispose();
     _reasonController.dispose();
     _internalNoteController.dispose();
     _reportIdController.dispose();
     super.dispose();
+  }
+
+  void _onNicknameChanged(String value) {
+    setState(() => _dialogError = null);
+    if (!_canUseUserSearch || _saving) return;
+
+    _searchDebounce?.cancel();
+    final trimmed = value.trim();
+    if (trimmed.length < 2) {
+      setState(() {
+        _searchingUsers = false;
+        _searchError = null;
+        _userResults = const [];
+      });
+      return;
+    }
+
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      _runUserSearch(trimmed);
+    });
+  }
+
+  Future<void> _runUserSearch(String query) async {
+    final search = widget.onSearchUsers;
+    if (!_canUseUserSearch || search == null) return;
+
+    setState(() {
+      _searchingUsers = true;
+      _searchError = null;
+    });
+
+    try {
+      final results = await search(query);
+      if (!mounted || _nickController.text.trim() != query) return;
+      setState(() {
+        _searchingUsers = false;
+        _userResults = results;
+      });
+    } on ApiProblem catch (p) {
+      if (!mounted) return;
+      setState(() {
+        _searchingUsers = false;
+        _searchError = p.displayMessage;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _searchingUsers = false;
+        _searchError = e.toString();
+      });
+    }
+  }
+
+  void _selectUser(UserProfile user) {
+    _searchDebounce?.cancel();
+    setState(() {
+      _nickController.text = user.nickname;
+      _nickController.selection = TextSelection.collapsed(
+        offset: user.nickname.length,
+      );
+      _userResults = const [];
+      _searchError = null;
+      _dialogError = null;
+    });
   }
 
   Future<void> _submit(int? parsedDuration) async {
@@ -139,9 +222,62 @@ class _IssueSanctionDialogState extends State<IssueSanctionDialog> {
                 decoration: InputDecoration(
                   labelText: l10n.staffTargetNicknameLabel,
                   border: const OutlineInputBorder(),
+                  suffixIcon: _canUseUserSearch
+                      ? (_searchingUsers
+                            ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              )
+                            : IconButton(
+                                icon: const Icon(Icons.search),
+                                onPressed: _saving
+                                    ? null
+                                    : () => _runUserSearch(
+                                        _nickController.text.trim(),
+                                      ),
+                              ))
+                      : null,
                 ),
-                onChanged: (_) => setState(() => _dialogError = null),
+                onChanged: _onNicknameChanged,
               ),
+              if (_canUseUserSearch && _searchError != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  _searchError!,
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                ),
+              ],
+              if (_canUseUserSearch && _userResults.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 180),
+                  child: Material(
+                    elevation: 2,
+                    borderRadius: BorderRadius.circular(8),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: _userResults.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final user = _userResults[index];
+                        return ListTile(
+                          dense: true,
+                          leading: const Icon(Icons.person_outline, size: 20),
+                          title: Text(user.nickname),
+                          subtitle: Text(user.role),
+                          onTap: _saving ? null : () => _selectUser(user),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 10),
               DropdownButtonFormField<SanctionType>(
                 initialValue: _selectedType,

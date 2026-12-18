@@ -21,8 +21,7 @@ enum AccountSecurityNotice {
   verificationCodeSent,
   emailVerified,
   emailUnlinked,
-  passwordChangeWithoutEmailCode,
-  languageUpdated,
+  passwordChangeWithoutEmailCode
 }
 
 class AccountSecurityResult {
@@ -330,33 +329,6 @@ class AccountSecurityController extends ChangeNotifier {
       return const AccountSecurityResult.failure();
     } finally {
       _passwordBusy = false;
-      _notify();
-    }
-  }
-
-  Future<AccountSecurityResult> updateLanguage(String? value) async {
-    if (value == null || value == _profile.preferredLanguage) {
-      return const AccountSecurityResult.skipped();
-    }
-    _emailBusy = true;
-    _notify();
-    try {
-      final profile = await api.updatePreferredLanguage(
-        baseUrl: server.baseUrl,
-        authToken: _token ?? '',
-        preferredLanguage: value,
-      );
-      if (_disposed) return const AccountSecurityResult.skipped();
-      await _applyProfile(profile);
-      return const AccountSecurityResult.success(
-        AccountSecurityNotice.languageUpdated,
-      );
-    } on ApiProblem catch (e) {
-      return AccountSecurityResult.problem(e);
-    } catch (_) {
-      return const AccountSecurityResult.failure();
-    } finally {
-      _emailBusy = false;
       _notify();
     }
   }

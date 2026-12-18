@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../controllers/thread_detail_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../models/messaging_models.dart';
 import '../services/herrcht_api_client.dart';
 import '../utils/moderation_messaging_validators.dart';
+import '../utils/safe_markdown.dart';
 import '../widgets/report_player_dialog.dart';
+import '../widgets/external_link_dialog.dart';
 
 class ThreadDetailScreen extends StatefulWidget {
   final HerrchtApiClient apiClient;
@@ -112,6 +116,60 @@ class _ThreadDetailScreenState extends State<ThreadDetailScreen> {
     }
   }
 
+  Future<void> _openSafeLink(String? text, String? href) async {
+    if (!mounted) return;
+    final rawUrl = href?.trim() ?? '';
+    if (rawUrl.isEmpty) return;
+
+    final label = (text != null && text.trim().isNotEmpty)
+        ? text.trim()
+        : rawUrl;
+
+    await confirmAndLaunchExternalUrl(
+      context,
+      label: label,
+      rawUrl: rawUrl,
+    );
+  }
+
+  Widget _buildMessageBody(
+    BuildContext context,
+    ThreadMessage msg,
+    bool renderMarkdown,
+  ) {
+    if (!renderMarkdown) {
+      return SelectableText(msg.body);
+    }
+
+    final theme = Theme.of(context);
+    final safeData = SafeMarkdown.prepareForRendering(msg.body);
+
+    return MarkdownBody(
+      data: safeData,
+      selectable: true,
+      onTapLink: (text, href, _) => _openSafeLink(text, href),
+      styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
+        p: theme.textTheme.bodyMedium,
+        code: theme.textTheme.bodySmall?.copyWith(
+          fontFamily: 'monospace',
+          backgroundColor: theme.colorScheme.surfaceContainerHighest,
+        ),
+        codeblockDecoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        blockquoteDecoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(
+              color: theme.colorScheme.primary,
+              width: 3,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -125,6 +183,7 @@ class _ThreadDetailScreenState extends State<ThreadDetailScreen> {
         thread != null &&
         thread.status == 'OPEN' &&
         thread.channelType != 'SYSTEM';
+    final isSystemThread = thread?.channelType == 'SYSTEM';
 
     return Scaffold(
       appBar: AppBar(
@@ -175,6 +234,8 @@ class _ThreadDetailScreenState extends State<ThreadDetailScreen> {
                                     .toLocal()
                                     .toString()
                                     .substring(0, 16);
+                                final renderMarkdown =
+                                    isSystemThread || msg.systemGenerated;
 
                                 return Align(
                                   alignment: isMine
@@ -248,7 +309,11 @@ class _ThreadDetailScreenState extends State<ThreadDetailScreen> {
                                               ],
                                             ),
                                             const SizedBox(height: 6),
-                                            Text(msg.body),
+                                            _buildMessageBody(
+                                              context,
+                                              msg,
+                                              renderMarkdown,
+                                            ),
                                           ],
                                         ),
                                       ),

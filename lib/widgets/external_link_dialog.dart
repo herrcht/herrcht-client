@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_localizations.dart';
 
-Future<void> confirmAndLaunchExternalUrl(
+Future<bool> confirmAndLaunchExternalUrl(
   BuildContext context, {
   required String label,
   required String rawUrl,
@@ -17,11 +17,12 @@ Future<void> confirmAndLaunchExternalUrl(
         SnackBar(content: Text(l10n.invalidExternalLinkError)),
       );
     }
-    return;
+    return false;
   }
 
   final confirmed = await showDialog<bool>(
     context: context,
+    barrierDismissible: false,
     builder: (dialogCtx) => AlertDialog(
       icon: const Icon(Icons.open_in_new, color: Colors.amber),
       title: Text(l10n.externalRedirectTitle),
@@ -70,17 +71,18 @@ Future<void> confirmAndLaunchExternalUrl(
     ),
   );
 
-  if (confirmed == true) {
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
+  if (confirmed != true) return false;
+
+  final launched = await launchUrl(
+    uri,
+    mode: LaunchMode.externalApplication,
+  );
+  if (!launched && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.openBrowserFailedError(uri.toString())),
+      ),
     );
-    if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.openBrowserFailedError(uri.toString())),
-        ),
-      );
-    }
   }
+  return launched;
 }

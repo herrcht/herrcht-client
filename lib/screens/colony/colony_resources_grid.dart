@@ -1,38 +1,72 @@
 import 'package:flutter/material.dart';
-import '../../utils/number_formatter.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/economy_coefficients.dart';
 import '../../models/planet_state.dart';
+import '../../utils/number_formatter.dart';
 import 'colony_meta.dart';
 
 class ColonyResourcesGrid extends StatelessWidget {
   final AppLocalizations l10n;
   final PlanetState state;
   final DateTime now;
+  final GlobalEconomyRules rules;
+  final double Function(PlanetResource resource)? projectAmount;
+  final double Function(PlanetResource resource)? projectNetPerHour;
+
+  static const List<ResourceType> _fixedOrder = [
+    ResourceType.water,
+    ResourceType.food,
+    ResourceType.minerals,
+    ResourceType.materials,
+    ResourceType.manufacturedProducts,
+  ];
 
   const ColonyResourcesGrid({
     super.key,
     required this.l10n,
     required this.state,
     required this.now,
+    this.rules = const GlobalEconomyRules(),
+    this.projectAmount,
+    this.projectNetPerHour,
   });
+
+  List<PlanetResource> _orderedResources() {
+    final byType = <ResourceType, PlanetResource>{
+      for (final r in state.resources) r.type: r,
+    };
+
+    final ordered = <PlanetResource>[];
+    for (final type in _fixedOrder) {
+      final res = byType.remove(type);
+      if (res != null) {
+        ordered.add(res);
+      }
+    }
+    ordered.addAll(byType.values);
+    return ordered;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final resources = _orderedResources();
+    final elapsedSeconds =
+        now.difference(state.receivedAtLocal).inMilliseconds / 1000.0;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = 8.0;
         const minCardWidth = 180.0;
 
-        final crossAxisCount = ((
-          constraints.maxWidth + spacing
-        ) / (minCardWidth + spacing))
+        final crossAxisCount = ((constraints.maxWidth + spacing) /
+                (minCardWidth + spacing))
             .floor()
-            .clamp(1, state.resources.length);
+            .clamp(1, resources.isEmpty ? 1 : resources.length);
 
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: state.resources.length,
+          itemCount: resources.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
             mainAxisSpacing: spacing,
@@ -40,16 +74,21 @@ class ColonyResourcesGrid extends StatelessWidget {
             childAspectRatio: 2.1,
           ),
           itemBuilder: (context, index) {
-            final res = state.resources[index];
-            final current = res.projectAmount(
-              now.difference(state.receivedAtLocal).inMilliseconds / 1000.0,
-              state.acceleration,
-            );
-            final ratio = res.storageCapacity > 0
-                ? (current / res.storageCapacity).clamp(0.0, 1.0)
+            final res = resources[index];
+            final netPerHour = projectNetPerHour?.call(res) ??
+                (res.netPerHour * state.acceleration);
+            final current = projectAmount?.call(res) ??
+                res.projectAmount(elapsedSeconds, state.acceleration);
+
+            final effectiveCapacity = res.storageCapacity > 0
+                ? res.storageCapacity
+                : rules.minStorageCapacity;
+            final ratio = effectiveCapacity > 0
+                ? (current / effectiveCapacity).clamp(0.0, 1.0)
                 : 0.0;
 
             return Card(
+              key: ValueKey(res.type),
               margin: EdgeInsets.zero,
               child: Padding(
                 padding:
@@ -70,12 +109,10 @@ class ColonyResourcesGrid extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          l10n.colonyPerHourSuffix(
-                            formatRate(res.netPerHour * state.acceleration),
-                          ),
+                          l10n.colonyPerHourSuffix(formatRate(netPerHour)),
                           style: TextStyle(
                             fontSize: 11,
-                            color: res.netPerHour >= 0
+                            color: netPerHour >= 0
                                 ? Colors.greenAccent
                                 : Colors.redAccent,
                           ),
@@ -83,7 +120,7 @@ class ColonyResourcesGrid extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      '${formatSI(current)} / ${formatSI(res.storageCapacity)}',
+                      '${formatSI(current)} / ${formatSI(effectiveCapacity)}',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,

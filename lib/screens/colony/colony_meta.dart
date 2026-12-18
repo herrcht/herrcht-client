@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/planet_state.dart';
 import '../../utils/building_catalog_projection.dart';
+import '../../utils/number_formatter.dart';
 
 String resourceLabel(AppLocalizations l10n, ResourceType type) {
   return switch (type) {
@@ -90,7 +91,9 @@ String describeLevelImpact(
   final parts = <String>[];
 
   if (proj.energyProduction > 0) {
-    parts.add(l10n.buildingImpactEnergyProd(proj.energyProduction));
+    parts.add(
+      l10n.buildingImpactEnergyProd(formatEnergy(proj.energyProduction)),
+    );
   }
 
   proj.productionPerHour.forEach((res, amount) {
@@ -127,4 +130,50 @@ String describeLevelImpact(
   }
 
   return parts.join(' • ');
+}
+
+String describeDeltaImpact(
+  AppLocalizations l10n, {
+  required BuildingLevelProjection current,
+  required BuildingLevelProjection previous,
+  required double acceleration,
+  required double productionFactor,
+}) {
+  final parts = <String>[];
+
+  final allRes = <ResourceType>{
+    ...current.productionPerHour.keys,
+    ...previous.productionPerHour.keys,
+  };
+  for (final res in allRes) {
+    final diff = ((current.productionPerHour[res] ?? 0) -
+            (previous.productionPerHour[res] ?? 0)) *
+        acceleration *
+        productionFactor;
+    if (diff.abs() >= 0.05) {
+      parts.add(
+        l10n.buildingDeltaResourceRate(
+          formatRate(diff),
+          resourceLabel(l10n, res),
+        ),
+      );
+    }
+  }
+
+  final dStorage = current.storageBonus - previous.storageBonus;
+  if (dStorage.abs() >= 0.5) {
+    parts.add(l10n.buildingDeltaStorage(formatRate(dStorage)));
+  }
+
+  final dHousing = current.housingBonus - previous.housingBonus;
+  if (dHousing.abs() >= 0.5) {
+    parts.add(l10n.buildingDeltaHousing(formatRate(dHousing)));
+  }
+
+  final dJobs = current.jobSlots - previous.jobSlots;
+  if (dJobs.abs() >= 0.5) {
+    parts.add(l10n.buildingDeltaJobs(formatRate(dJobs)));
+  }
+
+  return parts.isEmpty ? '—' : parts.join(' • ');
 }

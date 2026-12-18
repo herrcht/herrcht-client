@@ -190,4 +190,18 @@ class ModerationStaffController extends ChangeNotifier {
       _notify();
     }
   }
+
+  Future<List<UserProfile>> searchUsers(String query) async {
+    if (!currentUser.canViewUsers) return const [];
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const [];
+    final result = await apiClient.fetchIamUsers(
+      baseUrl: baseUrl,
+      authToken: authToken,
+      query: trimmed,
+      page: 0,
+      size: 10,
+    );
+    return result.content;
+  }
 }

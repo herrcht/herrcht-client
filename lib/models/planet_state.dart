@@ -99,8 +99,7 @@ class EnergyBalance {
     required this.efficiency,
   });
 
-  factory EnergyBalance.fromJson(Map<String, dynamic> json) =>
-      EnergyBalance(
+  factory EnergyBalance.fromJson(Map<String, dynamic> json) => EnergyBalance(
         production: (json['production'] as num).toDouble(),
         consumption: (json['consumption'] as num).toDouble(),
         net: (json['net'] as num).toDouble(),
@@ -144,8 +143,7 @@ class WorkforceInfo {
     required this.netCreditsPerHour,
   });
 
-  factory WorkforceInfo.fromJson(Map<String, dynamic> json) =>
-      WorkforceInfo(
+  factory WorkforceInfo.fromJson(Map<String, dynamic> json) => WorkforceInfo(
         housingCapacity: (json['housingCapacity'] as num).toDouble(),
         totalJobSlots: (json['totalJobSlots'] as num).toDouble(),
         employedPopulation: (json['employedPopulation'] as num).toDouble(),
@@ -181,8 +179,7 @@ class PlanetResource {
     return (amount + delta).clamp(0.0, storageCapacity).toDouble();
   }
 
-  factory PlanetResource.fromJson(Map<String, dynamic> json) =>
-      PlanetResource(
+  factory PlanetResource.fromJson(Map<String, dynamic> json) => PlanetResource(
         type: ResourceType.fromApi(json['type'] as String),
         amount: (json['amount'] as num).toDouble(),
         productionPerHour: (json['productionPerHour'] as num).toDouble(),
@@ -283,6 +280,8 @@ class PendingGameEvent {
 class PlanetState {
   final CivilizationSummary civilization;
   final PlanetInfo planet;
+
+  /// Multiplicador de velocidade do servidor (passado via GET /api/economy/coefficients).
   final double acceleration;
   final double productionFactor;
   final EnergyBalance energy;
@@ -299,7 +298,7 @@ class PlanetState {
   PlanetState({
     required this.civilization,
     required this.planet,
-    required this.acceleration,
+    this.acceleration = 1.0,
     required this.productionFactor,
     required this.energy,
     required this.administrative,
@@ -311,9 +310,38 @@ class PlanetState {
     DateTime? receivedAtLocal,
   }) : receivedAtLocal = receivedAtLocal ?? DateTime.now();
 
+  PlanetState copyWith({
+    CivilizationSummary? civilization,
+    PlanetInfo? planet,
+    double? acceleration,
+    double? productionFactor,
+    EnergyBalance? energy,
+    AdministrativeInfo? administrative,
+    WorkforceInfo? workforce,
+    List<PlanetResource>? resources,
+    List<BuildingInfo>? buildings,
+    List<PendingGameEvent>? pendingEvents,
+    DateTime? serverNow,
+    DateTime? receivedAtLocal,
+  }) =>
+      PlanetState(
+        civilization: civilization ?? this.civilization,
+        planet: planet ?? this.planet,
+        acceleration: acceleration ?? this.acceleration,
+        productionFactor: productionFactor ?? this.productionFactor,
+        energy: energy ?? this.energy,
+        administrative: administrative ?? this.administrative,
+        workforce: workforce ?? this.workforce,
+        resources: resources ?? this.resources,
+        buildings: buildings ?? this.buildings,
+        pendingEvents: pendingEvents ?? this.pendingEvents,
+        serverNow: serverNow ?? this.serverNow,
+        receivedAtLocal: receivedAtLocal ?? this.receivedAtLocal,
+      );
+
   double currentCreditsAt(DateTime nowLocal) {
-    final elapsedSeconds = nowLocal.difference(receivedAtLocal).inMilliseconds /
-        1000.0;
+    final elapsedSeconds =
+        nowLocal.difference(receivedAtLocal).inMilliseconds / 1000.0;
     final safeElapsed = elapsedSeconds < 0 ? 0.0 : elapsedSeconds;
     final delta =
         (workforce.netCreditsPerHour * acceleration / 3600.0) * safeElapsed;
@@ -322,8 +350,8 @@ class PlanetState {
   }
 
   double currentResourceAmountAt(ResourceType type, DateTime nowLocal) {
-    final elapsedSeconds = nowLocal.difference(receivedAtLocal).inMilliseconds /
-        1000.0;
+    final elapsedSeconds =
+        nowLocal.difference(receivedAtLocal).inMilliseconds / 1000.0;
     final safeElapsed = elapsedSeconds < 0 ? 0.0 : elapsedSeconds;
 
     final resource = resources.firstWhere(
@@ -381,17 +409,21 @@ class PlanetState {
           json['workforce'] as Map<String, dynamic>,
         ),
         resources: ((json['resources'] as List<dynamic>?) ?? const [])
-            .map((item) =>
-                PlanetResource.fromJson(item as Map<String, dynamic>))
+            .map(
+              (item) => PlanetResource.fromJson(item as Map<String, dynamic>),
+            )
             .toList(),
         buildings: ((json['buildings'] as List<dynamic>?) ?? const [])
-            .map((item) => BuildingInfo.fromJson(item as Map<String, dynamic>))
+            .map(
+              (item) => BuildingInfo.fromJson(item as Map<String, dynamic>),
+            )
             .toList(),
-        pendingEvents:
-            ((json['pendingEvents'] as List<dynamic>?) ?? const [])
-                .map((item) =>
-                    PendingGameEvent.fromJson(item as Map<String, dynamic>))
-                .toList(),
+        pendingEvents: ((json['pendingEvents'] as List<dynamic>?) ?? const [])
+            .map(
+              (item) =>
+                  PendingGameEvent.fromJson(item as Map<String, dynamic>),
+            )
+            .toList(),
         serverNow: DateTime.parse(json['serverNow'] as String),
       );
 }

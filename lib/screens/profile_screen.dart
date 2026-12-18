@@ -17,6 +17,7 @@ import 'profile/email_verification_banner.dart';
 import 'profile/email_verification_code_dialog.dart';
 import 'profile/profile_field.dart';
 import 'profile/profile_identity_header.dart';
+import 'account_language_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final ServerEntry server;
@@ -164,6 +165,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
           section: section,
           onProfileUpdated: _controller.applyAccountSecurityProfile,
           onPasswordChanged: _logout,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openAccountLanguage() async {
+    final profile = _controller.profile;
+    if (profile == null || widget.server.authToken == null) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AccountLanguageScreen(
+          server: widget.server,
+          profile: profile,
+          apiClient: _controller.api,
+          onProfileUpdated: _controller.applyAccountSecurityProfile,
         ),
       ),
     );
@@ -406,7 +423,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               trailing: const Icon(Icons.chevron_right),
               onTap: _openNicknameHistory,
             ),
-            if (mailEnabled)
+            if (mailEnabled) 
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.translate_outlined),
+                title: Text(l10n.accountLanguageTitle),
+                subtitle: Text(profile.preferredLanguage),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openAccountLanguage,
+              ),
+            if (mailEnabled) 
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.alternate_email),

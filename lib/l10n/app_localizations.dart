@@ -1034,6 +1034,132 @@ abstract class AppLocalizations {
   /// **'Manufactured products'**
   String get resourceManufacturedProducts;
 
+  /// No description provided for @buildingLegendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Abbreviations legend'**
+  String get buildingLegendTitle;
+
+  /// No description provided for @buildingLegendStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage: maximum warehouse capacity'**
+  String get buildingLegendStorage;
+
+  /// No description provided for @buildingLegendJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs: facility workforce slots'**
+  String get buildingLegendJobs;
+
+  /// No description provided for @buildingLegendHousing.
+  ///
+  /// In en, this message translates to:
+  /// **'Housing: population capacity'**
+  String get buildingLegendHousing;
+
+  /// No description provided for @buildingLegendAdminCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin cap.: administrative capacity (reduces corruption)'**
+  String get buildingLegendAdminCap;
+
+  /// No description provided for @buildingLegendAdminComp.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin comp.: administrative complexity (increases efficiency load)'**
+  String get buildingLegendAdminComp;
+
+  /// No description provided for @buildingMetricStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get buildingMetricStorage;
+
+  /// No description provided for @buildingMetricJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get buildingMetricJobs;
+
+  /// No description provided for @buildingMetricHousing.
+  ///
+  /// In en, this message translates to:
+  /// **'Housing'**
+  String get buildingMetricHousing;
+
+  /// No description provided for @buildingMetricAdminCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin cap.'**
+  String get buildingMetricAdminCap;
+
+  /// No description provided for @buildingMetricAdminComp.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin comp.'**
+  String get buildingMetricAdminComp;
+
+  /// No description provided for @buildingDetailsPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{building} — Details'**
+  String buildingDetailsPageTitle(String building);
+
+  /// No description provided for @buildingColEnergyAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy (after)'**
+  String get buildingColEnergyAfter;
+
+  /// No description provided for @buildingEnergyAfterSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{after} (now {current})'**
+  String buildingEnergyAfterSummary(String after, String current);
+
+  /// No description provided for @buildingEnergyDeficitBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Deficit {deficit}'**
+  String buildingEnergyDeficitBadge(String deficit);
+
+  /// No description provided for @buildingCurrentLevelGainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lv. {level} — Current gain'**
+  String buildingCurrentLevelGainTitle(int level);
+
+  /// No description provided for @buildingColDeltaPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Δ vs previous'**
+  String get buildingColDeltaPrevious;
+
+  /// No description provided for @buildingDeltaResourceRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Δ {delta}/h {resource}'**
+  String buildingDeltaResourceRate(String delta, String resource);
+
+  /// No description provided for @buildingDeltaStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Δ {delta} cap.'**
+  String buildingDeltaStorage(String delta);
+
+  /// No description provided for @buildingDeltaHousing.
+  ///
+  /// In en, this message translates to:
+  /// **'Δ {delta} housing'**
+  String buildingDeltaHousing(String delta);
+
+  /// No description provided for @buildingDeltaJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Δ {delta} jobs'**
+  String buildingDeltaJobs(String delta);
+
   /// No description provided for @colonyCorruptionLabel.
   ///
   /// In en, this message translates to:
@@ -1226,12 +1352,6 @@ abstract class AppLocalizations {
   /// **'Effect / Output'**
   String get buildingColImpact;
 
-  /// No description provided for @buildingColEnergy.
-  ///
-  /// In en, this message translates to:
-  /// **'Energy'**
-  String get buildingColEnergy;
-
   /// No description provided for @buildingColCost.
   ///
   /// In en, this message translates to:
@@ -1266,7 +1386,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'+{amount} Energy'**
-  String buildingImpactEnergyProd(int amount);
+  String buildingImpactEnergyProd(String amount);
 
   /// No description provided for @buildingTapHint.
   ///

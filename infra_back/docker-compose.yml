@@ -66,7 +66,7 @@ services:
       HERRCHT_SERVER_LINKS_CODE_OF_CONDUCT_URL: ${HERRCHT_SERVER_LINKS_CODE_OF_CONDUCT_URL:-https://example.org/herrcht-realm/conduct}
 
       # MAIL
-      HERRCHT_MAIL_PROVIDER: smtp
+      HERRCHT_MAIL_PROVIDER: smtp # none
       HERRCHT_MAIL_SMTP_HOST: mailpit
       HERRCHT_MAIL_SMTP_PORT: 1025
       HERRCHT_MAIL_SMTP_USERNAME: dev

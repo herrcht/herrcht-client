@@ -354,8 +354,11 @@ void main() {
         expect(find.text('Primeira Colônia'), findsOneWidget);
         expect(find.text('Warehouse'), findsOneWidget);
 
-        await tester.tap(find.text('Upgrade to Lv. 1'));
-        await tester.pump();
+        final upgradeFinder = find.text('Upgrade to Lv. 1');
+        await tester.ensureVisible(upgradeFinder);
+        await tester.pumpAndSettle();
+        await tester.tap(upgradeFinder);
+        await tester.pumpAndSettle();
 
         expect(upgradedCalled, isTrue);
         expect(

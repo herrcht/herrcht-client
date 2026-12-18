@@ -119,6 +119,8 @@ class _ModerationStaffScreenState extends State<ModerationStaffScreen> {
       builder: (_) => IssueSanctionDialog(
         prefillNickname: prefillNickname,
         prefillReportId: prefillReportId,
+        canSearchUsers: _controller.currentUser.canViewUsers,
+        onSearchUsers: _controller.searchUsers,
         onIssue:
             ({
               required String targetNickname,

@@ -30,9 +30,9 @@ class ServerCompatibilityResult {
 class ServerCompatibilityPolicy {
   static const int _wildcardUpperBound = 1 << 30;
 
-  /// Faixa de versões de servidor suportadas por esta versão do cliente (0.3.x).
-  static const String minSupportedServerVersion = '0.3.0';
-  static const String maxSupportedServerVersion = '0.3.*';
+  /// Faixa de versões de servidor suportadas por esta versão do cliente (0.4.x).
+  static const String minSupportedServerVersion = '0.4.0';
+  static const String maxSupportedServerVersion = '0.4.*';
 
   static ServerCompatibilityResult evaluate(
     String? rawVersion, {

@@ -7,8 +7,8 @@ class BuildingLevelProjection {
   final double creditCost;
   final Map<ResourceType, double> resourceCosts;
   final int durationSeconds;
-  final int energyProduction;
-  final int energyConsumption;
+  final double energyProduction;
+  final double energyConsumption;
   final Map<ResourceType, double> productionPerHour;
   final Map<ResourceType, double> consumptionPerHour;
   final double storageBonus;
@@ -43,13 +43,14 @@ class BuildingCatalogProjection {
     return base * factor;
   }
 
-  static int scaleEnergy(
-    int base,
+  static double scaleEnergy(
+    double base,
     int level, {
     double growthBase = 1.12,
   }) {
     if (level <= 0 || base == 0) return 0;
-    return (base * level * math.pow(growthBase, level - 1)).round();
+    final raw = base * level * math.pow(growthBase, level - 1);
+    return (raw * 10000).round() / 10000.0;
   }
 
   static BuildingLevelProjection projectTransition({
