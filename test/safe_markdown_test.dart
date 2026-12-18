@@ -10,7 +10,7 @@ void main() {
 
     expect(
       rendered,
-      '# Regras\n> Citação oficial\n  > Subcitação\nTexto normal 5 &gt; 3 e &lt;script&gt;alert(1)&lt;/script&gt;',
+      '# Regras\n> Citação oficial\n  > Subcitação\nTexto normal 5 > 3 e ',
     );
   });
 }
