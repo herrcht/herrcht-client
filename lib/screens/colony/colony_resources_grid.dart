@@ -109,7 +109,7 @@ class ColonyResourcesGrid extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          l10n.colonyPerHourSuffix(formatRate(netPerHour)),
+                          l10n.colonyPerHourSuffix(formatRate(netPerHour, unit: 'g')),
                           style: TextStyle(
                             fontSize: 11,
                             color: netPerHour >= 0
@@ -120,7 +120,7 @@ class ColonyResourcesGrid extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      '${formatSI(current)} / ${formatSI(effectiveCapacity)}',
+                      '${formatSI(current, unit: 'g')} / ${formatSI(effectiveCapacity, unit: 'g')}',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,

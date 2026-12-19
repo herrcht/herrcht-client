@@ -35,7 +35,8 @@ services:
       retries: 5
 
   server:
-    image: herrcht-server:dev
+    # image: herrcht-server:dev #imagem develop local
+    image: ghcr.io/herrcht/herrcht-server:0.4.2 #Imagem estavel
     container_name: herrcht-lab-server
     restart: unless-stopped
     depends_on:

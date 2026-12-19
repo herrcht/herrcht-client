@@ -74,10 +74,10 @@ class BuildingDetailsPage extends StatelessWidget {
         _adminAtLevel(spec.baseAdminComplexity, spec.adminMultiplier, level);
     final parts = <String>[];
     if (cap > 0) {
-      parts.add('${formatRate(cap)} ${l10n.buildingMetricAdminCap}');
+      parts.add('${formatAdministration(cap)} ${l10n.buildingMetricAdminCap}');
     }
     if (comp > 0) {
-      parts.add('${formatRate(comp)} ${l10n.buildingMetricAdminComp}');
+      parts.add('${formatAdministration(comp)} ${l10n.buildingMetricAdminComp}');
     }
     return parts.join(' • ');
   }
@@ -110,10 +110,10 @@ class BuildingDetailsPage extends StatelessWidget {
 
     final parts = <String>[];
     if (dCap.abs() >= 0.0001) {
-      parts.add('${formatRate(dCap)} ${l10n.buildingMetricAdminCap}');
+      parts.add('${formatAdministration(dCap)} ${l10n.buildingMetricAdminCap}');
     }
     if (dComp.abs() >= 0.0001) {
-      parts.add('${formatRate(dComp)} ${l10n.buildingMetricAdminComp}');
+      parts.add('${formatAdministration(dComp)} ${l10n.buildingMetricAdminComp}');
     }
     return parts.join(' • ');
   }
@@ -129,7 +129,7 @@ class BuildingDetailsPage extends StatelessWidget {
       final effective = amount * acceleration * productionFactor;
       parts.add(
         l10n.colonyPerHourSuffix(
-          '${formatRate(effective)} ${resourceLabel(l10n, res)}',
+          '${formatRate(effective, unit: 'g')} ${resourceLabel(l10n, res)}',
         ),
       );
     });
@@ -138,14 +138,14 @@ class BuildingDetailsPage extends StatelessWidget {
       final effective = amount * acceleration;
       parts.add(
         l10n.colonyPerHourSuffix(
-          '${formatRate(-effective)} ${resourceLabel(l10n, res)}',
+          '${formatRate(-effective, unit: 'g')} ${resourceLabel(l10n, res)}',
         ),
       );
     });
 
     if (proj.storageBonus > 0) {
       parts.add(
-        '${formatRate(proj.storageBonus)} ${l10n.buildingMetricStorage}',
+        '${formatRate(proj.storageBonus, unit: 'g')} ${l10n.buildingMetricStorage}',
       );
     }
     if (proj.housingBonus > 0) {
@@ -189,7 +189,7 @@ class BuildingDetailsPage extends StatelessWidget {
       if (diff.abs() >= 0.05) {
         parts.add(
           l10n.colonyPerHourSuffix(
-            '${formatRate(diff)} ${resourceLabel(l10n, res)}',
+            '${formatRate(diff, unit: 'g')} ${resourceLabel(l10n, res)}',
           ),
         );
       }
@@ -206,7 +206,7 @@ class BuildingDetailsPage extends StatelessWidget {
       if (diff.abs() >= 0.05) {
         parts.add(
           l10n.colonyPerHourSuffix(
-            '${formatRate(-diff)} ${resourceLabel(l10n, res)}',
+            '${formatRate(-diff, unit: 'g')} ${resourceLabel(l10n, res)}',
           ),
         );
       }
@@ -214,7 +214,7 @@ class BuildingDetailsPage extends StatelessWidget {
 
     final dStorage = current.storageBonus - previous.storageBonus;
     if (dStorage.abs() >= 0.5) {
-      parts.add('${formatRate(dStorage)} ${l10n.buildingMetricStorage}');
+      parts.add('${formatRate(dStorage, unit: 'g')} ${l10n.buildingMetricStorage}');
     }
 
     final dHousing = current.housingBonus - previous.housingBonus;
@@ -445,9 +445,9 @@ class BuildingDetailsPage extends StatelessWidget {
                 final afterEnergyNet = currentEnergyNet + levelEnergyDelta;
 
                 final costParts = <String>[
-                  formatScaledCredits(-proj.creditCost),
+                  '\$ ${formatScaledCredits(-proj.creditCost)}',
                   ...proj.resourceCosts.entries.map(
-                    (e) => '${formatSI(-e.value)} ${resourceLabel(l10n, e.key)}',
+                    (e) => '${formatSI(-e.value, unit: 'g')} ${resourceLabel(l10n, e.key)}',
                   ),
                 ];
 
@@ -497,7 +497,7 @@ class BuildingDetailsPage extends StatelessWidget {
                     ),
                     DataCell(
                       SelectableText(
-                        costParts.join(' • '),
+                        costParts.join(' '),
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),

@@ -126,7 +126,7 @@ class ColonyOverviewCard extends StatelessWidget {
               value: formatPercentage(energy.efficiency),
               subValue:
                   '${formatEnergy(energy.production)} / '
-                  '${formatEnergy(energy.consumption)} | '
+                  '${formatEnergy(-energy.consumption)} | '
                   '${formatEnergy(energyNet)}',
               valueColor:
                   energyOk ? Colors.greenAccent : Colors.redAccent,
@@ -150,7 +150,7 @@ class ColonyOverviewCard extends StatelessWidget {
               value: formatPercentage(administrative.efficiency),
               subValue:
                   '${formatAdministration(administrative.capacity)} / '
-                  '${formatAdministration(administrative.complexity)} | '
+                  '${formatAdministration(-administrative.complexity)} | '
                   '${formatAdministration(administrativeBalance)}',
               valueColor: administrativeOk
                   ? Colors.greenAccent
