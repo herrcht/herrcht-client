@@ -72,6 +72,7 @@ class _AccountLanguageScreenState extends State<AccountLanguageScreen> {
       AccountSecurityValidation.passwordTooShort => l10n.passwordLengthError,
       AccountSecurityValidation.passwordsDoNotMatch =>
         l10n.passwordsDoNotMatchError,
+      AccountSecurityValidation.invalidSecurityCodeFormat => l10n.invalidSecurityCodeError
     };
   }
 

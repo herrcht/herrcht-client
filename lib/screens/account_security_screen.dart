@@ -133,6 +133,7 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
       AccountSecurityValidation.passwordTooShort => l10n.passwordLengthError,
       AccountSecurityValidation.passwordsDoNotMatch =>
         l10n.passwordsDoNotMatchError,
+      AccountSecurityValidation.invalidSecurityCodeFormat => l10n.invalidSecurityCodeError
     };
   }
 
