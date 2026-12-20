@@ -21,6 +21,7 @@ jobs:
     outputs:
       build_name: ${{ steps.version.outputs.build_name }}
       build_number: ${{ steps.version.outputs.build_number }}
+      version_slug: ${{ steps.version.outputs.version_slug }}
 
     steps:
       - name: Checkout repository
@@ -37,9 +38,40 @@ jobs:
           else
             BUILD_NUMBER="${{ github.run_number }}"
           fi
+          VERSION_SLUG="${BUILD_NAME}-${BUILD_NUMBER}"
           echo "build_name=$BUILD_NAME" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "Resolved release version: $BUILD_NAME+$BUILD_NUMBER"
+          echo "version_slug=$VERSION_SLUG" >> "$GITHUB_OUTPUT"
+          echo "Resolved release version: $BUILD_NAME+$BUILD_NUMBER (slug: $VERSION_SLUG)"
+
+      - name: Validate pubspec.yaml version against tag
+        shell: bash
+        run: |
+          PUBSPEC_VERSION=$(grep -E '^version:' pubspec.yaml | awk '{print $2}' | tr -d '"' | tr -d "'")
+          if [[ -z "$PUBSPEC_VERSION" ]]; then
+            echo "::error::Não foi possível ler 'version:' em pubspec.yaml"
+            exit 1
+          fi
+
+          PUBSPEC_NAME="${PUBSPEC_VERSION%%+*}"
+          EXPECTED_NAME="${{ steps.version.outputs.build_name }}"
+
+          echo "pubspec.yaml version: $PUBSPEC_VERSION"
+          echo "tag build_name:       $EXPECTED_NAME"
+
+          if [[ "$PUBSPEC_NAME" != "$EXPECTED_NAME" ]]; then
+            echo "::error::Versão do pubspec.yaml ($PUBSPEC_NAME) diverge da tag ($EXPECTED_NAME). Atualize o pubspec.yaml antes de lançar a tag."
+            exit 1
+          fi
+
+          RAW_TAG="${GITHUB_REF_NAME#v}"
+          if [[ "$RAW_TAG" == *"+"* ]]; then
+            EXPECTED_FULL="$RAW_TAG"
+            if [[ "$PUBSPEC_VERSION" != "$EXPECTED_FULL" ]]; then
+              echo "::error::pubspec.yaml ($PUBSPEC_VERSION) != tag ($EXPECTED_FULL)"
+              exit 1
+            fi
+          fi
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -87,34 +119,18 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
+          ZIP_NAME="herrcht-client-web-${{ steps.version.outputs.version_slug }}.zip"
           (
             cd build/web
-            zip -qr "$GITHUB_WORKSPACE/dist/herrcht-client-web.zip" .
+            zip -qr "$GITHUB_WORKSPACE/dist/$ZIP_NAME" .
           )
 
       - name: Upload Web release artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-web
-          path: dist/herrcht-client-web.zip
+          path: dist/herrcht-client-web-*.zip
           if-no-files-found: error
-
-  deploy-pages:
-    name: Deploy GitHub Pages
-    needs:
-      - build-and-test
-      - build-linux
-      - build-windows
-    runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
 
   build-linux:
     name: Build Linux
@@ -156,16 +172,18 @@ jobs:
           --build-number="${{ needs.build-and-test.outputs.build_number }}"
 
       - name: Package Linux bundle
+        shell: bash
         run: |
           mkdir -p dist
-          tar -czf dist/herrcht-client-linux-x64.tar.gz \
+          ARCHIVE_NAME="herrcht-client-linux-x64-${{ needs.build-and-test.outputs.version_slug }}.tar.gz"
+          tar -czf "dist/$ARCHIVE_NAME" \
             -C build/linux/x64/release/bundle .
 
       - name: Upload Linux release artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-linux
-          path: dist/herrcht-client-linux-x64.tar.gz
+          path: dist/herrcht-client-linux-x64-*.tar.gz
           if-no-files-found: error
 
   build-windows:
@@ -224,18 +242,93 @@ jobs:
       - name: Package Windows bundle
         shell: pwsh
         run: |
+          Remove-Item -Recurse -Force dist -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path dist | Out-Null
+
+          $versionSlug = "${{ needs.build-and-test.outputs.version_slug }}"
+          if ([string]::IsNullOrWhiteSpace($versionSlug)) {
+            $versionSlug = "${{ needs.build-and-test.outputs.build_name }}-${{ needs.build-and-test.outputs.build_number }}"
+          }
+
+          $zipName = "herrcht-client-windows-x64-${versionSlug}.zip"
 
           Compress-Archive `
             -Path build/windows/x64/runner/Release/* `
-            -DestinationPath dist/herrcht-client-windows-x64.zip
+            -DestinationPath "dist/$zipName"
 
       - name: Upload Windows release artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-windows
-          path: dist/herrcht-client-windows-x64.zip
+          path: dist/herrcht-client-windows-x64-*.zip
           if-no-files-found: error
+
+  build-android:
+    name: Build Android APK
+    needs:
+      - build-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies and generate localizations
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Build Android release APK
+        run: >
+          flutter build apk --release
+          --build-name="${{ needs.build-and-test.outputs.build_name }}"
+          --build-number="${{ needs.build-and-test.outputs.build_number }}"
+
+      - name: Package Android APK
+        shell: bash
+        run: |
+          mkdir -p dist
+          APK_NAME="herrcht-client-android-${{ needs.build-and-test.outputs.version_slug }}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/$APK_NAME"
+
+      - name: Upload Android release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: dist/herrcht-client-android-*.apk
+          if-no-files-found: error
+
+  deploy-pages:
+    name: Deploy GitHub Pages
+    needs:
+      - build-and-test
+      - build-linux
+      - build-windows
+      - build-android
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
   publish-release:
     name: Publish GitHub Release
@@ -243,6 +336,7 @@ jobs:
       - build-and-test
       - build-linux
       - build-windows
+      - build-android
     runs-on: ubuntu-latest
 
     steps:

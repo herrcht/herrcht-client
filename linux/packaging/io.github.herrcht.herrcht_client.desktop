@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Herrcht Client
+GenericName=MMORTS Client
+Comment=Multi-platform Flutter/Dart client for Herrcht, an open-source asynchronous MMORTS civilization game
+Exec=herrcht_client
+Icon=herrcht_client
+Terminal=false
+Categories=Game;StrategyGame;
+StartupNotify=true
+StartupWMClass=herrcht_client
+Keywords=herrcht;mmorts;strategy;game;primus;
