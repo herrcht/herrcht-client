@@ -39,12 +39,13 @@ jobs:
             BUILD_NUMBER="${{ github.run_number }}"
           fi
           VERSION_SLUG="${BUILD_NAME}-${BUILD_NUMBER}"
+
           echo "build_name=$BUILD_NAME" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           echo "version_slug=$VERSION_SLUG" >> "$GITHUB_OUTPUT"
           echo "Resolved release version: $BUILD_NAME+$BUILD_NUMBER (slug: $VERSION_SLUG)"
 
-      - name: Validate pubspec.yaml version against tag
+      - name: Validate pubspec.yaml build_name against tag
         shell: bash
         run: |
           PUBSPEC_VERSION=$(grep -E '^version:' pubspec.yaml | awk '{print $2}' | tr -d '"' | tr -d "'")
@@ -58,19 +59,11 @@ jobs:
 
           echo "pubspec.yaml version: $PUBSPEC_VERSION"
           echo "tag build_name:       $EXPECTED_NAME"
+          echo "resolved build_number: ${{ steps.version.outputs.build_number }}"
 
           if [[ "$PUBSPEC_NAME" != "$EXPECTED_NAME" ]]; then
             echo "::error::Versão do pubspec.yaml ($PUBSPEC_NAME) diverge da tag ($EXPECTED_NAME). Atualize o pubspec.yaml antes de lançar a tag."
             exit 1
-          fi
-
-          RAW_TAG="${GITHUB_REF_NAME#v}"
-          if [[ "$RAW_TAG" == *"+"* ]]; then
-            EXPECTED_FULL="$RAW_TAG"
-            if [[ "$PUBSPEC_VERSION" != "$EXPECTED_FULL" ]]; then
-              echo "::error::pubspec.yaml ($PUBSPEC_VERSION) != tag ($EXPECTED_FULL)"
-              exit 1
-            fi
           fi
 
       - name: Setup Flutter

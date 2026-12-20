@@ -1,6 +1,18 @@
 cmake_minimum_required(VERSION 3.14)
 project(runner LANGUAGES CXX)
 
+set(BINARY_NAME "herrcht_client")
+
+# Garante que FLUTTER_MANAGED_DIR / EPHEMERAL_DIR estejam disponíveis se não vierem do wrapper
+if(NOT DEFINED FLUTTER_MANAGED_DIR)
+  set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter/ephemeral")
+endif()
+
+include(flutter/CMakeLists.txt OPTIONAL)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/flutter/ephemeral/generated_config.cmake")
+  include("${CMAKE_CURRENT_SOURCE_DIR}/flutter/ephemeral/generated_config.cmake")
+endif()
+
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "main.cpp"
@@ -10,13 +22,17 @@ add_executable(${BINARY_NAME} WIN32
   "Runner.rc"
 )
 
-apply_standard_settings(${BINARY_NAME})
+if(COMMAND apply_standard_settings)
+  apply_standard_settings(${BINARY_NAME})
+endif()
 
 set_target_properties(${BINARY_NAME} PROPERTIES
   VS_DPI_AWARE "PerMonitor"
 )
 
-add_dependencies(${BINARY_NAME} flutter_assemble)
+if(TARGET flutter_assemble)
+  add_dependencies(${BINARY_NAME} flutter_assemble)
+endif()
 
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
