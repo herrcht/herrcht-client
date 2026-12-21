@@ -1642,4 +1642,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendVerificationEmailButton => 'Send verification email';
+
+  @override
+  String get updateAvailableTitle => 'Update available';
+
+  @override
+  String updateAvailableBody(String remoteVersion, String currentVersion) {
+    return 'Version $remoteVersion is available (current: $currentVersion).';
+  }
+
+  @override
+  String get updateIgnoreButton => 'Later';
+
+  @override
+  String get updateDownloadButton => 'Download';
 }

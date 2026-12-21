@@ -25,12 +25,14 @@ class ServersScreen extends StatefulWidget {
   final LocaleController? localeController;
   final HerrchtApiClient? apiClient;
   final MetaserverService? metaserverService;
+  final String? appVersionLabel;
 
   const ServersScreen({
     super.key,
     this.localeController,
     this.apiClient,
     this.metaserverService,
+    this.appVersionLabel,
   });
 
   @override
@@ -312,7 +314,27 @@ class _ServersScreenState extends State<ServersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.serversScreenTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: Text(l10n.serversScreenTitle)),
+            if (widget.appVersionLabel != null &&
+                widget.appVersionLabel!.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  widget.appVersionLabel!,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            ],
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: _controller.autoRefreshEnabled

@@ -42,6 +42,17 @@ class RemoteVersionInfo {
   }
 }
 
+typedef NativeUpdateCallback = void Function(
+  RemoteVersionInfo remote,
+  String currentVersion,
+);
+
+typedef WebUpdateAvailableCallback = void Function(
+  RemoteVersionInfo remote,
+  String currentVersion,
+  VoidCallback triggerReload,
+);
+
 class UpdateCheckService {
   static const String defaultVersionUrl = String.fromEnvironment(
     'VERSION_CHECK_URL',
@@ -62,6 +73,7 @@ class UpdateCheckService {
   bool _inFlight = false;
   PackageInfo? _cachedLocalInfo;
   String? _lastTriggeredWebTag;
+  WebUpdateAvailableCallback? _onWebUpdateAvailable;
 
   UpdateCheckService({
     http.Client? client,
@@ -76,10 +88,12 @@ class UpdateCheckService {
             packageInfoLoaderOverride ?? PackageInfo.fromPlatform;
 
   void start({
-    required void Function(RemoteVersionInfo remote, String currentVersion)
-        onNativeUpdateAvailable,
+    required NativeUpdateCallback onNativeUpdateAvailable,
+    WebUpdateAvailableCallback? onWebUpdateAvailable,
     Duration webCheckInterval = const Duration(minutes: 5),
   }) {
+    _onWebUpdateAvailable = onWebUpdateAvailable;
+
     if (isWebPlatform) {
       unawaited(_checkForWeb());
       _webPollingTimer?.cancel();
@@ -105,10 +119,16 @@ class UpdateCheckService {
     if (_inFlight) return;
     _inFlight = true;
     try {
-      final result = await checkOnce();
+      final local = await _getLocalInfo();
+      final result = await checkOnce(localInfo: local);
       if (result != null && _lastTriggeredWebTag != result.fullVersionTag) {
         _lastTriggeredWebTag = result.fullVersionTag;
-        onWebReload();
+        final callback = _onWebUpdateAvailable;
+        if (callback != null) {
+          callback(result, local.version, onWebReload);
+        } else {
+          onWebReload();
+        }
       }
     } catch (_) {
       // Falha silenciosa em caso de offline/rede instável.
@@ -118,8 +138,7 @@ class UpdateCheckService {
   }
 
   Future<void> _checkForNative(
-    void Function(RemoteVersionInfo remote, String currentVersion)
-        onNativeUpdateAvailable,
+    NativeUpdateCallback onNativeUpdateAvailable,
   ) async {
     if (_inFlight) return;
     _inFlight = true;

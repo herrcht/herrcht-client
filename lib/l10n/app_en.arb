@@ -942,5 +942,16 @@
   "profileChangeEmailButton": "Change email",
   "profileChangePasswordButton": "Change password",
   "emailVerificationWarningMessage": "Your email is not verified. Verify it to protect your account and use email recovery.",
-  "sendVerificationEmailButton": "Send verification email"
+  "sendVerificationEmailButton": "Send verification email",
+  "@_SECTION_UPDATE": "=== UPDATE ===",
+  "updateAvailableTitle": "Update available",
+  "updateAvailableBody": "Version {remoteVersion} is available (current: {currentVersion}).",
+  "@updateAvailableBody": {
+    "placeholders": {
+      "remoteVersion": { "type": "String" },
+      "currentVersion": { "type": "String" }
+    }
+  },
+  "updateIgnoreButton": "Later",
+  "updateDownloadButton": "Download"
 }

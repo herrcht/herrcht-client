@@ -706,5 +706,20 @@
   "profileChangeEmailButton": "Alterar e-mail",
   "profileChangePasswordButton": "Alterar senha",
   "emailVerificationWarningMessage": "Seu e-mail não está verificado. Verifique-o para proteger a conta e habilitar a recuperação por e-mail.",
-  "sendVerificationEmailButton": "Enviar e-mail de verificação"
+  "sendVerificationEmailButton": "Enviar e-mail de verificação",
+  "@_SECTION_UPDATE": "=== UPDATE ===",
+  "updateAvailableTitle": "Atualização disponível",
+  "updateAvailableBody": "A versão {remoteVersion} está disponível (atual: {currentVersion}).",
+  "@updateAvailableBody": {
+    "placeholders": {
+      "remoteVersion": {
+        "type": "String"
+      },
+      "currentVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "updateIgnoreButton": "Depois",
+  "updateDownloadButton": "Baixar"
 }

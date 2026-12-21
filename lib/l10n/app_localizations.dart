@@ -2947,6 +2947,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send verification email'**
   String get sendVerificationEmailButton;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {remoteVersion} is available (current: {currentVersion}).'**
+  String updateAvailableBody(String remoteVersion, String currentVersion);
+
+  /// No description provided for @updateIgnoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateIgnoreButton;
+
+  /// No description provided for @updateDownloadButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get updateDownloadButton;
 }
 
 class _AppLocalizationsDelegate
