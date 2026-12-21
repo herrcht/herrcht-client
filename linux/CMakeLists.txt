@@ -69,15 +69,11 @@ set_target_properties(${BINARY_NAME}
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/intermediates_do_not_run"
 )
 
-
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
-
 # === Installation ===
-# By default, "installing" just makes a relocatable bundle in the build
-# directory.
 set(BUILD_BUNDLE_DIR "${PROJECT_BINARY_DIR}/bundle")
 if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
   set(CMAKE_INSTALL_PREFIX "${BUILD_BUNDLE_DIR}" CACHE PATH "..." FORCE)
@@ -109,8 +105,8 @@ endforeach(bundled_library)
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/linux/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"
-   DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
-   COMPONENT Runtime)
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
 
 # Fully re-copy the assets directory on each build to avoid having stale files
 # from a previous install.
@@ -127,10 +123,42 @@ if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
     COMPONENT Runtime)
 endif()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/packaging/io.github.herrcht.herrcht_client.desktop")
+# --- Packaging assets (repo-local only: linux/packaging) ---
+set(LINUX_PACKAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/packaging")
+
+if(EXISTS "${LINUX_PACKAGING_DIR}/${APPLICATION_ID}.desktop")
   install(
-    FILES "${CMAKE_CURRENT_SOURCE_DIR}/packaging/io.github.herrcht.herrcht_client.desktop"
+    FILES "${LINUX_PACKAGING_DIR}/${APPLICATION_ID}.desktop"
     DESTINATION "${CMAKE_INSTALL_PREFIX}/share/applications"
     COMPONENT Runtime
   )
 endif()
+
+foreach(icon_size 64 128 256 512)
+  set(ICON_SRC "${LINUX_PACKAGING_DIR}/herrcht-client-${icon_size}.png")
+  if(EXISTS "${ICON_SRC}")
+    install(
+      FILES "${ICON_SRC}"
+      DESTINATION "${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/${icon_size}x${icon_size}/apps"
+      RENAME "${BINARY_NAME}.png"
+      COMPONENT Runtime
+    )
+  endif()
+endforeach()
+
+foreach(script_name install.sh uninstall.sh)
+  set(SCRIPT_SRC "${LINUX_PACKAGING_DIR}/${script_name}")
+  if(EXISTS "${SCRIPT_SRC}")
+    install(
+      PROGRAMS "${SCRIPT_SRC}"
+      DESTINATION "${CMAKE_INSTALL_PREFIX}"
+      COMPONENT Runtime
+    )
+  endif()
+endforeach()
+
+install(
+  FILES "${LINUX_PACKAGING_DIR}/README.md"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}"
+  COMPONENT Runtime
+)
